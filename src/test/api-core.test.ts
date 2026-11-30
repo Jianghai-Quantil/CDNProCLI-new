@@ -82,3 +82,41 @@ test('a reset POST is never replayed (it may already have been processed)', asyn
     assert.equal(requests(), 1);
   });
 });
+
+// The CDN Pro gateway answers 411 when a POST/PUT/PATCH body is missing or empty
+// (Content-Length: 0 is rejected too), so body-less writes — e.g. report
+// endpoints whose filter body is optional — must send a non-empty JSON body.
+test('a POST with no body sends an empty JSON object', async () => {
+  await withServer((req, res) => {
+    const cl = req.headers['content-length'];
+    if (cl === undefined || cl === '0') {
+      res.statusCode = 411;
+      res.setHeader('content-type', 'application/json');
+      res.end('{"code":"InvalidRequest","message":"Content-Length header is required for POST, PUT and PATCH requests. "}');
+      return;
+    }
+    let body = '';
+    req.on('data', (c) => { body += c; });
+    req.on('end', () => {
+      res.setHeader('content-type', 'application/json');
+      res.end(JSON.stringify({ ok: true, contentLength: cl, body, contentType: req.headers['content-type'] }));
+    });
+  }, async (core) => {
+    for (const body of [null, undefined]) {
+      assert.deepEqual(
+        await core.request('POST', '/cdn/report/avgEdgeRtt', { query: { type: 'hourly' }, body }),
+        { ok: true, contentLength: '2', body: '{}', contentType: 'application/json; charset=UTF-8' },
+      );
+    }
+  });
+});
+
+test('body-less GET and DELETE are not framed with Content-Length', async () => {
+  await withServer((req, res) => {
+    res.setHeader('content-type', 'application/json');
+    res.end(JSON.stringify({ contentLength: req.headers['content-length'] ?? null }));
+  }, async (core) => {
+    assert.deepEqual(await core.request('GET', '/x'), { contentLength: null });
+    assert.deepEqual(await core.request('DELETE', '/x'), { contentLength: null });
+  });
+});
