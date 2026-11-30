@@ -155,8 +155,10 @@ accepted values or expected format.
 
 Machine output uses one top-level shape: `{"data": ...}` on success and `{"error": ...}` on
 failure. List/create/update/delete results all live under `data`; for writes it is
-`{"data": {"success": true, ...identifiers}}`, e.g. `.data.propertyId`. An interactive TTY without
-an explicit `--output` prints human messages to stderr instead.
+`{"data": {"success": true, ...identifiers}}`, e.g. `.data.propertyId`. Writes print that envelope
+to stdout for `--output json`/`jsonl` and whenever stdout is not a terminal; with `--output table`
+— or a TTY and no explicit `--output` — they print a human message to stderr and leave stdout
+empty.
 
 ### Pagination and `--all`
 

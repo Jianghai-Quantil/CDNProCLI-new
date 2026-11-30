@@ -1,6 +1,7 @@
 import { Command } from 'commander';
 import { OPERATION_MAP } from '../../schema/query';
 import { listProfiles } from '../config';
+import { renderBashFlagCases, renderPowerShellFlagCases } from '../completion-data';
 
 // ─── Static command tree ────────────────────────────────────────────────────
 
@@ -118,7 +119,7 @@ function schemaOperations(resource: string): string[] {
 
 // ─── Bash completion ─────────────────────────────────────────────────────────
 
-function generateBashCompletion(): string {
+function generateBashCompletion(root: Command): string {
   const topCmds = TOP_CMDS.join(' ');
   const schemaRes = schemaResources().join(' ');
 
@@ -184,7 +185,12 @@ _cdnpro() {
     --status)
       case "$cmd" in
         deploy)        COMPREPLY=($(compgen -W "waiting inprogress failed succeeded" -- "$cur"));;
-        validation)    COMPREPLY=($(compgen -W "waiting 'in progress' failed succeeded" -- "$cur")); compopt -o filenames 2>/dev/null;;
+        validation)
+          # "in progress" is a single API value, but compgen -W splits on
+          # whitespace, so it has to be added as one word.
+          COMPREPLY=($(compgen -W "waiting failed succeeded" -- "$cur"))
+          [[ "in progress" == "$cur"* ]] && COMPREPLY+=("in progress")
+          ;;
         service-quota) COMPREPLY=($(compgen -W "active suspended trial terminated" -- "$cur"));;
         edge-hostname) COMPREPLY=($(compgen -W "creating updating active deleting error" -- "$cur"));;
         admin)
@@ -204,149 +210,15 @@ _cdnpro() {
 
   # ── Flag completion (current word starts with -) ──────────────────────────
   if [[ "$cur" == -* ]]; then
-    local flags=""
-    case "$cmd" in
-      property)
-        case "$sub" in
-          list)    flags="--search --target --has-config --sort-by --sort-order --limit --offset --all --max-pages --report-range";;
-          create)  flags="--file --example";;
-          update)  flags="--file --example --if-unmodified-since";;
-          delete)  flags="--confirm";;
-        esac;;
-      property-version)
-        case "$sub" in
-          list)   flags="--search --sort-by --sort-order --limit --offset --all --max-pages";;
-          create) flags="--file --example";;
-          update) flags="--file --example --if-unmodified-since";;
-        esac;;
-      cert)
-        case "$sub" in
-          list)   flags="--search --target --ca-only --auto-renew --sort-by --sort-order --limit --offset --all --max-pages --report-range";;
-          create) flags="--name --cert --key --ca --self-signed --common-name --san --country --state --city --company --department --email --comments --ca-only --file --example";;
-          update) flags="--name --cert --key --ca --self-signed --common-name --san --country --state --city --company --department --email --comments --ca-only --file --example";;
-          download-csr) flags="--dcv --out";;
-        esac;;
-      deploy)
-        case "$sub" in
-          list)   flags="--from --to --target --status --property --cert --search --task-ids --sort-by --sort-order --limit --offset --all --max-pages --report-range";;
-          create) flags="--target --deploy-property --remove-property --deploy-cert --remove-cert --name --webhook --file --wait --timeout --poll-interval --skip-certificate-check --skip-client-ca-certificate-check --skip-origin-auth-certificate-check --skip-usage-check --example";;
-        esac;;
-      validation)
-        case "$sub" in
-          list)   flags="--from --to --property --property-version --status --search --sort-by --sort-order --limit --offset --all --max-pages --report-range";;
-          create) flags="--property-id --property-version --name --webhook --file --example --wait --timeout --poll-interval";;
-        esac;;
-      edge-hostname)
-        case "$sub" in
-          list)          flags="--search --has-beian --server-groups --status --sort-by --sort-order --limit --offset --all --max-pages --report-range";;
-          create)        flags="--file --example";;
-          update|replace) flags="--file --if-unmodified-since";;
-          delete)        flags="--skip-usage-check";;
-        esac;;
-      purge)
-        case "$sub" in
-          create)  flags="--target --url --dir --regex --header --action --name --webhook --file --wait --timeout --poll-interval --example";;
-          list)    flags="--from --to --target --action --search --sort-by --sort-order --max-success-rate --limit --offset --all --max-pages --report-range";;
-          summary) flags="--from --to --target";;
-          tokens)  flags="--target";;
-        esac;;
-      prefetch)
-        case "$sub" in
-          create) flags="--name --url --region --start-time --webhook --file --example --wait --timeout --poll-interval";;
-          list)   flags="--from --to --search --sort-by --sort-order --limit --offset --all --max-pages --report-range";;
-        esac;;
-      report)
-        case "$sub" in
-          logs)      flags="--from --to --hostname --file --example";;
-          edge-hostname-requests-summary) flags="--from --to --edge-hostname --file --example";;
-          edge-hostname-requests)         flags="--from --to --type --edge-hostname --file --example";;
-          avg-edge-rtt)                   flags="--from --to --type --scheme --hostname --property --property-hostname --file --example --report-range";;
-          l7-*-summary) flags="--from --to --hostname --property-hostname --content-code --group-by --file --example --report-range";;
-          l7-*)      flags="--from --to --type --hostname --property-hostname --content-code --file --example --report-range";;
-          *-summary) flags="--from --to --scheme --hostname --property --property-hostname --server-group --group-by --file --example";;
-          *)         flags="--from --to --type --scheme --hostname --property --property-hostname --server-group --file --example --report-range";;
-        esac;;
-      log-config)
-        case "$sub" in
-          list)   flags="--search --limit --offset --all --max-pages --report-range";;
-          create) flags="--file";;
-          update) flags="--file --if-unmodified-since";;
-        esac;;
-      log-aggregation-point)
-        case "$sub" in
-          list)   flags="--search --limit --offset --all --max-pages";;
-          create) flags="--file";;
-          update) flags="--file --if-unmodified-since";;
-        esac;;
-      annotation)
-        case "$sub" in
-          list)   flags="--from --to --type --search --limit --offset --all --max-pages --report-range";;
-          create) flags="--file --example";;
-          update) flags="--file --example";;
-        esac;;
-      hostname)
-        case "$sub" in
-          list)    flags="--target --limit --offset --all --max-pages --report-range";;
-        esac;;
-      hostname-history)
-        case "$sub" in
-          list) flags="--from --to --search --target --limit --offset --all --max-pages";;
-          get)  flags="--from --to --target";;
-        esac;;
-      webhook)
-        case "$sub" in
-          list)   flags="--limit --offset --all --max-pages --report-range";;
-          create) flags="--file";;
-          update) flags="--file --if-unmodified-since";;
-        esac;;
-      secret)
-        case "$sub" in
-          list)   flags="--search --limit --offset --all --max-pages";;
-          create) flags="--file";;
-          update) flags="--file --if-unmodified-since";;
-        esac;;
-      service-quota)
-        case "$sub" in
-          list)   flags="--search --status --allow-production --advanced-features --limit --offset --all --max-pages --report-range";;
-          update) flags="--file --if-unmodified-since";;
-        esac;;
-      api-permission)
-        case "$sub" in
-          create) flags="--file";;
-          update) flags="--file --if-unmodified-since";;
-        esac;;
-      shield)
-        case "$sub" in
-          list) flags="--search --used-in-properties --sort-by --sort-order";;
-        esac;;
-      isp)           flags="--search --region-code --sort-order";;
-      client-region) flags="--search --isp-code --sort-order";;
-      ip-details)    flags="--file";;
-      admin)
-        case "$sub" in
-          customer)
-            case "$subsub" in
-              list)         flags="--search --ids --status --products --check-history-product --regional-offices --sort-by --sort-order --limit --offset --all --max-pages";;
-              create|update) flags="--file --example";;
-            esac;;
-          contact)
-            case "$subsub" in
-              list)         flags="--search --ids --status --is-master --sort-by --sort-order --limit --offset --all --max-pages --report-range";;
-              create|update) flags="--file --example";;
-            esac;;
-          api-account)
-            case "$subsub" in
-              list)         flags="--search --type --sort-by --sort-order --limit --offset --all --max-pages --report-range";;
-              create|update) flags="--file --example";;
-            esac;;
-          apicall)
-            case "$subsub" in
-              list) flags="--from --to --method --path --safe --caller --for-customer --status --before --limit --all --max-pages --report-range";;
-              counts) flags="--from --to --path";;
-            esac;;
-        esac;;
-      schema) flags="--direction";;
-      update) flags="--check --yes";;
+    # Path of the current command, e.g. "property/list" or
+    # "admin/apicall/list" (only admin has a third level).
+    local flags="" path="$cmd"
+    if [[ -n "$sub" && $COMP_CWORD -gt 2 ]]; then path="$path/$sub"; fi
+    if [[ "$cmd" == "admin" && -n "$subsub" && "$subsub" != -* && $COMP_CWORD -gt 3 ]]; then
+      path="$path/$subsub"
+    fi
+    case "$path" in
+${renderBashFlagCases(root)}
     esac
     COMPREPLY=($(compgen -W "$GLOBAL $flags" -- "$cur")); return
   fi
@@ -793,7 +665,7 @@ ${schemaResLine}
 
 // ─── PowerShell completion ────────────────────────────────────────────────────
 
-function generatePowerShellCompletion(): string {
+function generatePowerShellCompletion(root: Command): string {
   const topCmds = TOP_CMDS.map(c => `'${c}'`).join(', ');
 
   const subcmdMap = Object.entries(SUBCMDS)
@@ -875,44 +747,12 @@ Register-ArgumentCompleter -Native -CommandName @('cdnpro') -ScriptBlock {
   # ── Flag name completions ───────────────────────────────────────────────
   if ($wordToComplete -like '-*') {
     $global = @('-p','--profile','--host','--user','--secret-key','-o','--output','--no-color','-v','--verbose','--on-behalf-of')
-    $flags = switch ("$cmd/$sub") {
-      'property/list'           { @('--search','--target','--has-config','--sort-by','--sort-order','--limit','--offset','--all','--max-pages','--report-range') }
-      'property/create'         { @('--file','--example') }
-      'property/update'         { @('--file','--example','--if-unmodified-since') }
-      'property/delete'         { @('--confirm') }
-      'property-version/list'   { @('--search','--sort-by','--sort-order','--limit','--offset','--all','--max-pages') }
-      'property-version/create' { @('--file','--example') }
-      'property-version/update' { @('--file','--example','--if-unmodified-since') }
-      'hostname/list'           { @('--target','--limit','--offset','--all','--max-pages','--report-range') }
-      'hostname-history/list'   { @('--from','--to','--search','--target','--limit','--offset','--all','--max-pages') }
-      'hostname-history/get'    { @('--from','--to','--target') }
-      'update/'                 { @('--check','--yes') }
-      'cert/list'               { @('--search','--target','--ca-only','--auto-renew','--sort-by','--sort-order','--limit','--offset','--all','--max-pages','--report-range') }
-      { $_ -in 'cert/create','cert/update' } { @('--name','--cert','--key','--ca','--self-signed','--common-name','--san','--country','--state','--city','--company','--department','--email','--comments','--ca-only','--file','--example') }
-      'cert/download-csr'       { @('--dcv','--out') }
-      'deploy/list'             { @('--from','--to','--target','--status','--property','--cert','--search','--task-ids','--sort-by','--sort-order','--limit','--offset','--all','--max-pages','--report-range') }
-      'deploy/create'           { @('--target','--deploy-property','--remove-property','--deploy-cert','--remove-cert','--name','--webhook','--file','--wait','--timeout','--poll-interval','--skip-certificate-check','--skip-client-ca-certificate-check','--skip-origin-auth-certificate-check','--skip-usage-check','--example') }
-      'validation/list'         { @('--from','--to','--property','--property-version','--status','--search','--sort-by','--sort-order','--limit','--offset','--all','--max-pages','--report-range') }
-      'validation/create'       { @('--property-id','--property-version','--name','--webhook','--file','--example','--wait','--timeout','--poll-interval') }
-      'edge-hostname/list'      { @('--search','--has-beian','--server-groups','--status','--sort-by','--sort-order','--limit','--offset','--all','--max-pages','--report-range') }
-      { $_ -in 'edge-hostname/create' } { @('--file','--example') }
-      { $_ -in 'edge-hostname/update','edge-hostname/replace' } { @('--file','--if-unmodified-since') }
-      'edge-hostname/delete'    { @('--skip-usage-check') }
-      'purge/create'            { @('--target','--url','--dir','--regex','--header','--action','--name','--webhook','--file','--wait','--timeout','--poll-interval','--example') }
-      'purge/list'              { @('--from','--to','--target','--action','--search','--sort-by','--sort-order','--max-success-rate','--limit','--offset','--all','--max-pages','--report-range') }
-      'purge/summary'           { @('--from','--to','--target') }
-      'purge/tokens'            { @('--target') }
-      'prefetch/create'         { @('--name','--url','--region','--start-time','--webhook','--file','--example','--wait','--timeout','--poll-interval') }
-      'prefetch/list'           { @('--from','--to','--search','--sort-by','--sort-order','--limit','--offset','--all','--max-pages','--report-range') }
-      'report/logs'             { @('--from','--to','--hostname','--file','--example'); break }
-      { $sub -like 'edge-hostname-requests-summary' } { @('--from','--to','--edge-hostname','--file','--example'); break }
-      { $sub -like 'edge-hostname-requests' } { @('--from','--to','--type','--edge-hostname','--file','--example'); break }
-      { $sub -eq 'avg-edge-rtt' } { @('--from','--to','--type','--scheme','--hostname','--property','--property-hostname','--file','--example','--report-range'); break }
-      { $sub -like 'l7-*-summary' } { @('--from','--to','--hostname','--property-hostname','--content-code','--group-by','--file','--example','--report-range'); break }
-      { $sub -like 'l7-*'       } { @('--from','--to','--type','--hostname','--property-hostname','--content-code','--file','--example','--report-range'); break }
-      { $sub -like '*-summary'  } { @('--from','--to','--scheme','--hostname','--property','--property-hostname','--server-group','--group-by','--file','--example'); break }
-      { $cmd -eq 'report'       } { @('--from','--to','--type','--scheme','--hostname','--property','--property-hostname','--server-group','--file','--example','--report-range'); break }
-      'schema/'                 { @('--direction') }
+    $path = @($cmd)
+    if ($count -ge 3 -and $sub -and $sub -ne $wordToComplete) { $path += $sub }
+    if ($cmd -eq 'admin' -and $subsub -and $subsub -ne $wordToComplete) { $path += $subsub }
+    $path = $path -join '/'
+    $flags = switch ($path) {
+${renderPowerShellFlagCases(root)}
       default                   { @() }
     }
     Complete ($global + $flags)
@@ -966,7 +806,7 @@ export function registerCompletionCommand(parent: Command): void {
     .command('bash')
     .description('Print bash completion script')
     .addHelpText('after', '\nInstall:\n  cdnpro completion bash >> ~/.bashrc && source ~/.bashrc')
-    .action(() => { process.stdout.write(generateBashCompletion()); });
+    .action(() => { process.stdout.write(generateBashCompletion(parent)); });
 
   cmd
     .command('zsh')
@@ -984,7 +824,7 @@ export function registerCompletionCommand(parent: Command): void {
     .command('powershell')
     .description('Print PowerShell completion script')
     .addHelpText('after', '\nInstall:\n  Invoke-Expression (& cdnpro completion powershell)')
-    .action(() => { process.stdout.write(generatePowerShellCompletion()); });
+    .action(() => { process.stdout.write(generatePowerShellCompletion(parent)); });
 
   // Hidden subcommand used by the generated scripts for dynamic profile completion.
   // Called as: cdnpro completion _profiles
