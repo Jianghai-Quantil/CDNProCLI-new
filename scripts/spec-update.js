@@ -32,6 +32,7 @@ const {
   DEFAULT_SPEC_PATH,
   SpecError,
   readLock,
+  sha256File,
   writeAtomic,
   shortSha,
   describeError,
@@ -112,6 +113,35 @@ function readExistingLock() {
   }
 }
 
+/**
+ * Regenerate src/types/api.ts for the pinned spec.
+ *
+ * OPENAPI_SPEC_URL is removed from the child environment on purpose:
+ * generate:types runs fetch:spec first, and an inherited override would install
+ * an unrelated spec and generate types from it while the lock still describes
+ * the pinned commit.
+ */
+function regenerateTypes() {
+  log('regenerating src/types/api.ts…');
+  const env = { ...process.env };
+  if (env.OPENAPI_SPEC_URL) {
+    log('ignoring OPENAPI_SPEC_URL while generating types so they match the pinned spec');
+    delete env.OPENAPI_SPEC_URL;
+  }
+  const status = spawnSync('npm', ['run', 'generate:types'], {
+    stdio: 'inherit',
+    shell: process.platform === 'win32',
+    env,
+  });
+  if (status.error) fail(`could not run "npm run generate:types": ${describeError(status.error)}`);
+  if (status.status !== 0) {
+    fail(
+      'types generation failed; the spec and lock are already updated. ' +
+        'Fix the error and re-run "npm run spec:update" to retry type generation.',
+    );
+  }
+}
+
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
 
@@ -173,9 +203,32 @@ async function main() {
     old.source.commit === lock.source.commit &&
     old.spec.sha256 === lock.spec.sha256;
 
+  if (unchanged && !opts.dryRun) {
+    log(`already pinned at ${shortSha(lock.source.commit)} (sha256 ${lock.spec.sha256.slice(0, 12)}…).`);
+
+    // A previous --no-types run or a failed generation can leave the pin
+    // unchanged while openapi.json or the types are missing/stale. Make a
+    // retry idempotent instead of returning "nothing to do".
+    const specMatches = fs.existsSync(SPEC_FILE) && sha256File(SPEC_FILE) === lock.spec.sha256;
+    if (!specMatches) {
+      writeAtomic(SPEC_FILE, result.buffer);
+      log(`restored openapi.json at ${shortSha(lock.source.commit)}`);
+    }
+
+    if (opts.types) {
+      regenerateTypes();
+      log(
+        'next: run "npm test", review src/types/api.ts and the code diff, then commit ' +
+          'openapi.lock.json + src/types/api.ts + code together.',
+      );
+    } else {
+      log('skipping type generation (--no-types)');
+    }
+    return;
+  }
+
   if (unchanged) {
-    log(`already pinned at ${shortSha(lock.source.commit)} (sha256 ${lock.spec.sha256.slice(0, 12)}…); nothing to do.`);
-    if (!opts.dryRun) return;
+    log(`already pinned at ${shortSha(lock.source.commit)} (sha256 ${lock.spec.sha256.slice(0, 12)}…).`);
   } else if (old) {
     log(
       `pin ${shortSha(old.source.commit)} (${old.spec.sha256.slice(0, 12)}…) -> ` +
@@ -201,13 +254,9 @@ async function main() {
   log(`wrote ${LOCK_FILE} and ${SPEC_FILE}`);
 
   if (opts.types) {
-    log('regenerating src/types/api.ts…');
-    const status = spawnSync('npm', ['run', 'generate:types'], {
-      stdio: 'inherit',
-      shell: process.platform === 'win32',
-    });
-    if (status.error) fail(`could not run "npm run generate:types": ${describeError(status.error)}`);
-    if (status.status !== 0) fail('types generation failed; fix the error and re-run (or use --no-types)');
+    regenerateTypes();
+  } else {
+    log('skipping type generation (--no-types)');
   }
 
   log(
