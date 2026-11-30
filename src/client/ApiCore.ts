@@ -115,6 +115,9 @@ function withQuery(path: string, query?: Record<string, string | number | boolea
 
 const IDEMPOTENT_METHODS = new Set(['GET', 'HEAD', 'OPTIONS', 'PUT', 'DELETE']);
 
+/** Methods whose requests the server requires to be framed with Content-Length. */
+const FRAMED_METHODS = new Set(['POST', 'PUT', 'PATCH']);
+
 interface AgentPool {
   http: http.Agent;
   https: https.Agent;
@@ -416,6 +419,13 @@ export class ApiCore {
 
     options.method = method;
     options.path = withQuery(path, merged.query);
+
+    // The CDN Pro gateway rejects POST/PUT/PATCH whose body is missing or empty
+    // with 411, so body-less writes (e.g. report endpoints whose filter body is
+    // optional) must still send a non-empty JSON body.
+    if ((merged.body === undefined || merged.body === null) && FRAMED_METHODS.has(method.toUpperCase())) {
+      merged.body = {};
+    }
 
     if (merged.headers) {
       options.headers = { ...options.headers, ...merged.headers };
