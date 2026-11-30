@@ -40,6 +40,7 @@ export function registerReportCommands(parent: Command): void {
   registerTimeSeriesReportCommand(report, 'origin-status-codes', 'Origin HTTP status code breakdown',      '/cdn/report/statusCodeDetailsOrigin');
   registerTimeSeriesReportCommand(report, 'interm-volume',       'Intermediate node volume by period',     '/cdn/report/volInterm');
   registerTimeSeriesReportCommand(report, 'cpu-time',            'CPU time by time period',                '/cdn/report/cpuTime');
+  registerTimeSeriesReportCommand(report, 'avg-edge-rtt',        'Average edge round-trip time by period', '/cdn/report/avgEdgeRtt', { filters: 'noServerGroups' });
   registerTimeSeriesReportCommand(report, 'origin-fast-route-requests', 'Origin fast-route requests',     '/cdn/report/fastOriginReq');
   registerTimeSeriesReportCommand(report, 'origin-fast-route-volume',   'Origin fast-route volume',       '/cdn/report/fastOriginVol');
   registerTimeSeriesReportCommand(report, 'l7-volume',           'L7 volume by time period',               '/cdn/report/volL7', { noScheme: true, filters: 'l7' });

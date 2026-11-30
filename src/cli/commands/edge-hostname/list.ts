@@ -20,6 +20,7 @@ export const EDGE_HOSTNAME_LIST_OPTIONS: OptionMapping[] = [
   { flag: '--search <term>',         target: 'query', param: 'search',        description: 'Keyword search' },
   { flag: '--has-beian',             target: 'query', param: 'hasBeian',       description: 'Filter to hostnames with Beian flag', boolean: true },
   { flag: '--server-groups <groups>', target: 'query', param: 'serverGroups',  description: 'Comma-separated server group filter' },
+  { flag: '--status <statuses>',     target: 'query', param: 'status',        description: 'Comma-separated status filter: creating | updating | active | deleting | error' },
   ...SORT_OPTIONS,
   ...PAGINATION_OPTIONS,
   REPORT_RANGE,

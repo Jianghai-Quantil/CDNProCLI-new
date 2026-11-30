@@ -27,6 +27,15 @@ test('L7 reports offer only the filters their spec declares', () => {
   }
 });
 
+test('avg-edge-rtt offers the filters its spec declares', () => {
+  const f = flags('report', 'avg-edge-rtt');
+  assert.ok(f.includes('--hostname'));
+  assert.ok(f.includes('--property'));
+  assert.ok(f.includes('--property-hostname'));
+  assert.ok(f.includes('--report-range'));
+  assert.ok(!f.includes('--server-group'), 'avg-edge-rtt must not offer --server-group');
+});
+
 test('L7 summaries expose --report-range; other summaries do not', () => {
   assert.ok(flags('report', 'l7-volume-summary').includes('--report-range'));
   assert.ok(flags('report', 'l7-bandwidth-summary').includes('--report-range'));

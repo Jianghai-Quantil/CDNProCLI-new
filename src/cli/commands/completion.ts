@@ -63,7 +63,7 @@ const SUBCMDS: Record<string, string[]> = {
     'edge-bandwidth', 'edge-volume', 'edge-upload-volume', 'edge-requests',
     'edge-status-codes', 'origin-volume', 'origin-requests', 'origin-status-codes',
     'interm-volume', 'cpu-time', 'origin-fast-route-requests', 'origin-fast-route-volume',
-    'l7-volume', 'l7-bandwidth', 'edge-hostname-requests', 'logs',
+    'avg-edge-rtt', 'l7-volume', 'l7-bandwidth', 'edge-hostname-requests', 'logs',
     'edge-bandwidth-summary', 'edge-volume-summary', 'edge-requests-summary',
     'edge-status-summary', 'origin-status-summary', 'cpu-summary',
     'l7-volume-summary', 'l7-bandwidth-summary', 'edge-hostname-requests-summary',
@@ -186,6 +186,7 @@ _cdnpro() {
         deploy)        COMPREPLY=($(compgen -W "waiting inprogress failed succeeded" -- "$cur"));;
         validation)    COMPREPLY=($(compgen -W "waiting 'in progress' failed succeeded" -- "$cur")); compopt -o filenames 2>/dev/null;;
         service-quota) COMPREPLY=($(compgen -W "active suspended trial terminated" -- "$cur"));;
+        edge-hostname) COMPREPLY=($(compgen -W "creating updating active deleting error" -- "$cur"));;
         admin)
           case "$sub" in
             contact)     COMPREPLY=($(compgen -W "active suspended pending" -- "$cur"));;
@@ -237,7 +238,7 @@ _cdnpro() {
         esac;;
       edge-hostname)
         case "$sub" in
-          list)          flags="--search --has-beian --server-groups --sort-by --sort-order --limit --offset --all --max-pages --report-range";;
+          list)          flags="--search --has-beian --server-groups --status --sort-by --sort-order --limit --offset --all --max-pages --report-range";;
           create)        flags="--file --example";;
           update|replace) flags="--file --if-unmodified-since";;
           delete)        flags="--skip-usage-check";;
@@ -259,6 +260,7 @@ _cdnpro() {
           logs)      flags="--from --to --hostname --file --example";;
           edge-hostname-requests-summary) flags="--from --to --edge-hostname --file --example";;
           edge-hostname-requests)         flags="--from --to --type --edge-hostname --file --example";;
+          avg-edge-rtt)                   flags="--from --to --type --scheme --hostname --property --property-hostname --file --example --report-range";;
           l7-*-summary) flags="--from --to --hostname --property-hostname --content-code --group-by --file --example --report-range";;
           l7-*)      flags="--from --to --type --hostname --property-hostname --content-code --file --example --report-range";;
           *-summary) flags="--from --to --scheme --hostname --property --property-hostname --server-group --group-by --file --example";;
@@ -340,7 +342,7 @@ _cdnpro() {
           apicall)
             case "$subsub" in
               list) flags="--from --to --method --path --safe --caller --for-customer --status --before --limit --all --max-pages --report-range";;
-              counts) flags="--from --to --path --by-me-only";;
+              counts) flags="--from --to --path";;
             esac;;
         esac;;
       schema) flags="--direction";;
@@ -582,6 +584,7 @@ _cdnpro_report() {
     'origin-status-codes:Origin status codes (time-series)'
     'interm-volume:Intermediate volume (time-series)'
     'cpu-time:CPU time (time-series)'
+    'avg-edge-rtt:Average edge RTT (time-series)'
     'origin-fast-route-requests:Origin fast-route requests (time-series)'
     'origin-fast-route-volume:Origin fast-route volume (time-series)'
     'l7-volume:L7 volume (time-series)'
@@ -863,6 +866,7 @@ Register-ArgumentCompleter -Native -CommandName @('cdnpro') -ScriptBlock {
           'deploy'        { Complete @('waiting','inprogress','failed','succeeded'); return }
           'validation'    { Complete @('waiting','in progress','failed','succeeded'); return }
           'service-quota' { Complete @('active','suspended','trial','terminated'); return }
+          'edge-hostname' { Complete @('creating','updating','active','deleting','error'); return }
         }
       }
     }
@@ -890,7 +894,7 @@ Register-ArgumentCompleter -Native -CommandName @('cdnpro') -ScriptBlock {
       'deploy/create'           { @('--target','--deploy-property','--remove-property','--deploy-cert','--remove-cert','--name','--webhook','--file','--wait','--timeout','--poll-interval','--skip-certificate-check','--skip-client-ca-certificate-check','--skip-origin-auth-certificate-check','--skip-usage-check','--example') }
       'validation/list'         { @('--from','--to','--property','--property-version','--status','--search','--sort-by','--sort-order','--limit','--offset','--all','--max-pages','--report-range') }
       'validation/create'       { @('--property-id','--property-version','--name','--webhook','--file','--example','--wait','--timeout','--poll-interval') }
-      'edge-hostname/list'      { @('--search','--has-beian','--server-groups','--sort-by','--sort-order','--limit','--offset','--all','--max-pages','--report-range') }
+      'edge-hostname/list'      { @('--search','--has-beian','--server-groups','--status','--sort-by','--sort-order','--limit','--offset','--all','--max-pages','--report-range') }
       { $_ -in 'edge-hostname/create' } { @('--file','--example') }
       { $_ -in 'edge-hostname/update','edge-hostname/replace' } { @('--file','--if-unmodified-since') }
       'edge-hostname/delete'    { @('--skip-usage-check') }
@@ -903,6 +907,7 @@ Register-ArgumentCompleter -Native -CommandName @('cdnpro') -ScriptBlock {
       'report/logs'             { @('--from','--to','--hostname','--file','--example'); break }
       { $sub -like 'edge-hostname-requests-summary' } { @('--from','--to','--edge-hostname','--file','--example'); break }
       { $sub -like 'edge-hostname-requests' } { @('--from','--to','--type','--edge-hostname','--file','--example'); break }
+      { $sub -eq 'avg-edge-rtt' } { @('--from','--to','--type','--scheme','--hostname','--property','--property-hostname','--file','--example','--report-range'); break }
       { $sub -like 'l7-*-summary' } { @('--from','--to','--hostname','--property-hostname','--content-code','--group-by','--file','--example','--report-range'); break }
       { $sub -like 'l7-*'       } { @('--from','--to','--type','--hostname','--property-hostname','--content-code','--file','--example','--report-range'); break }
       { $sub -like '*-summary'  } { @('--from','--to','--scheme','--hostname','--property','--property-hostname','--server-group','--group-by','--file','--example'); break }

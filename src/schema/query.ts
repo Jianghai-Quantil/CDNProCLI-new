@@ -72,6 +72,7 @@ export const OPERATION_MAP: Record<string, { method: string; path: string }> = {
   'report.origin-status-codes':           { method: 'post',   path: '/cdn/report/statusCodeDetailsOrigin' },
   'report.interm-volume':                  { method: 'post',   path: '/cdn/report/volInterm' },
   'report.cpu-time':                       { method: 'post',   path: '/cdn/report/cpuTime' },
+  'report.avg-edge-rtt':                   { method: 'post',   path: '/cdn/report/avgEdgeRtt' },
   'report.origin-fast-route-requests':     { method: 'post',   path: '/cdn/report/fastOriginReq' },
   'report.origin-fast-route-volume':       { method: 'post',   path: '/cdn/report/fastOriginVol' },
   'report.l7-volume':                      { method: 'post',   path: '/cdn/report/volL7' },
