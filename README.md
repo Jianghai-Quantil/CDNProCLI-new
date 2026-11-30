@@ -415,9 +415,10 @@ cdnpro prefetch create [--url <url>] [--name <name>] [--region <region>] [--star
 
 ```bash
 cdnpro edge-hostname list [--search <keyword>] [--has-beian]
-                          [--server-groups <groups>] [--sort-by <field>]
-                          [--sort-order <asc|desc>] [--limit <n>]
-                          [--offset <n>] [--report-range <scope>] [--all]
+                          [--server-groups <groups>]
+                          [--status <creating|updating|active|deleting|error,...>]
+                          [--sort-by <field>] [--sort-order <asc|desc>]
+                          [--limit <n>] [--offset <n>] [--report-range <scope>] [--all]
 cdnpro edge-hostname get <id>
 cdnpro edge-hostname create --file <path>
 cdnpro edge-hostname update <id> --file <path>
@@ -529,7 +530,7 @@ All report commands require `--from` and `--to` (RFC 3339 UTC dates).
 
 #### Time-series reports
 
-Require `--type <granularity>` (`fiveminutes` | `hourly` | `daily` | `monthly`). Most accept `--hostname`, `--property`, `--property-hostname`, `--server-group` (all repeatable), `--scheme` (`http` | `https` | `all`), and `--report-range`. The L7 reports (`l7-volume`, `l7-bandwidth`) accept only `--hostname`, `--property-hostname`, and `--content-code` (repeatable) plus `--report-range`; `edge-hostname-requests` filters on `--edge-hostname`.
+Require `--type <granularity>` (`fiveminutes` | `hourly` | `daily` | `monthly`). Most accept `--hostname`, `--property`, `--property-hostname`, `--server-group` (all repeatable), `--scheme` (`http` | `https` | `all`), and `--report-range`. The L7 reports (`l7-volume`, `l7-bandwidth`) accept only `--hostname`, `--property-hostname`, and `--content-code` (repeatable) plus `--report-range`; `edge-hostname-requests` filters on `--edge-hostname`; `avg-edge-rtt` accepts `--hostname`, `--property`, and `--property-hostname` but not `--server-group`.
 
 ```bash
 cdnpro report edge-bandwidth --from <date> --to <date> --type <granularity>
@@ -542,6 +543,7 @@ cdnpro report origin-requests --from <date> --to <date> --type <granularity>
 cdnpro report origin-status-codes --from <date> --to <date> --type <granularity>
 cdnpro report interm-volume --from <date> --to <date> --type <granularity>
 cdnpro report cpu-time --from <date> --to <date> --type <granularity>
+cdnpro report avg-edge-rtt --from <date> --to <date> --type <granularity> [--hostname <h>] [--property <id>] [--property-hostname <h>]
 cdnpro report origin-fast-route-requests --from <date> --to <date> --type <granularity>
 cdnpro report origin-fast-route-volume --from <date> --to <date> --type <granularity>
 cdnpro report l7-volume --from <date> --to <date> --type <granularity>
@@ -623,7 +625,7 @@ cdnpro admin apicall list [--from <date>] [--to <date>]
                           [--status <code,...>] [--before <apiRequestId>]
                           [--limit <n>] [--report-range <scope>] [--all]
 cdnpro admin apicall counts [--from <date>] [--to <date>]
-                            [--path <prefix>] [--by-me-only]
+                            [--path <prefix>]
 cdnpro admin apicall get <id>
 ```
 

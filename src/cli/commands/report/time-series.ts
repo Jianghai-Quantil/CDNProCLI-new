@@ -18,14 +18,14 @@ import {
 } from '../../option-map';
 
 /** Which `filters` properties the endpoint's request body declares. */
-export type ReportFilterKind = 'standard' | 'l7' | 'edgeHostname';
+export type ReportFilterKind = 'standard' | 'noServerGroups' | 'l7' | 'edgeHostname';
 
 /**
  * Body-filter flags for a report. The sets differ per endpoint in the spec:
- * L7 reports have no propertyIds/serverGroups filter but add contentCodes, and
- * the edge-hostname reports filter on edgeHostnames only. Offering a flag the
- * endpoint does not declare would send a property the API ignores and return
- * unfiltered data.
+ * L7 reports have no propertyIds/serverGroups filter but add contentCodes,
+ * the edge-hostname reports filter on edgeHostnames only, and client-RTT
+ * reports omit serverGroups. Offering a flag the endpoint does not declare
+ * would send a property the API ignores and return unfiltered data.
  */
 export function reportFilterOptions(kind: ReportFilterKind): OptionMapping[] {
   if (kind === 'edgeHostname') {
@@ -42,9 +42,13 @@ export function reportFilterOptions(kind: ReportFilterKind): OptionMapping[] {
       { flag: '--content-code <code>', target: 'body', param: 'filters.contentCodes', description: 'Filter by content code ($content_code in loadBalancerLogic); repeatable', repeatable: true },
     ];
   }
+  const property: OptionMapping = { flag: '--property <id>', target: 'body', param: 'filters.propertyIds', description: 'Filter by property ID; repeatable', repeatable: true };
+  if (kind === 'noServerGroups') {
+    return [hostname, property, propertyHostname];
+  }
   return [
     hostname,
-    { flag: '--property <id>', target: 'body', param: 'filters.propertyIds', description: 'Filter by property ID; repeatable', repeatable: true },
+    property,
     propertyHostname,
     { flag: '--server-group <g>', target: 'body', param: 'filters.serverGroups', description: 'Filter by server group; repeatable', repeatable: true },
   ];

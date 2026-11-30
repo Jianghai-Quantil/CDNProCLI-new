@@ -32,7 +32,7 @@ export interface paths {
         head?: never;
         /**
          * Update a property version
-         * @description This API lets you update a property version. Please note that a property version that has already been deployed to production or staging is 'frozen' and cannot be updated again. The only exception is that the version description can be updated. If a property version is frozen, you should instead <a href="#operation/createPropertyVersion">create a new property version</a> with your desired changes.
+         * @description This API lets you update a property version. Please note that a property version that has already been deployed to production or staging is 'frozen' and cannot be updated again. The only exception is that the version description can be updated. If a property version is frozen, you should instead <a href="/apidocs/property-management/createpropertyversion">create a new property version</a> with your desired changes.
          */
         patch: operations["updatePropertyVersion"];
         trace?: never;
@@ -65,7 +65,7 @@ export interface paths {
          * Update a property
          * @description This endpoint changes the name and description of a property. Its versions are unaffected.
          *
-         *     If you wish to change a property's configuration, use the <a href="#operation/updatePropertyVersion">Update a property version API</a>.
+         *     If you wish to change a property's configuration, use the <a href="/apidocs/property-management/updatepropertyversion">Update a property version API</a>.
          */
         patch: operations["updateProperty"];
         trace?: never;
@@ -123,7 +123,7 @@ export interface paths {
         put?: never;
         /**
          * Create a property version
-         * @description Create a new version of a property. Call this API to make additional changes to a property after you have <a href="#operation/createDeployment">deployed it to production or staging</a>.
+         * @description Create a new version of a property. Call this API to make additional changes to a property after you have <a href="/apidocs/deployment-management/createdeployment">deployed it to production or staging</a>.
          */
         post: operations["createPropertyVersion"];
         delete?: never;
@@ -230,7 +230,7 @@ export interface paths {
         head?: never;
         /**
          * Update a certificate
-         * @description Update a certificate using this API. The fields are the same as those in the <a href="#operation/createCertificate">Create a certificate API</a>. If the certificate is currently used by properties deployed to production or staging, we recommend that you follow this API call by <a href="#operation/createDeployment">creating a deployment task</a> to deploy the updated certificate. Otherwise, CDN Pro may still serve content using an older version of the certificate.
+         * @description Update a certificate using this API. The fields are the same as those in the <a href="/apidocs/certificate-management/createcertificate">Create a certificate API</a>. If the certificate is currently used by properties deployed to production or staging, we recommend that you follow this API call by <a href="/apidocs/deployment-management/createdeployment">creating a deployment task</a> to deploy the updated certificate. Otherwise, CDN Pro may still serve content using an older version of the certificate.
          */
         patch: operations["updateCertificate"];
         trace?: never;
@@ -246,7 +246,7 @@ export interface paths {
         };
         /**
          * Download the CSR
-         * @description Obtain the certificate signing request (CSR) information. You can take it to a certificate authority to apply for a certificate. Once you have it, you should update our system using the <a href="#operation/updateCertificate">Update a certificate API</a>. This API cannot be used for CA certificates.
+         * @description Obtain the certificate signing request (CSR) information. You can take it to a certificate authority to apply for a certificate. Once you have it, you should update our system using the <a href="/apidocs/certificate-management/updatecertificate">Update a certificate API</a>. This API cannot be used for CA certificates.
          */
         get: operations["downloadCSR"];
         put?: never;
@@ -278,7 +278,7 @@ export interface paths {
         post?: never;
         /**
          * Delete the latest version of a certificate
-         * @description This endpoint can be used to delete the latest version of a certificate if it was never deployed before. The version number will be reused the next time the certificate is <a href="#operation/updateCertificate">updated to a new version</a>.
+         * @description This endpoint can be used to delete the latest version of a certificate if it was never deployed before. The version number will be reused the next time the certificate is <a href="/apidocs/certificate-management/updatecertificate">updated to a new version</a>.
          */
         delete: operations["delete-cdn-certificates-certificateID-versions-version"];
         options?: never;
@@ -320,7 +320,7 @@ export interface paths {
         put?: never;
         /**
          * Create a validation task
-         * @description This API validates a property version. You must call this API before you can <a href="#operation/createDeployment">deploy the property version</a> to staging or production. Your property will be checked for correct syntax.
+         * @description This API validates a property version. You must call this API before you can <a href="/apidocs/deployment-management/createdeployment">deploy the property version</a> to staging or production. Your property will be checked for correct syntax.
          */
         post: operations["createValidationTask"];
         delete?: never;
@@ -371,7 +371,7 @@ export interface paths {
          *
          *     If a property uses a certificate, an error will be returned by this API if the certificate has not yet been deployed to the target environment. For server certificates, an error will be returned if the certificate's Subject Alternative Name (SAN) does not include the hostnames specified in the property version. A SAN with a wildcard hostname will support subdomains only at the same level as the wildcard. For instance, the wildcard '*.xyz.com' supports 'abc.xyz.com' but not 'def.abc.xyz.com'.
          *
-         *     After a property version is deployed, it will be frozen to prevent additional changes. You can modify the property by <a href="#operation/createPropertyVersion">creating a new property version</a> with your desired changes.
+         *     After a property version is deployed, it will be frozen to prevent additional changes. You can modify the property by <a href="/apidocs/property-management/createpropertyversion">creating a new property version</a> with your desired changes.
          */
         post: operations["createDeployment"];
         delete?: never;
@@ -455,7 +455,7 @@ export interface paths {
         };
         /**
          * Get historical information about hostnames
-         * @description Get a list of hostnames belonging to properties that were successfully <a href="#tag/Deployment-Management">deployed</a> to production or staging during a particular timeframe.
+         * @description Get a list of hostnames belonging to properties that were successfully <a href="/apidocs/deployment-management">deployed</a> to production or staging during a particular timeframe.
          */
         get: operations["getHistoricalHostnames"];
         put?: never;
@@ -862,7 +862,7 @@ export interface paths {
         head?: never;
         /**
          * Update an API account
-         * @description Update an API account's settings. If you need to change the default permissions of the API account, call our API to <a href="#operation/post-cdn-apiPermissions">create a custom API permission object</a>.
+         * @description Update an API account's settings. If you need to change the default permissions of the API account, call our API to <a href="/apidocs/api-access-control/post-cdn-apipermissions">create a custom API permission object</a>.
          */
         patch: operations["patch-ngadmin-apiAccounts-id"];
         trace?: never;
@@ -884,7 +884,7 @@ export interface paths {
          * Create an API account
          * @description Create an API account that can be used to call CDN Pro APIs in addition to your administrator API account. You can grant <i>read-only</i> access, which permits calling API endpoints using the HTTP GET method only, OR <i>operator</i> access, which also allows creating, updating, and deleting objects like properties and certificates.
          *     <br/><br/>After creating an API account, you must call our <a
-         *     href="#operation/post-cdn-apiPermissions">API to create custom permissions</a> for it and define the endpoints that can be accessed. After that, you can make additional changes by calling our <a href="#operation/patch-cdn-apiPermissions-id">API to modify the permissions</a>.
+         *     href="/apidocs/api-access-control/post-cdn-apipermissions">API to create custom permissions</a> for it and define the endpoints that can be accessed. After that, you can make additional changes by calling our <a href="/apidocs/api-access-control/patch-cdn-apipermissions-id">API to modify the permissions</a>.
          */
         post: operations["post-ngadmin-apiAccounts"];
         delete?: never;
@@ -977,7 +977,7 @@ export interface paths {
         };
         /**
          * Get a list of ISPs
-         * @description Obtain a list of ISPs that can be used in <a href="#operation/createEdgeHostname">edge hostname client zone rules</a>.
+         * @description Obtain a list of ISPs that can be used in <a href="/apidocs/edge-hostname-management/createedgehostname">edge hostname client zone rules</a>.
          */
         get: operations["get-cdn-isps"];
         put?: never;
@@ -1008,7 +1008,7 @@ export interface paths {
         /**
          * Delete a customer
          * @deprecated
-         * @description In the past, resellers could use this API to delete a child customer. This API has been deprecated. A reseller can instead disable a child customer by <a href="#operation/patch-ngadmin-customers-id">updating the customer</a>'s configuration to remove its products and modifying its status to "suspended".
+         * @description In the past, resellers could use this API to delete a child customer. This API has been deprecated. A reseller can instead disable a child customer by <a href="/apidocs/customer-management/patch-ngadmin-customers-id">updating the customer</a>'s configuration to remove its products and modifying its status to "suspended".
          */
         delete: operations["delete-ngadmin-customers-id"];
         options?: never;
@@ -1053,7 +1053,7 @@ export interface paths {
         };
         /**
          * Get client regions
-         * @description Get a list of client regions that can be used in <a href="#operation/createEdgeHostname">edge hostname client zone rules</a>. Query parameters allow you to filter and sort the results.
+         * @description Get a list of client regions that can be used in <a href="/apidocs/edge-hostname-management/createedgehostname">edge hostname client zone rules</a>. Query parameters allow you to filter and sort the results.
          */
         get: operations["get-cdn-clientRegions"];
         put?: never;
@@ -1089,7 +1089,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                /** @description The ID is a value returned in the Qtl-Request-Id header when making a CDN Pro API call. It is also available when <a href="#operation/get-ngadmin-apicalls">getting a list of API calls</a>. */
+                /** @description The ID is a value returned in the Qtl-Request-Id header when making a CDN Pro API call. It is also available when <a href="/apidocs/api-call-history/get-ngadmin-apicalls">getting a list of API calls</a>. */
                 id: string;
             };
             cookie?: never;
@@ -1116,7 +1116,7 @@ export interface paths {
         };
         /**
          * Count API calls
-         * @description Returns a count of API call records made by the calling customer. Supports optional filtering by time window, request path prefix, and whether to include calls made on behalf of the caller.
+         * @description Returns a count of API call records made by the calling customer. Supports optional filtering by time window and request path prefix.
          */
         get: operations["countApiCalls"];
         put?: never;
@@ -1176,7 +1176,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                /** @description Specify the service quota ID. It is returned when <a href="#operation/post-cdn-serviceQuotas">creating a service quota</a>. */
+                /** @description Specify the service quota ID. It is returned when <a href="/apidocs/cdn-product-management/post-cdn-servicequotas">creating a service quota</a>. */
                 serviceQuotaId: string;
             };
             cookie?: never;
@@ -1190,7 +1190,7 @@ export interface paths {
         post?: never;
         /**
          * Delete a service quota by service quota ID
-         * @description This API allows a reseller to delete a child customer's service quota by referencing its service quota ID. The deletion will only work if the customer does not have any properties, certificates, or edge hostnames <a href="#operation/createDeployment">deployed</a> in the staging or production environments.
+         * @description This API allows a reseller to delete a child customer's service quota by referencing its service quota ID. The deletion will only work if the customer does not have any properties, certificates, or edge hostnames <a href="/apidocs/deployment-management/createdeployment">deployed</a> in the staging or production environments.
          */
         delete: operations["delete-cdn-serviceQuotas-serviceQuotaId"];
         options?: never;
@@ -1261,7 +1261,7 @@ export interface paths {
         post?: never;
         /**
          * Delete the service quota for a customer
-         * @description This API allows a reseller to remove a service quota object for a child customer. The deletion will only work if the customer does not have any properties, certificates, or edge hostnames <a href="#operation/createDeployment">deployed</a> in the staging or production environments.
+         * @description This API allows a reseller to remove a service quota object for a child customer. The deletion will only work if the customer does not have any properties, certificates, or edge hostnames <a href="/apidocs/deployment-management/createdeployment">deployed</a> in the staging or production environments.
          */
         delete: operations["delete-cdn-serviceQuotas-customer-customerId"];
         options?: never;
@@ -1287,6 +1287,26 @@ export interface paths {
          * @description Get the amount of CPU time in seconds used to handle requests for your content.
          */
         post: operations["post-cdn-report-cpuTime"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cdn/report/avgEdgeRtt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Get the average edge round trip time
+         * @description Get the average round trip time (RTT) between CDN Pro edge servers and clients for your content. The value is reported in microseconds and is averaged over all measured requests in each time interval.
+         */
+        post: operations["post-cdn-report-avgEdgeRtt"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1373,9 +1393,9 @@ export interface paths {
         put?: never;
         /**
          * Create an API permission
-         * @description Control which CDN endpoints an <a href="#operation/post-ngadmin-apiAccounts">API account</a> can access. The permissions work with the API account's type, <i>operator</i> or <i>read-only</i>. For example, for security, you can limit a read-only API account to the property management APIs. This would allow the API account to see your property configurations but not make changes to them; it would not be permitted to call other APIs.
+         * @description Control which CDN endpoints an <a href="/apidocs/api-account-management/post-ngadmin-apiaccounts">API account</a> can access. The permissions work with the API account's type, <i>operator</i> or <i>read-only</i>. For example, for security, you can limit a read-only API account to the property management APIs. This would allow the API account to see your property configurations but not make changes to them; it would not be permitted to call other APIs.
          *
-         *     You must call this API to create permissions for each new API account before it can be used. After you create a custom API permission for the API account, you can update its permissions further by calling our <a href="#operation/patch-cdn-apiPermissions-id">update permission API</a>.
+         *     You must call this API to create permissions for each new API account before it can be used. After you create a custom API permission for the API account, you can update its permissions further by calling our <a href="/apidocs/api-access-control/patch-cdn-apipermissions-id">update permission API</a>.
          */
         post: operations["post-cdn-apiPermissions"];
         delete?: never;
@@ -1396,7 +1416,7 @@ export interface paths {
         };
         /**
          * Get an API permission
-         * @description Return an API account's permissions, both custom ones as well as the defaults. If you have not set an API account's permissions, you will get a 404 HTTP response. To specify the permissions of a new API account, you must <a href="#operation/post-cdn-apiPermissions">create an API permission</a> object for your API account with custom settings. Later, you can call our <a href="#operation/patch-cdn-apiPermissions-id">API to modify the permissions</a> further if needed.
+         * @description Return an API account's permissions, both custom ones as well as the defaults. If you have not set an API account's permissions, you will get a 404 HTTP response. To specify the permissions of a new API account, you must <a href="/apidocs/api-access-control/post-cdn-apipermissions">create an API permission</a> object for your API account with custom settings. Later, you can call our <a href="/apidocs/api-access-control/patch-cdn-apipermissions-id">API to modify the permissions</a> further if needed.
          */
         get: operations["get-cdn-apiPermissions-id"];
         put?: never;
@@ -1410,7 +1430,7 @@ export interface paths {
         head?: never;
         /**
          * Update an API permission
-         * @description Update permissions for an API account. If you have not yet customized the permissions of an API account, you must first <a href="#operation/post-cdn-apiPermissions">create a custom API permission</a>. Otherwise, this API will return a 404 response.
+         * @description Update permissions for an API account. If you have not yet customized the permissions of an API account, you must first <a href="/apidocs/api-access-control/post-cdn-apipermissions">create a custom API permission</a>. Otherwise, this API will return a 404 response.
          */
         patch: operations["patch-cdn-apiPermissions-id"];
         trace?: never;
@@ -1448,13 +1468,13 @@ export interface paths {
         };
         /**
          * Get a list of webhooks
-         * @description Get a list of webhooks that have been defined. You can reference a webhook when <a href="#operation/createDeployment">creating a deployment task</a>, <a href="#operation/createPurge">creating a purge request</a>, <a href="#operation/post-cdn-prefetches">creating a prefetch request</a>, or <a href="#operation/createValidationTask">creating a validation task</a>.
+         * @description Get a list of webhooks that have been defined. You can reference a webhook when <a href="/apidocs/deployment-management/createdeployment">creating a deployment task</a>, <a href="/apidocs/content-management/createpurge">creating a purge request</a>, <a href="/apidocs/content-management/post-cdn-prefetches">creating a prefetch request</a>, or <a href="/apidocs/property-validation/createvalidationtask">creating a validation task</a>.
          */
         get: operations["get-cdn-webhooks"];
         put?: never;
         /**
          * Create a webhook
-         * @description Create a webhook. It can be used to notify you when an asynchronous task completes. You can reference a webhook when <a href="#operation/createDeployment">creating a deployment task</a>, <a href="#operation/createPurge">creating a purge request</a>, <a href="#operation/post-cdn-prefetches">creating a prefetch request</a>, or <a href="#operation/createValidationTask">creating a validation task</a>.
+         * @description Create a webhook. It can be used to notify you when an asynchronous task completes. You can reference a webhook when <a href="/apidocs/deployment-management/createdeployment">creating a deployment task</a>, <a href="/apidocs/content-management/createpurge">creating a purge request</a>, <a href="/apidocs/content-management/post-cdn-prefetches">creating a prefetch request</a>, or <a href="/apidocs/property-validation/createvalidationtask">creating a validation task</a>.
          */
         post: operations["post-cdn-webhooks"];
         delete?: never;
@@ -1527,7 +1547,7 @@ export interface paths {
         };
         /**
          * Get available purge requests
-         * @description This API indicates the number of directory and file purge requests you can make in the staging or production environments. Your <a href="#operation/get-cdn-serviceQuotas-customer-customerId">service quota</a> specifies a daily limit on file and directory purges for production and staging environments. You can temporarily exceed the limit during a day, but it will reduce the number of purges available during the next day.
+         * @description This API indicates the number of directory and file purge requests you can make in the staging or production environments. Your <a href="/apidocs/cdn-product-management/get-cdn-servicequotas-customer-customerid">service quota</a> specifies a daily limit on file and directory purges for production and staging environments. You can temporarily exceed the limit during a day, but it will reduce the number of purges available during the next day.
          */
         get: operations["get-cdn-purges-purgeTokens"];
         put?: never;
@@ -1584,7 +1604,7 @@ export interface paths {
         put?: never;
         /**
          * Create a log configuration
-         * @description Create a log configuration used to format the <a href="#operation/post-cdn-report-logDownload">access logs</a> for one or more hostnames. An applicable log configuration must exist for you to obtain logs for a hostname. It can take up to 40 minutes for the log configuration to take effect.
+         * @description Create a log configuration used to format the <a href="/apidocs/reports/post-cdn-report-logdownload">access logs</a> for one or more hostnames. An applicable log configuration must exist for you to obtain logs for a hostname. It can take up to 40 minutes for the log configuration to take effect.
          */
         post: operations["post-cdn-report-logConfigs"];
         delete?: never;
@@ -1635,7 +1655,7 @@ export interface paths {
          * Get access logs for a hostname
          * @description Get access logs representing requests to a hostname in your deployed properties. These logs contain data from requests made 2 or more hours earlier. By default, only logs within the past 14 days are available, and they are separated into files each covering part of a day.
          *
-         *     To obtain logs, you must first specify the format of the logs by <a href="#operation/post-cdn-report-logConfigs">creating a log configuration</a> that applies to the hostame. Requests to your content made after the applicable log configuration has been created will be logged. Otherwise, no logs will be available for download.
+         *     To obtain logs, you must first specify the format of the logs by <a href="/apidocs/log-configuration-management/post-cdn-report-logconfigs">creating a log configuration</a> that applies to the hostame. Requests to your content made after the applicable log configuration has been created will be logged. Otherwise, no logs will be available for download.
          *
          *     For example, suppose you define a log configuration format as follows:
          *     <br/>
@@ -1671,7 +1691,7 @@ export interface paths {
          * Get access logs for hostnames
          * @description Get access logs representing requests to one or more hostnames in your deployed properties. These logs contain data from requests made 2 or more hours earlier. By default, only logs within the past 14 days are available, and they are separated into files each covering part of a day.
          *
-         *     To obtain logs for a hostname, you must first specify the format of the logs by <a href="#operation/post-cdn-report-logConfigs">creating a log configuration</a> that applies to the hostname. Requests to your content made after the applicable log configuration has been created will be logged. Otherwise, no logs will be available for download.
+         *     To obtain logs for a hostname, you must first specify the format of the logs by <a href="/apidocs/log-configuration-management/post-cdn-report-logconfigs">creating a log configuration</a> that applies to the hostname. Requests to your content made after the applicable log configuration has been created will be logged. Otherwise, no logs will be available for download.
          *
          *     For example, suppose you define a log configuration format as follows:
          *     <br/>
@@ -1833,7 +1853,7 @@ export interface paths {
         };
         /**
          * Get available prefetch requests
-         * @description This API indicates the number of prefetch requests you can make. Your <a href="#operation/get-cdn-serviceQuotas-customer-customerId">service quota</a> specifies a daily limit on prefetch requests. You can temporarily exceed the limit during a day, but it will reduce the number of prefetches available during the next day.
+         * @description This API indicates the number of prefetch requests you can make. Your <a href="/apidocs/cdn-product-management/get-cdn-servicequotas-customer-customerid">service quota</a> specifies a daily limit on prefetch requests. You can temporarily exceed the limit during a day, but it will reduce the number of prefetches available during the next day.
          */
         get: operations["get-cdn-prefetches-prefetchTokens"];
         put?: never;
@@ -2262,7 +2282,7 @@ export interface operations {
                                  * @default auto
                                  */
                                 directConnection: string;
-                                /** @description Refers to the ID of an origin shield representing a set of servers that will make requests to your origin servers rather than the CDN Pro edge servers. This can help further reduce traffic to your origin. This is an advanced feature that can be enabled by contacting our support team. The <a href="#operation/get-cdn-shields">origin shields API</a> provides a list of available shields along with their IP addresses. It is best if you select a shield whose region is closest to your origin servers. Use of a shield in China requires your property have 'hasBeian' set to <i>true</i>. If your origin servers have an access control list, add the IPs of the shield you choose to use. */
+                                /** @description Refers to the ID of an origin shield representing a set of servers that will make requests to your origin servers rather than the CDN Pro edge servers. This can help further reduce traffic to your origin. This is an advanced feature that can be enabled by contacting our support team. The <a href="/apidocs/cdn-product-management/get-cdn-shields">origin shields API</a> provides a list of available shields along with their IP addresses. It is best if you select a shield whose region is closest to your origin servers. Use of a shield in China requires your property have 'hasBeian' set to <i>true</i>. If your origin servers have an access control list, add the IPs of the shield you choose to use. */
                                 shield?: string;
                                 /**
                                  * @description Timeout in seconds during which an idle keepalive connection to an upstream server will stay open. A service quota setting of <i>maxUpstreamKeepaliveTimeOut</i> can change the maximum permitted value.
@@ -2293,7 +2313,7 @@ export interface operations {
                                  * @default 0
                                  */
                                 maxConnections: number;
-                                /** @description Refers to a <a href="#tag/Certificate-Management">certificate</a> used to authenticate with the origin server. This certificate must also be deployed. */
+                                /** @description Refers to a <a href="/apidocs/certificate-management">certificate</a> used to authenticate with the origin server. This certificate must also be deployed. */
                                 tlsCertificateId?: string;
                                 /**
                                  * @description Optional. It is a structure to specify the parameters, such as password, for authentication with the origin servers. It should have at least one field: "methodName", which should be a string indicating one of the predefined authentication methods. The only valid value at this time is "awsS3". When "awsS3" is used, the following parameters are required:
@@ -2371,14 +2391,14 @@ export interface operations {
                             enableHttp3: boolean;
                             /** @description This field lists ports other than the default 80 used to handle HTTP requests and ports other than the default 443 used to handle HTTPS requests. */
                             extraServicePorts?: {
-                                /** @description This is a list of ports other than 80 which are used to handle HTTP requests. The available values can be found in the <a href="#operation/get-cdn-systemConfigs">systemConfigs</a> API's response. If you need another port, please contact our support team. */
+                                /** @description This is a list of ports other than 80 which are used to handle HTTP requests. The available values can be found in the <a href="/apidocs/cdn-product-management/get-cdn-systemconfigs">systemConfigs</a> API's response. If you need another port, please contact our support team. */
                                 http?: number[];
-                                /** @description This is a list of ports other than 443 which are used to handle HTTPS requests. The available values can be found in the <a href="#operation/get-cdn-systemConfigs">systemConfigs</a> API's response. If you need another port, please contact our support team. */
+                                /** @description This is a list of ports other than 443 which are used to handle HTTPS requests. The available values can be found in the <a href="/apidocs/cdn-product-management/get-cdn-systemconfigs">systemConfigs</a> API's response. If you need another port, please contact our support team. */
                                 https?: number[];
                             };
-                            /** @description Refers to a <a href="#tag/Certificate-Management">certificate</a>. Specify a certificate to enable HTTPS for the hostnames of this property. It can be of type RSA or EC. */
+                            /** @description Refers to a <a href="/apidocs/certificate-management">certificate</a>. Specify a certificate to enable HTTPS for the hostnames of this property. It can be of type RSA or EC. */
                             tlsCertificateId?: string;
-                            /** @description Refers to a <a href="#tag/Certificate-Management">certificate</a>. Optionally specify a second certificate to be used for HTTPS for the hostnames of this property. It must be of a different type (RSA or EC) than the certificate specified in <i>tlsCertificateId</i>. When there are two certificates available for your hostnames, the client and server will negotiate at the time of requests to pick one of the certificates for SSL. This could mean better performance and fault tolerance.  It is invalid to set only the <i>tlsCertificateId1</i> field without setting the <i>tlsCertificateId</i> field. */
+                            /** @description Refers to a <a href="/apidocs/certificate-management">certificate</a>. Optionally specify a second certificate to be used for HTTPS for the hostnames of this property. It must be of a different type (RSA or EC) than the certificate specified in <i>tlsCertificateId</i>. When there are two certificates available for your hostnames, the client and server will negotiate at the time of requests to pick one of the certificates for SSL. This could mean better performance and fault tolerance.  It is invalid to set only the <i>tlsCertificateId1</i> field without setting the <i>tlsCertificateId</i> field. */
                             tlsCertificateId1?: string;
                             /**
                              * @description Minimum required TLS version. TLS versions 1.0 and 1.1 have been deprecated for security reasons, so we strongly recommend a minimum of TLS 1.2.
@@ -2418,7 +2438,7 @@ export interface operations {
                             /** @description ID of a CA certificate. This field is required if tlsVerifyClient is <i>on</i> or <i>optional</i>. */
                             tlsClientCACertId?: string;
                             /**
-                             * @description By default, CDN Pro takes control of the contents under the /.well-known/{acme-challenge, pki-validation} directories to support certificate auto-renew for properties. If for any reason you need to manage these two directories by yourself on the origin, for example, to implement your own certificate auto-renew mechanism, you can use this configuration option to disable the default behavior by setting its value to <i>true</i>. For more information about our support for certificate auto-renewal, refer to the description of the <i>autoRenew</i> field in the <a href="#operation/createCertificate">Create a certificate API</a>.
+                             * @description By default, CDN Pro takes control of the contents under the /.well-known/{acme-challenge, pki-validation} directories to support certificate auto-renew for properties. If for any reason you need to manage these two directories by yourself on the origin, for example, to implement your own certificate auto-renew mechanism, you can use this configuration option to disable the default behavior by setting its value to <i>true</i>. For more information about our support for certificate auto-renewal, refer to the description of the <i>autoRenew</i> field in the <a href="/apidocs/certificate-management/createcertificate">Create a certificate API</a>.
                              * @default false
                              */
                             disableCertAutomation: boolean;
@@ -2490,7 +2510,7 @@ export interface operations {
                             };
                             /**
                              * @deprecated
-                             * @description This field allows you to enter [Edge Logic](</docs/edge-logic/intro>) to customize load balancing. A subset of the [directives](</docs/edge-logic/supported-directives>)  can be used. Refer to the basic directives listed in the <i>baseLbDirectives</i> field of the response to the <a href="#operation/get-cdn-systemConfigs">system configuration API</a>. Currently, these include "if", "else", "elseif", "set", "return", "add_header", "deny", "allow", "access_log_sampling", and "proxy_set_header." In addition, some advanced Edge Logic directives, identified by the system configuration API's <i>advancedLbDirectives</i>, can be enabled for your account if needed. Please contact our support team if you require any of them. <br/> Example use: <br /><code>
+                             * @description This field allows you to enter [Edge Logic](</docs/edge-logic/intro>) to customize load balancing. A subset of the [directives](</docs/edge-logic/supported-directives>)  can be used. Refer to the basic directives listed in the <i>baseLbDirectives</i> field of the response to the <a href="/apidocs/cdn-product-management/get-cdn-systemconfigs">system configuration API</a>. Currently, these include "if", "else", "elseif", "set", "return", "add_header", "deny", "allow", "access_log_sampling", and "proxy_set_header." In addition, some advanced Edge Logic directives, identified by the system configuration API's <i>advancedLbDirectives</i>, can be enabled for your account if needed. Please contact our support team if you require any of them. <br/> Example use: <br /><code>
                              *     if ($http_user_agent = bot) { return 403;}
                              *     </code>
                              *
@@ -2747,7 +2767,7 @@ export interface operations {
                          * @default auto
                          */
                         directConnection?: string;
-                        /** @description Refers to the ID of an origin shield representing a set of servers that will make requests to your origin servers rather than the CDN Pro edge servers. This can help further reduce traffic to your origin. This is an advanced feature that can be enabled by contacting our support team. The <a href="#operation/get-cdn-shields">origin shields API</a> provides a list of available shields along with their IP addresses. It is best if you select a shield whose region is closest to your origin servers. Use of a shield in China requires your property have 'hasBeian' set to <i>true</i>. If your origin servers have an access control list, add the IPs of the shield you choose to use. */
+                        /** @description Refers to the ID of an origin shield representing a set of servers that will make requests to your origin servers rather than the CDN Pro edge servers. This can help further reduce traffic to your origin. This is an advanced feature that can be enabled by contacting our support team. The <a href="/apidocs/cdn-product-management/get-cdn-shields">origin shields API</a> provides a list of available shields along with their IP addresses. It is best if you select a shield whose region is closest to your origin servers. Use of a shield in China requires your property have 'hasBeian' set to <i>true</i>. If your origin servers have an access control list, add the IPs of the shield you choose to use. */
                         shield?: string;
                         /**
                          * @description Timeout in seconds during which an idle keepalive connection to an upstream server will stay open. A service quota setting of <i>maxUpstreamKeepaliveTimeOut</i> can change the maximum permitted value.
@@ -2778,7 +2798,7 @@ export interface operations {
                          * @default 0
                          */
                         maxConnections?: number;
-                        /** @description Refers to a <a href="#tag/Certificate-Management">certificate</a> used to authenticate with the origin server. This certificate must also be deployed. */
+                        /** @description Refers to a <a href="/apidocs/certificate-management">certificate</a> used to authenticate with the origin server. This certificate must also be deployed. */
                         tlsCertificateId?: string;
                         /**
                          * @description Optional. It is a structure to specify the parameters, such as password, for authentication with the origin servers. It should have at least one field: "methodName", which should be a string indicating one of the predefined authentication methods. The only valid value at this time is "awsS3". When "awsS3" is used, the following parameters are required:
@@ -2856,14 +2876,14 @@ export interface operations {
                     enableHttp3?: boolean;
                     /** @description This field lists ports other than the default 80 used to handle HTTP requests and ports other than the default 443 used to handle HTTPS requests. */
                     extraServicePorts?: {
-                        /** @description This is a list of ports other than 80 which are used to handle HTTP requests. The available values can be found in the <a href="#operation/get-cdn-systemConfigs">systemConfigs</a> API's response. If you need another port, please contact our support team. */
+                        /** @description This is a list of ports other than 80 which are used to handle HTTP requests. The available values can be found in the <a href="/apidocs/cdn-product-management/get-cdn-systemconfigs">systemConfigs</a> API's response. If you need another port, please contact our support team. */
                         http?: number[];
-                        /** @description This is a list of ports other than 443 which are used to handle HTTPS requests. The available values can be found in the <a href="#operation/get-cdn-systemConfigs">systemConfigs</a> API's response. If you need another port, please contact our support team. */
+                        /** @description This is a list of ports other than 443 which are used to handle HTTPS requests. The available values can be found in the <a href="/apidocs/cdn-product-management/get-cdn-systemconfigs">systemConfigs</a> API's response. If you need another port, please contact our support team. */
                         https?: number[];
                     };
-                    /** @description Refers to a <a href="#tag/Certificate-Management">certificate</a>. Specify a certificate to enable HTTPS for the hostnames of this property. It can be of type RSA or EC. */
+                    /** @description Refers to a <a href="/apidocs/certificate-management">certificate</a>. Specify a certificate to enable HTTPS for the hostnames of this property. It can be of type RSA or EC. */
                     tlsCertificateId?: string;
-                    /** @description Refers to a <a href="#tag/Certificate-Management">certificate</a>. Optionally specify a second certificate to be used for HTTPS for the hostnames of this property. It must be of a different type (RSA or EC) than the certificate specified in <i>tlsCertificateId</i>. When there are two certificates available for your hostnames, the client and server will negotiate at the time of requests to pick one of the certificates for SSL. This could mean better performance and fault tolerance.  It is invalid to set only the <i>tlsCertificateId1</i> field without setting the <i>tlsCertificateId</i> field. */
+                    /** @description Refers to a <a href="/apidocs/certificate-management">certificate</a>. Optionally specify a second certificate to be used for HTTPS for the hostnames of this property. It must be of a different type (RSA or EC) than the certificate specified in <i>tlsCertificateId</i>. When there are two certificates available for your hostnames, the client and server will negotiate at the time of requests to pick one of the certificates for SSL. This could mean better performance and fault tolerance.  It is invalid to set only the <i>tlsCertificateId1</i> field without setting the <i>tlsCertificateId</i> field. */
                     tlsCertificateId1?: string;
                     /**
                      * @description Minimum required TLS version. TLS versions 1.0 and 1.1 have been deprecated for security reasons, so we strongly recommend a minimum of TLS 1.2.
@@ -2903,7 +2923,7 @@ export interface operations {
                     /** @description ID of a CA certificate. This field is required if tlsVerifyClient is <i>on</i> or <i>optional</i>. */
                     tlsClientCACertId?: string;
                     /**
-                     * @description By default, CDN Pro takes control of the contents under the /.well-known/{acme-challenge, pki-validation} directories to support certificate auto-renew for properties. If for any reason you need to manage these two directories by yourself on the origin, for example, to implement your own certificate auto-renew mechanism, you can use this configuration option to disable the default behavior by setting its value to <i>true</i>. For more information about our support for certificate auto-renewal, refer to the description of the <i>autoRenew</i> field in the <a href="#operation/createCertificate">Create a certificate API</a>.
+                     * @description By default, CDN Pro takes control of the contents under the /.well-known/{acme-challenge, pki-validation} directories to support certificate auto-renew for properties. If for any reason you need to manage these two directories by yourself on the origin, for example, to implement your own certificate auto-renew mechanism, you can use this configuration option to disable the default behavior by setting its value to <i>true</i>. For more information about our support for certificate auto-renewal, refer to the description of the <i>autoRenew</i> field in the <a href="/apidocs/certificate-management/createcertificate">Create a certificate API</a>.
                      * @default false
                      */
                     disableCertAutomation?: boolean;
@@ -2975,7 +2995,7 @@ export interface operations {
                     };
                     /**
                      * @deprecated
-                     * @description This field allows you to enter [Edge Logic](</docs/edge-logic/intro>) to customize load balancing. A subset of the [directives](</docs/edge-logic/supported-directives>)  can be used. Refer to the basic directives listed in the <i>baseLbDirectives</i> field of the response to the <a href="#operation/get-cdn-systemConfigs">system configuration API</a>. Currently, these include "if", "else", "elseif", "set", "return", "add_header", "deny", "allow", "access_log_sampling", and "proxy_set_header." In addition, some advanced Edge Logic directives, identified by the system configuration API's <i>advancedLbDirectives</i>, can be enabled for your account if needed. Please contact our support team if you require any of them. <br/> Example use: <br /><code>
+                     * @description This field allows you to enter [Edge Logic](</docs/edge-logic/intro>) to customize load balancing. A subset of the [directives](</docs/edge-logic/supported-directives>)  can be used. Refer to the basic directives listed in the <i>baseLbDirectives</i> field of the response to the <a href="/apidocs/cdn-product-management/get-cdn-systemconfigs">system configuration API</a>. Currently, these include "if", "else", "elseif", "set", "return", "add_header", "deny", "allow", "access_log_sampling", and "proxy_set_header." In addition, some advanced Edge Logic directives, identified by the system configuration API's <i>advancedLbDirectives</i>, can be enabled for your account if needed. Please contact our support team if you require any of them. <br/> Example use: <br /><code>
                      *     if ($http_user_agent = bot) { return 403;}
                      *     </code>
                      *
@@ -2989,7 +3009,7 @@ export interface operations {
             /** @description Indicates the property version was successfully updated. */
             204: {
                 headers: {
-                    /** @description This header will appear if the property refers to a certificate that is expired or does not support the property's hostname. Call <a href="#operation/getPropertyVersion">Get a property version</a> API for details. */
+                    /** @description This header will appear if the property refers to a certificate that is expired or does not support the property's hostname. Call <a href="/apidocs/property-management/getpropertyversion">Get a property version</a> API for details. */
                     Warning?: string;
                     [name: string]: unknown;
                 };
@@ -3284,7 +3304,7 @@ export interface operations {
                              * @description Indicates the action taken.
                              * @enum {string}
                              */
-                            operation: "creation" | "update" | "deletion";
+                            operation: "creation" | "update" | "delete";
                             /**
                              * Format: date-time
                              * @description RFC 3339 format date of the event.
@@ -3301,7 +3321,7 @@ export interface operations {
                                 hasBeian?: boolean;
                                 clientZones?: {
                                     /**
-                                     * @description This field indicates the region in which the rule applies. Refer to our <a href="#operation/get-cdn-clientRegions">API to get client regions</a> to get valid region codes. For example, if you wish to create a rule that covers all of Europe, simply specify "eu" as the region. You can indicate specific countries. For example, "na.us" represents the "United States of America", and "eu.fr" represents "France".
+                                     * @description This field indicates the region in which the rule applies. Refer to our <a href="/apidocs/cdn-product-management/get-cdn-clientregions">API to get client regions</a> to get valid region codes. For example, if you wish to create a rule that covers all of Europe, simply specify "eu" as the region. You can indicate specific countries. For example, "na.us" represents the "United States of America", and "eu.fr" represents "France".
                                      *
                                      *     A special client region “all” can be used to specify that the rule applies to the entire world. If overlapping regions are specified, the more specific one takes precedence. For example, if you specify "as" in one rule and "as.cn" in another, a request from China will follow the rule for "as.cn".
                                      */
@@ -3335,7 +3355,7 @@ export interface operations {
                                          */
                                         enableIPv6: boolean;
                                     };
-                                    /** @description Specify the code representing an ISP (Internet Service Provider) if the rule only applies to requests from a particular ISP. Call our <a href="#operation/get-cdn-isps">API to get a list of supported ISPs</a>. Specify 'all' to indicate all ISPs rather than a particular one. Specify a comma-separated list of up to 10 ISP codes if you want your rule to apply to more than one ISP. */
+                                    /** @description Specify the code representing an ISP (Internet Service Provider) if the rule only applies to requests from a particular ISP. Call our <a href="/apidocs/cdn-product-management/get-cdn-isps">API to get a list of supported ISPs</a>. Specify 'all' to indicate all ISPs rather than a particular one. Specify a comma-separated list of up to 10 ISP codes if you want your rule to apply to more than one ISP. */
                                     isp: string;
                                 }[];
                                 /**
@@ -3404,6 +3424,11 @@ export interface operations {
                          */
                         creationTime?: string;
                         /**
+                         * @description The current status of the edge hostname, derived from its latest operation. Possible values are: <table><tr><th>Value</th><th>Description</th></tr><tr><td>creating</td><td>A creation operation is in progress.</td></tr><tr><td>updating</td><td>An update operation is in progress.</td></tr><tr><td>active</td><td>The latest operation succeeded and the edge hostname is in service.</td></tr><tr><td>deleting</td><td>A deletion operation is in progress.</td></tr><tr><td>error</td><td>The latest operation (creation, update, or deletion) failed.</td></tr></table>
+                         * @enum {string}
+                         */
+                        status?: "creating" | "updating" | "active" | "deleting" | "error";
+                        /**
                          * Format: int64
                          * @description Indicates the customer account that owns the edge hostname.
                          */
@@ -3422,7 +3447,7 @@ export interface operations {
                             /** @description Rules control how requests from client zones are handled. You can create custom rules to balance performance and cost by selecting the server groups used to deliver content. */
                             clientZones: {
                                 /**
-                                 * @description This field indicates the region in which the rule applies. Refer to our <a href="#operation/get-cdn-clientRegions">API to get client regions</a> to get valid region codes. For example, if you wish to create a rule that covers all of Europe, simply specify "eu" as the region. You can indicate specific countries. For example, "na.us" represents the "United States of America", and "eu.fr" represents "France".
+                                 * @description This field indicates the region in which the rule applies. Refer to our <a href="/apidocs/cdn-product-management/get-cdn-clientregions">API to get client regions</a> to get valid region codes. For example, if you wish to create a rule that covers all of Europe, simply specify "eu" as the region. You can indicate specific countries. For example, "na.us" represents the "United States of America", and "eu.fr" represents "France".
                                  *
                                  *     A special client region “all” can be used to specify that the rule applies to the entire world. If overlapping regions are specified, the more specific one takes precedence. For example, if you specify "as" in one rule and "as.cn" in another, a request from China will follow the rule for "as.cn".
                                  */
@@ -3456,7 +3481,7 @@ export interface operations {
                                      */
                                     enableIPv6: boolean;
                                 };
-                                /** @description Specify the code representing an ISP (Internet Service Provider) if the rule only applies to requests from a particular ISP. Call our <a href="#operation/get-cdn-isps">API to get a list of supported ISPs</a>. Specify 'all' to indicate all ISPs rather than a particular one. Specify a comma-separated list of up to 10 ISP codes if you want your rule to apply to more than one ISP. */
+                                /** @description Specify the code representing an ISP (Internet Service Provider) if the rule only applies to requests from a particular ISP. Call our <a href="/apidocs/cdn-product-management/get-cdn-isps">API to get a list of supported ISPs</a>. Specify 'all' to indicate all ISPs rather than a particular one. Specify a comma-separated list of up to 10 ISP codes if you want your rule to apply to more than one ISP. */
                                 isp: string;
                             }[];
                             /** @description An estimate of the bandwidth required to serve content using this edge hostname. Units of measurement should be in Tbps, Gbps, Mbps, or kbps. Example: 100Gbps */
@@ -3542,7 +3567,7 @@ export interface operations {
                      */
                     clientZones: {
                         /**
-                         * @description This field indicates the region in which the rule applies. Refer to our <a href="#operation/get-cdn-clientRegions">API to get client regions</a> to get valid region codes. For example, if you wish to create a rule that covers all of Europe, simply specify "eu" as the region. You can indicate specific countries. For example, "na.us" represents the "United States of America", and "eu.fr" represents "France".
+                         * @description This field indicates the region in which the rule applies. Refer to our <a href="/apidocs/cdn-product-management/get-cdn-clientregions">API to get client regions</a> to get valid region codes. For example, if you wish to create a rule that covers all of Europe, simply specify "eu" as the region. You can indicate specific countries. For example, "na.us" represents the "United States of America", and "eu.fr" represents "France".
                          *
                          *     A special client region “all” can be used to specify that the rule applies to the entire world. If overlapping regions are specified, the more specific one takes precedence. For example, if you specify "as" in one rule and "as.cn" in another, a request from China will follow the rule for "as.cn".
                          */
@@ -3576,7 +3601,7 @@ export interface operations {
                              */
                             enableIPv6?: boolean;
                         };
-                        /** @description Specify the code representing an ISP (Internet Service Provider) if the rule only applies to requests from a particular ISP. Call our <a href="#operation/get-cdn-isps">API to get a list of supported ISPs</a>. Specify 'all' to indicate all ISPs rather than a particular one. Specify a comma-separated list of up to 10 ISP codes if you want your rule to apply to more than one ISP. */
+                        /** @description Specify the code representing an ISP (Internet Service Provider) if the rule only applies to requests from a particular ISP. Call our <a href="/apidocs/cdn-product-management/get-cdn-isps">API to get a list of supported ISPs</a>. Specify 'all' to indicate all ISPs rather than a particular one. Specify a comma-separated list of up to 10 ISP codes if you want your rule to apply to more than one ISP. */
                         isp: string;
                     }[];
                     /** @description An estimate of the bandwidth required to serve content using this edge hostname. Units of measurement should be in Tbps, Gbps, Mbps, or kbps. Example: 100Gbps */
@@ -3753,7 +3778,7 @@ export interface operations {
                      */
                     clientZones?: {
                         /**
-                         * @description This field indicates the region in which the rule applies. Refer to our <a href="#operation/get-cdn-clientRegions">API to get client regions</a> to get valid region codes. For example, if you wish to create a rule that covers all of Europe, simply specify "eu" as the region. You can indicate specific countries. For example, "na.us" represents the "United States of America", and "eu.fr" represents "France".
+                         * @description This field indicates the region in which the rule applies. Refer to our <a href="/apidocs/cdn-product-management/get-cdn-clientregions">API to get client regions</a> to get valid region codes. For example, if you wish to create a rule that covers all of Europe, simply specify "eu" as the region. You can indicate specific countries. For example, "na.us" represents the "United States of America", and "eu.fr" represents "France".
                          *
                          *     A special client region “all” can be used to specify that the rule applies to the entire world. If overlapping regions are specified, the more specific one takes precedence. For example, if you specify "as" in one rule and "as.cn" in another, a request from China will follow the rule for "as.cn".
                          */
@@ -3787,7 +3812,7 @@ export interface operations {
                              */
                             enableIPv6?: boolean;
                         };
-                        /** @description Specify the code representing an ISP (Internet Service Provider) if the rule only applies to requests from a particular ISP. Call our <a href="#operation/get-cdn-isps">API to get a list of supported ISPs</a>. Specify 'all' to indicate all ISPs rather than a particular one. Specify a comma-separated list of up to 10 ISP codes if you want your rule to apply to more than one ISP. */
+                        /** @description Specify the code representing an ISP (Internet Service Provider) if the rule only applies to requests from a particular ISP. Call our <a href="/apidocs/cdn-product-management/get-cdn-isps">API to get a list of supported ISPs</a>. Specify 'all' to indicate all ISPs rather than a particular one. Specify a comma-separated list of up to 10 ISP codes if you want your rule to apply to more than one ISP. */
                         isp: string;
                     }[];
                     /** @description An estimate of the bandwidth required to serve content using this edge hostname. Units of measurement should be in Tbps, Gbps, Mbps, or kbps. Example: 100Gbps */
@@ -4110,7 +4135,7 @@ export interface operations {
                          * @default auto
                          */
                         directConnection?: string;
-                        /** @description Refers to the ID of an origin shield representing a set of servers that will make requests to your origin servers rather than the CDN Pro edge servers. This can help further reduce traffic to your origin. This is an advanced feature that can be enabled by contacting our support team. The <a href="#operation/get-cdn-shields">origin shields API</a> provides a list of available shields along with their IP addresses. It is best if you select a shield whose region is closest to your origin servers. Use of a shield in China requires your property have 'hasBeian' set to <i>true</i>. If your origin servers have an access control list, add the IPs of the shield you choose to use. */
+                        /** @description Refers to the ID of an origin shield representing a set of servers that will make requests to your origin servers rather than the CDN Pro edge servers. This can help further reduce traffic to your origin. This is an advanced feature that can be enabled by contacting our support team. The <a href="/apidocs/cdn-product-management/get-cdn-shields">origin shields API</a> provides a list of available shields along with their IP addresses. It is best if you select a shield whose region is closest to your origin servers. Use of a shield in China requires your property have 'hasBeian' set to <i>true</i>. If your origin servers have an access control list, add the IPs of the shield you choose to use. */
                         shield?: string;
                         /**
                          * @description Timeout in seconds during which an idle keepalive connection to an upstream server will stay open. A service quota setting of <i>maxUpstreamKeepaliveTimeOut</i> can change the maximum permitted value.
@@ -4141,7 +4166,7 @@ export interface operations {
                          * @default 0
                          */
                         maxConnections?: number;
-                        /** @description Refers to a <a href="#tag/Certificate-Management">certificate</a> used to authenticate with the origin server. This certificate must also be deployed. */
+                        /** @description Refers to a <a href="/apidocs/certificate-management">certificate</a> used to authenticate with the origin server. This certificate must also be deployed. */
                         tlsCertificateId?: string;
                         /**
                          * @description Optional. It is a structure to specify the parameters, such as password, for authentication with the origin servers. It should have at least one field: "methodName", which should be a string indicating one of the predefined authentication methods. The only valid value at this time is "awsS3". When "awsS3" is used, the following parameters are required:
@@ -4219,14 +4244,14 @@ export interface operations {
                     enableHttp3?: boolean;
                     /** @description This field lists ports other than the default 80 used to handle HTTP requests and ports other than the default 443 used to handle HTTPS requests. */
                     extraServicePorts?: {
-                        /** @description This is a list of ports other than 80 which are used to handle HTTP requests. The available values can be found in the <a href="#operation/get-cdn-systemConfigs">systemConfigs</a> API's response. If you need another port, please contact our support team. */
+                        /** @description This is a list of ports other than 80 which are used to handle HTTP requests. The available values can be found in the <a href="/apidocs/cdn-product-management/get-cdn-systemconfigs">systemConfigs</a> API's response. If you need another port, please contact our support team. */
                         http?: number[];
-                        /** @description This is a list of ports other than 443 which are used to handle HTTPS requests. The available values can be found in the <a href="#operation/get-cdn-systemConfigs">systemConfigs</a> API's response. If you need another port, please contact our support team. */
+                        /** @description This is a list of ports other than 443 which are used to handle HTTPS requests. The available values can be found in the <a href="/apidocs/cdn-product-management/get-cdn-systemconfigs">systemConfigs</a> API's response. If you need another port, please contact our support team. */
                         https?: number[];
                     };
-                    /** @description Refers to a <a href="#tag/Certificate-Management">certificate</a>. Specify a certificate to enable HTTPS for the hostnames of this property. It can be of type RSA or EC. */
+                    /** @description Refers to a <a href="/apidocs/certificate-management">certificate</a>. Specify a certificate to enable HTTPS for the hostnames of this property. It can be of type RSA or EC. */
                     tlsCertificateId?: string;
-                    /** @description Refers to a <a href="#tag/Certificate-Management">certificate</a>. Optionally specify a second certificate to be used for HTTPS for the hostnames of this property. It must be of a different type (RSA or EC) than the certificate specified in <i>tlsCertificateId</i>. When there are two certificates available for your hostnames, the client and server will negotiate at the time of requests to pick one of the certificates for SSL. This could mean better performance and fault tolerance.  It is invalid to set only the <i>tlsCertificateId1</i> field without setting the <i>tlsCertificateId</i> field. */
+                    /** @description Refers to a <a href="/apidocs/certificate-management">certificate</a>. Optionally specify a second certificate to be used for HTTPS for the hostnames of this property. It must be of a different type (RSA or EC) than the certificate specified in <i>tlsCertificateId</i>. When there are two certificates available for your hostnames, the client and server will negotiate at the time of requests to pick one of the certificates for SSL. This could mean better performance and fault tolerance.  It is invalid to set only the <i>tlsCertificateId1</i> field without setting the <i>tlsCertificateId</i> field. */
                     tlsCertificateId1?: string;
                     /**
                      * @description Minimum required TLS version. TLS versions 1.0 and 1.1 have been deprecated for security reasons, so we strongly recommend a minimum of TLS 1.2.
@@ -4266,7 +4291,7 @@ export interface operations {
                     /** @description ID of a CA certificate. This field is required if tlsVerifyClient is <i>on</i> or <i>optional</i>. */
                     tlsClientCACertId?: string;
                     /**
-                     * @description By default, CDN Pro takes control of the contents under the /.well-known/{acme-challenge, pki-validation} directories to support certificate auto-renew for properties. If for any reason you need to manage these two directories by yourself on the origin, for example, to implement your own certificate auto-renew mechanism, you can use this configuration option to disable the default behavior by setting its value to <i>true</i>. For more information about our support for certificate auto-renewal, refer to the description of the <i>autoRenew</i> field in the <a href="#operation/createCertificate">Create a certificate API</a>.
+                     * @description By default, CDN Pro takes control of the contents under the /.well-known/{acme-challenge, pki-validation} directories to support certificate auto-renew for properties. If for any reason you need to manage these two directories by yourself on the origin, for example, to implement your own certificate auto-renew mechanism, you can use this configuration option to disable the default behavior by setting its value to <i>true</i>. For more information about our support for certificate auto-renewal, refer to the description of the <i>autoRenew</i> field in the <a href="/apidocs/certificate-management/createcertificate">Create a certificate API</a>.
                      * @default false
                      */
                     disableCertAutomation?: boolean;
@@ -4338,7 +4363,7 @@ export interface operations {
                     };
                     /**
                      * @deprecated
-                     * @description This field allows you to enter [Edge Logic](</docs/edge-logic/intro>) to customize load balancing. A subset of the [directives](</docs/edge-logic/supported-directives>)  can be used. Refer to the basic directives listed in the <i>baseLbDirectives</i> field of the response to the <a href="#operation/get-cdn-systemConfigs">system configuration API</a>. Currently, these include "if", "else", "elseif", "set", "return", "add_header", "deny", "allow", "access_log_sampling", and "proxy_set_header." In addition, some advanced Edge Logic directives, identified by the system configuration API's <i>advancedLbDirectives</i>, can be enabled for your account if needed. Please contact our support team if you require any of them. <br/> Example use: <br /><code>
+                     * @description This field allows you to enter [Edge Logic](</docs/edge-logic/intro>) to customize load balancing. A subset of the [directives](</docs/edge-logic/supported-directives>)  can be used. Refer to the basic directives listed in the <i>baseLbDirectives</i> field of the response to the <a href="/apidocs/cdn-product-management/get-cdn-systemconfigs">system configuration API</a>. Currently, these include "if", "else", "elseif", "set", "return", "add_header", "deny", "allow", "access_log_sampling", and "proxy_set_header." In addition, some advanced Edge Logic directives, identified by the system configuration API's <i>advancedLbDirectives</i>, can be enabled for your account if needed. Please contact our support team if you require any of them. <br/> Example use: <br /><code>
                      *     if ($http_user_agent = bot) { return 403;}
                      *     </code>
                      *
@@ -4354,7 +4379,7 @@ export interface operations {
                 headers: {
                     /** @description URL referring to the new property version. The URL follows this format: https://ngapi.{{siteDomain}}/cdn/properties/{propertyId}/versions/{version} where {propertyId} represents the ID of the property and {version} represents the newly created version. If you would like to get the version, simply extract the last portion of the path and ignore the rest. */
                     Location: string;
-                    /** @description This header will appear if the property refers to a certificate that is expired or does not support the property's hostname. Call <a href="#operation/getPropertyVersion">Get a property version</a> API for details. */
+                    /** @description This header will appear if the property refers to a certificate that is expired or does not support the property's hostname. Call <a href="/apidocs/property-management/getpropertyversion">Get a property version</a> API for details. */
                     Warning?: string;
                     [name: string]: unknown;
                 };
@@ -4502,9 +4527,9 @@ export interface operations {
                                 version?: number;
                                 /** @description Hostnames of the property deployed to staging. */
                                 hostnames?: string[];
-                                /** @description ID of a <a href="#tag/Certificate-Management">certificate. */
+                                /** @description ID of a <a href="/apidocs/certificate-management">certificate. */
                                 tlsCertificateId?: string;
-                                /** @description ID of a <a href="#tag/Certificate-Management">certificate. */
+                                /** @description ID of a <a href="/apidocs/certificate-management">certificate. */
                                 tlsCertificateId1?: string;
                             };
                             /** @description Describes the version of the property deployed to production. */
@@ -4513,9 +4538,9 @@ export interface operations {
                                 version?: number;
                                 /** @description Hostnames of the property deployed to production. */
                                 hostnames?: string[];
-                                /** @description ID of a <a href="#tag/Certificate-Management">certificate. */
+                                /** @description ID of a <a href="/apidocs/certificate-management">certificate. */
                                 tlsCertificateId?: string;
-                                /** @description ID of a <a href="#tag/Certificate-Management">certificate. */
+                                /** @description ID of a <a href="/apidocs/certificate-management">certificate. */
                                 tlsCertificateId1?: string;
                             };
                             /** @description If you are a reseller obtaining list of properties using the Report-Range header, this field indicates the ID of the child customer that owns the property. */
@@ -4674,7 +4699,7 @@ export interface operations {
                              * @default auto
                              */
                             directConnection?: string;
-                            /** @description Refers to the ID of an origin shield representing a set of servers that will make requests to your origin servers rather than the CDN Pro edge servers. This can help further reduce traffic to your origin. This is an advanced feature that can be enabled by contacting our support team. The <a href="#operation/get-cdn-shields">origin shields API</a> provides a list of available shields along with their IP addresses. It is best if you select a shield whose region is closest to your origin servers. Use of a shield in China requires your property have 'hasBeian' set to <i>true</i>. If your origin servers have an access control list, add the IPs of the shield you choose to use. */
+                            /** @description Refers to the ID of an origin shield representing a set of servers that will make requests to your origin servers rather than the CDN Pro edge servers. This can help further reduce traffic to your origin. This is an advanced feature that can be enabled by contacting our support team. The <a href="/apidocs/cdn-product-management/get-cdn-shields">origin shields API</a> provides a list of available shields along with their IP addresses. It is best if you select a shield whose region is closest to your origin servers. Use of a shield in China requires your property have 'hasBeian' set to <i>true</i>. If your origin servers have an access control list, add the IPs of the shield you choose to use. */
                             shield?: string;
                             /**
                              * @description Timeout in seconds during which an idle keepalive connection to an upstream server will stay open. A service quota setting of <i>maxUpstreamKeepaliveTimeOut</i> can change the maximum permitted value.
@@ -4705,7 +4730,7 @@ export interface operations {
                              * @default 0
                              */
                             maxConnections?: number;
-                            /** @description Refers to a <a href="#tag/Certificate-Management">certificate</a> used to authenticate with the origin server. This certificate must also be deployed. */
+                            /** @description Refers to a <a href="/apidocs/certificate-management">certificate</a> used to authenticate with the origin server. This certificate must also be deployed. */
                             tlsCertificateId?: string;
                             /**
                              * @description Optional. It is a structure to specify the parameters, such as password, for authentication with the origin servers. It should have at least one field: "methodName", which should be a string indicating one of the predefined authentication methods. The only valid value at this time is "awsS3". When "awsS3" is used, the following parameters are required:
@@ -4783,14 +4808,14 @@ export interface operations {
                         enableHttp3?: boolean;
                         /** @description This field lists ports other than the default 80 used to handle HTTP requests and ports other than the default 443 used to handle HTTPS requests. */
                         extraServicePorts?: {
-                            /** @description This is a list of ports other than 80 which are used to handle HTTP requests. The available values can be found in the <a href="#operation/get-cdn-systemConfigs">systemConfigs</a> API's response. If you need another port, please contact our support team. */
+                            /** @description This is a list of ports other than 80 which are used to handle HTTP requests. The available values can be found in the <a href="/apidocs/cdn-product-management/get-cdn-systemconfigs">systemConfigs</a> API's response. If you need another port, please contact our support team. */
                             http?: number[];
-                            /** @description This is a list of ports other than 443 which are used to handle HTTPS requests. The available values can be found in the <a href="#operation/get-cdn-systemConfigs">systemConfigs</a> API's response. If you need another port, please contact our support team. */
+                            /** @description This is a list of ports other than 443 which are used to handle HTTPS requests. The available values can be found in the <a href="/apidocs/cdn-product-management/get-cdn-systemconfigs">systemConfigs</a> API's response. If you need another port, please contact our support team. */
                             https?: number[];
                         };
-                        /** @description Refers to a <a href="#tag/Certificate-Management">certificate</a>. Specify a certificate to enable HTTPS for the hostnames of this property. It can be of type RSA or EC. */
+                        /** @description Refers to a <a href="/apidocs/certificate-management">certificate</a>. Specify a certificate to enable HTTPS for the hostnames of this property. It can be of type RSA or EC. */
                         tlsCertificateId?: string;
-                        /** @description Refers to a <a href="#tag/Certificate-Management">certificate</a>. Optionally specify a second certificate to be used for HTTPS for the hostnames of this property. It must be of a different type (RSA or EC) than the certificate specified in <i>tlsCertificateId</i>. When there are two certificates available for your hostnames, the client and server will negotiate at the time of requests to pick one of the certificates for SSL. This could mean better performance and fault tolerance.  It is invalid to set only the <i>tlsCertificateId1</i> field without setting the <i>tlsCertificateId</i> field. */
+                        /** @description Refers to a <a href="/apidocs/certificate-management">certificate</a>. Optionally specify a second certificate to be used for HTTPS for the hostnames of this property. It must be of a different type (RSA or EC) than the certificate specified in <i>tlsCertificateId</i>. When there are two certificates available for your hostnames, the client and server will negotiate at the time of requests to pick one of the certificates for SSL. This could mean better performance and fault tolerance.  It is invalid to set only the <i>tlsCertificateId1</i> field without setting the <i>tlsCertificateId</i> field. */
                         tlsCertificateId1?: string;
                         /**
                          * @description Minimum required TLS version. TLS versions 1.0 and 1.1 have been deprecated for security reasons, so we strongly recommend a minimum of TLS 1.2.
@@ -4830,7 +4855,7 @@ export interface operations {
                         /** @description ID of a CA certificate. This field is required if tlsVerifyClient is <i>on</i> or <i>optional</i>. */
                         tlsClientCACertId?: string;
                         /**
-                         * @description By default, CDN Pro takes control of the contents under the /.well-known/{acme-challenge, pki-validation} directories to support certificate auto-renew for properties. If for any reason you need to manage these two directories by yourself on the origin, for example, to implement your own certificate auto-renew mechanism, you can use this configuration option to disable the default behavior by setting its value to <i>true</i>. For more information about our support for certificate auto-renewal, refer to the description of the <i>autoRenew</i> field in the <a href="#operation/createCertificate">Create a certificate API</a>.
+                         * @description By default, CDN Pro takes control of the contents under the /.well-known/{acme-challenge, pki-validation} directories to support certificate auto-renew for properties. If for any reason you need to manage these two directories by yourself on the origin, for example, to implement your own certificate auto-renew mechanism, you can use this configuration option to disable the default behavior by setting its value to <i>true</i>. For more information about our support for certificate auto-renewal, refer to the description of the <i>autoRenew</i> field in the <a href="/apidocs/certificate-management/createcertificate">Create a certificate API</a>.
                          * @default false
                          */
                         disableCertAutomation?: boolean;
@@ -4902,7 +4927,7 @@ export interface operations {
                         };
                         /**
                          * @deprecated
-                         * @description This field allows you to enter [Edge Logic](</docs/edge-logic/intro>) to customize load balancing. A subset of the [directives](</docs/edge-logic/supported-directives>)  can be used. Refer to the basic directives listed in the <i>baseLbDirectives</i> field of the response to the <a href="#operation/get-cdn-systemConfigs">system configuration API</a>. Currently, these include "if", "else", "elseif", "set", "return", "add_header", "deny", "allow", "access_log_sampling", and "proxy_set_header." In addition, some advanced Edge Logic directives, identified by the system configuration API's <i>advancedLbDirectives</i>, can be enabled for your account if needed. Please contact our support team if you require any of them. <br/> Example use: <br /><code>
+                         * @description This field allows you to enter [Edge Logic](</docs/edge-logic/intro>) to customize load balancing. A subset of the [directives](</docs/edge-logic/supported-directives>)  can be used. Refer to the basic directives listed in the <i>baseLbDirectives</i> field of the response to the <a href="/apidocs/cdn-product-management/get-cdn-systemconfigs">system configuration API</a>. Currently, these include "if", "else", "elseif", "set", "return", "add_header", "deny", "allow", "access_log_sampling", and "proxy_set_header." In addition, some advanced Edge Logic directives, identified by the system configuration API's <i>advancedLbDirectives</i>, can be enabled for your account if needed. Please contact our support team if you require any of them. <br/> Example use: <br /><code>
                          *     if ($http_user_agent = bot) { return 403;}
                          *     </code>
                          *
@@ -4919,7 +4944,7 @@ export interface operations {
                 headers: {
                     /** @description URL referring to the new property. The URL follows this format: https://ngapi.{{siteDomain}}/cdn/properties/{propertyId} where {propertyId} represents the ID of the newly created property. If you would like to get the property ID, simply extract the last portion of the path and ignore the rest. The ID can be used to query, update, or delete the property. */
                     Location: string;
-                    /** @description This header will appear if the property refers to a certificate that is expired or does not support the property's hostname. Call <a href="#operation/getPropertyVersion">Get a property version</a> API for details. */
+                    /** @description This header will appear if the property refers to a certificate that is expired or does not support the property's hostname. Call <a href="/apidocs/property-management/getpropertyversion">Get a property version</a> API for details. */
                     Warning?: string;
                     [name: string]: unknown;
                 };
@@ -4980,6 +5005,8 @@ export interface operations {
                 hasBeian?: boolean;
                 /** @description Comma-separated list of server groups ( chinaStandard, chinaPremium, standard, premium, deluxe, ultra, and nearChina). Only edge hostnames whose client zone rules reference the server groups will be returned. */
                 serverGroups?: string;
+                /** @description Comma-separated list of edge hostname statuses (<i>creating</i>, <i>updating</i>, <i>active</i>, <i>deleting</i>, and <i>error</i>). Matching is case-insensitive. Only edge hostnames whose current status matches any of the specified values will be returned. By default, edge hostnames in all statuses are returned. */
+                status?: string;
             };
             header?: {
                 /** @description If you are a reseller, you can use this header to specify the ID of a child customer. */
@@ -5018,12 +5045,17 @@ export interface operations {
                             /** @description <i>true</i> indicates that domains being accelerated have a Beian license allowing content to be served by servers in mainland China. */
                             hasBeian: boolean;
                             /**
-                             * @description Indicates the highest server group that can be used to serve this edge hostname. The server groups are specified when you create a client zone rule for a <a href="#operation/createEdgeHostname">new edge hostname</a>.
+                             * @description Indicates the highest server group that can be used to serve this edge hostname. The server groups are specified when you create a client zone rule for a <a href="/apidocs/edge-hostname-management/createedgehostname">new edge hostname</a>.
                              * @enum {string}
                              */
                             highestServerGroup: "standard" | "premium" | "deluxe" | "ultra";
                             /** @description ID of the customer that owns the edge hostname will be returned in response to a reseller using the Report-Range header with a value of self+children or children-only. */
                             customerId?: number;
+                            /**
+                             * @description The current status of the edge hostname, derived from its latest operation. Possible values are: <table><tr><th>Value</th><th>Description</th></tr><tr><td>creating</td><td>A creation operation is in progress.</td></tr><tr><td>updating</td><td>An update operation is in progress.</td></tr><tr><td>active</td><td>The latest operation succeeded and the edge hostname is in service.</td></tr><tr><td>deleting</td><td>A deletion operation is in progress.</td></tr><tr><td>error</td><td>The latest operation (creation, update, or deletion) failed.</td></tr></table>
+                             * @enum {string}
+                             */
+                            status?: "creating" | "updating" | "active" | "deleting" | "error";
                         }[];
                         /** @description Total number of edge hostnames in the account. The actual number of edge hostnames returned in the <i>edgehostnames</i> field may be smaller if query parameters are specified. */
                         count: number;
@@ -5059,7 +5091,7 @@ export interface operations {
             content: {
                 "application/json": {
                     /**
-                     * @description A hostname to use in your DNS server settings. When your property has been deployed to production, you should modify your DNS server so that the CNAME records of the property's hostnames refer to this value. The edge hostname should consist of at least ten characters followed by a permitted suffix such as ".qtlcdn.com" (for example, abcdefg123.qtlcdn.com). Your <a href="#operation/get-cdn-serviceQuotas-customer-customerId">service quota</a> may include an <i>edgeHostnameZones</i> field. If it does, the suffix used for your edge hostname should be one of the listed values.
+                     * @description A hostname to use in your DNS server settings. When your property has been deployed to production, you should modify your DNS server so that the CNAME records of the property's hostnames refer to this value. The edge hostname should consist of at least ten characters followed by a permitted suffix such as ".qtlcdn.com" (for example, abcdefg123.qtlcdn.com). Your <a href="/apidocs/cdn-product-management/get-cdn-servicequotas-customer-customerid">service quota</a> may include an <i>edgeHostnameZones</i> field. If it does, the suffix used for your edge hostname should be one of the listed values.
                      * @example testabcde.123.qtlcdn.com
                      */
                     edgeHostname?: string;
@@ -5071,7 +5103,7 @@ export interface operations {
                      */
                     clientZones: {
                         /**
-                         * @description This field indicates the region in which the rule applies. Refer to our <a href="#operation/get-cdn-clientRegions">API to get client regions</a> to get valid region codes. For example, if you wish to create a rule that covers all of Europe, simply specify "eu" as the region. You can indicate specific countries. For example, "na.us" represents the "United States of America", and "eu.fr" represents "France".
+                         * @description This field indicates the region in which the rule applies. Refer to our <a href="/apidocs/cdn-product-management/get-cdn-clientregions">API to get client regions</a> to get valid region codes. For example, if you wish to create a rule that covers all of Europe, simply specify "eu" as the region. You can indicate specific countries. For example, "na.us" represents the "United States of America", and "eu.fr" represents "France".
                          *
                          *     A special client region “all” can be used to specify that the rule applies to the entire world. If overlapping regions are specified, the more specific one takes precedence. For example, if you specify "as" in one rule and "as.cn" in another, a request from China will follow the rule for "as.cn".
                          */
@@ -5105,7 +5137,7 @@ export interface operations {
                              */
                             enableIPv6?: boolean;
                         };
-                        /** @description Specify the code representing an ISP (Internet Service Provider) if the rule only applies to requests from a particular ISP. Call our <a href="#operation/get-cdn-isps">API to get a list of supported ISPs</a>. Specify 'all' to indicate all ISPs rather than a particular one. Specify a comma-separated list of up to 10 ISP codes if you want your rule to apply to more than one ISP. */
+                        /** @description Specify the code representing an ISP (Internet Service Provider) if the rule only applies to requests from a particular ISP. Call our <a href="/apidocs/cdn-product-management/get-cdn-isps">API to get a list of supported ISPs</a>. Specify 'all' to indicate all ISPs rather than a particular one. Specify a comma-separated list of up to 10 ISP codes if you want your rule to apply to more than one ISP. */
                         isp: string;
                     }[];
                     /** @description An estimate of the bandwidth required to serve content using this edge hostname. Units of measurement should be in Tbps, Gbps, Mbps, or kbps. Example: 100Gbps */
@@ -5237,7 +5269,7 @@ export interface operations {
                         count: number;
                         /** @description List of certificates. */
                         certificates: {
-                            /** @description An ID representing the certificate. You can <a href="#operation/getCertificate">GET details about the certificate</a> using this ID. */
+                            /** @description An ID representing the certificate. You can <a href="/apidocs/certificate-management/getcertificate">GET details about the certificate</a> using this ID. */
                             certificateId: string;
                             /** @description Name of the certificate. */
                             name: string;
@@ -5529,7 +5561,7 @@ export interface operations {
                         ownerCustomerId: number;
                         /** @description A description of the certificate. */
                         description: string;
-                        /** @description Describes the versions of the certificate that have been created. You can obtain further details about each version by calling the <a href="#operation/queryCertificateVersion">Query a certificate version's details API</a>. */
+                        /** @description Describes the versions of the certificate that have been created. You can obtain further details about each version by calling the <a href="/apidocs/certificate-management/querycertificateversion">Query a certificate version's details API</a>. */
                         versions: {
                             /** @description Indicates the version number. */
                             version: number;
@@ -5688,9 +5720,9 @@ export interface operations {
                     autoRenew?: "Off" | "LE";
                     /** @description If this field is present, a new version of the certificate will be created. If the <i>identificationInfo</i> field is not provided, then the information will be copied from the latest version of the certificate. */
                     newVersion?: {
-                        /** @description If not present, the value will be copied from the latest version of the certificate. Please refer to the description of the <i>privateKey</i> field in the <a href="#operation/createCertificate">Create a certificate API</a> for details about the format. This field should not be specified for CA certificates. */
+                        /** @description If not present, the value will be copied from the latest version of the certificate. Please refer to the description of the <i>privateKey</i> field in the <a href="/apidocs/certificate-management/createcertificate">Create a certificate API</a> for details about the format. This field should not be specified for CA certificates. */
                         privateKey?: string;
-                        /** @description If not present, the value will be copied from the latest version of the certificate. Please refer to the description of the <i>certificate</i> field in the <a href="#operation/createCertificate">Create a certificate API</a> for details about the format. This field should not be specified for CA certificates. */
+                        /** @description If not present, the value will be copied from the latest version of the certificate. Please refer to the description of the <i>certificate</i> field in the <a href="/apidocs/certificate-management/createcertificate">Create a certificate API</a> for details about the format. This field should not be specified for CA certificates. */
                         certificate?: string;
                         /** @description This field must be filled in if the <i>privateKey</i> and <i>certificate</i> fields are both omitted. If you are creating a new version of a CA certificate, you must specify this field. In this case, only the chain certificate will be updated. The chain certificate must be in PEM format. */
                         chainCert?: string;
@@ -6076,7 +6108,7 @@ export interface operations {
                     "application/json": {
                         /** @description Total number of validation tasks */
                         count: number;
-                        /** @description Summarizes validation tasks. Further details about a validation task can be obtained by calling the <a href="#operation/queryValidationTask">Query a property validation task API</a>. */
+                        /** @description Summarizes validation tasks. Further details about a validation task can be obtained by calling the <a href="/apidocs/property-validation/queryvalidationtask">Query a property validation task API</a>. */
                         validations: {
                             /** @description ID of the validation task. */
                             id: string;
@@ -6297,7 +6329,7 @@ export interface operations {
                     "application/json": {
                         /** @description List of deployment task summaries. */
                         deploy: {
-                            /** @description ID representing the deployment task. You can obtain more information about a task by calling the <a href="#operation/queryDeploymentTask">Query deployment task API</a>. */
+                            /** @description ID representing the deployment task. You can obtain more information about a task by calling the <a href="/apidocs/deployment-management/querydeploymenttask">Query deployment task API</a>. */
                             id: string;
                             /** @description Name of the deployment task. */
                             name?: string;
@@ -6410,7 +6442,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The deployment task has been created. The Location header in the response contains a URL to the new task. You can call our <a href="#operation/queryDeploymentTask">API to get the status of the deployment</a>. Example: <code>Location: https://ngapi.{{siteDomain}}/cdn/deploymentTasks/ac8e3085-ef92-4c12-ab1b-19b18ac9383c</code> */
+            /** @description The deployment task has been created. The Location header in the response contains a URL to the new task. You can call our <a href="/apidocs/deployment-management/querydeploymenttask">API to get the status of the deployment</a>. Example: <code>Location: https://ngapi.{{siteDomain}}/cdn/deploymentTasks/ac8e3085-ef92-4c12-ab1b-19b18ac9383c</code> */
             201: {
                 headers: {
                     /** @description URL of the new deployment task. The URL follows this format: https://ngapi.{{siteDomain}}/cdn/deploymentTasks/{taskId} where {taskId} represents the ID of the newly created deployment task. If you would like to get the task ID, simply extract the last portion of the path and ignore the rest. */
@@ -6776,7 +6808,7 @@ export interface operations {
                         serverGroups?: ("standard" | "premium" | "deluxe" | "ultra" | "nearChina" | "ChinaStandard" | "ChinaPremium")[];
                         /** @description IDs of properties for which to return data. If unspecified, data for all properties will be returned. */
                         propertyIds?: string[];
-                        /** @description A list of property hostnames for which to return data. These correspond to values in the <i>hostnames</i> field of a property configuration. These can differ from the value sent in an HTTP request. For example, if you <a href="#operation/createProperty">create a property</a> to accelerate '*.test.com', a client could request content and pass a Host header of 'abc.test.com'. In this case, '\*.test.com' is a property hostname you can filter by using this field while 'abc.test.com' is a hostname you can filter by using the hostnames field. By default, data for all property hostnames is returned. */
+                        /** @description A list of property hostnames for which to return data. These correspond to values in the <i>hostnames</i> field of a property configuration. These can differ from the value sent in an HTTP request. For example, if you <a href="/apidocs/property-management/createproperty">create a property</a> to accelerate '*.test.com', a client could request content and pass a Host header of 'abc.test.com'. In this case, '\*.test.com' is a property hostname you can filter by using this field while 'abc.test.com' is a hostname you can filter by using the hostnames field. By default, data for all property hostnames is returned. */
                         propertyHostnames?: string[];
                         /** @description A list of service types for which to return data. This field is only useful for customers whose contracts stipulate service types. */
                         legacyTypes?: string[];
@@ -6791,7 +6823,7 @@ export interface operations {
                         serverGroups?: ("standard" | "premium" | "deluxe" | "ultra" | "nearChina" | "ChinaStandard" | "ChinaPremium")[];
                         /** @description IDs of properties for which to return data. If unspecified, data for all properties will be returned. */
                         propertyIds?: string[];
-                        /** @description A list of property hostnames for which to return data. These correspond to values in the <i>hostnames</i> field of a property configuration. These can differ from the value sent in an HTTP request. For example, if you <a href="#operation/createProperty">create a property</a> to accelerate '*.test.com', a client could request content and pass a Host header of 'abc.test.com'. In this case, '\*.test.com' is a property hostname you can filter by using this field while 'abc.test.com' is a hostname you can filter by using the hostnames field. By default, data for all property hostnames is returned. */
+                        /** @description A list of property hostnames for which to return data. These correspond to values in the <i>hostnames</i> field of a property configuration. These can differ from the value sent in an HTTP request. For example, if you <a href="/apidocs/property-management/createproperty">create a property</a> to accelerate '*.test.com', a client could request content and pass a Host header of 'abc.test.com'. In this case, '\*.test.com' is a property hostname you can filter by using this field while 'abc.test.com' is a hostname you can filter by using the hostnames field. By default, data for all property hostnames is returned. */
                         propertyHostnames?: string[];
                         /** @description A list of service types for which to return data. This field is only useful for customers whose contracts stipulate service types. */
                         legacyTypes?: string[];
@@ -6871,7 +6903,7 @@ export interface operations {
                         serverGroups?: ("standard" | "premium" | "deluxe" | "ultra" | "nearChina" | "ChinaStandard" | "ChinaPremium")[];
                         /** @description IDs of properties for which to return data. If unspecified, data for all properties will be returned. */
                         propertyIds?: string[];
-                        /** @description A list of property hostnames for which to return data. These correspond to values in the <i>hostnames</i> field of a property configuration. These can differ from the value sent in an HTTP request. For example, if you <a href="#operation/createProperty">create a property</a> to accelerate '*.test.com', a client could request content and pass a Host header of 'abc.test.com'. In this case, '\*.test.com' is a property hostname you can filter by using this field while 'abc.test.com' is a hostname you can filter by using the hostnames field. By default, data for all property hostnames is returned. */
+                        /** @description A list of property hostnames for which to return data. These correspond to values in the <i>hostnames</i> field of a property configuration. These can differ from the value sent in an HTTP request. For example, if you <a href="/apidocs/property-management/createproperty">create a property</a> to accelerate '*.test.com', a client could request content and pass a Host header of 'abc.test.com'. In this case, '\*.test.com' is a property hostname you can filter by using this field while 'abc.test.com' is a hostname you can filter by using the hostnames field. By default, data for all property hostnames is returned. */
                         propertyHostnames?: string[];
                         /** @description A list of service types for which to return data. This field is only useful for customers whose contracts stipulate service types. */
                         legacyTypes?: string[];
@@ -6951,7 +6983,7 @@ export interface operations {
                         serverGroups?: ("standard" | "premium" | "deluxe" | "ultra" | "nearChina" | "ChinaStandard" | "ChinaPremium")[];
                         /** @description IDs of properties for which to return data. If unspecified, data for all properties will be returned. */
                         propertyIds?: string[];
-                        /** @description A list of property hostnames for which to return data. These correspond to values in the <i>hostnames</i> field of a property configuration. These can differ from the value sent in an HTTP request. For example, if you <a href="#operation/createProperty">create a property</a> to accelerate '*.test.com', a client could request content and pass a Host header of 'abc.test.com'. In this case, '\*.test.com' is a property hostname you can filter by using this field while 'abc.test.com' is a hostname you can filter by using the hostnames field. By default, data for all property hostnames is returned. */
+                        /** @description A list of property hostnames for which to return data. These correspond to values in the <i>hostnames</i> field of a property configuration. These can differ from the value sent in an HTTP request. For example, if you <a href="/apidocs/property-management/createproperty">create a property</a> to accelerate '*.test.com', a client could request content and pass a Host header of 'abc.test.com'. In this case, '\*.test.com' is a property hostname you can filter by using this field while 'abc.test.com' is a hostname you can filter by using the hostnames field. By default, data for all property hostnames is returned. */
                         propertyHostnames?: string[];
                         /** @description A list of service types for which to return data. This field is only useful for customers whose contracts stipulate service types. */
                         legacyTypes?: string[];
@@ -7031,7 +7063,7 @@ export interface operations {
                         serverGroups?: ("standard" | "premium" | "deluxe" | "ultra" | "nearChina" | "ChinaStandard" | "ChinaPremium")[];
                         /** @description IDs of properties for which to return data. If unspecified, data for all properties will be returned. */
                         propertyIds?: string[];
-                        /** @description A list of property hostnames for which to return data. These correspond to values in the <i>hostnames</i> field of a property configuration. These can differ from the value sent in an HTTP request. For example, if you <a href="#operation/createProperty">create a property</a> to accelerate '*.test.com', a client could request content and pass a Host header of 'abc.test.com'. In this case, '\*.test.com' is a property hostname you can filter by using this field while 'abc.test.com' is a hostname you can filter by using the hostnames field. By default, data for all property hostnames is returned. */
+                        /** @description A list of property hostnames for which to return data. These correspond to values in the <i>hostnames</i> field of a property configuration. These can differ from the value sent in an HTTP request. For example, if you <a href="/apidocs/property-management/createproperty">create a property</a> to accelerate '*.test.com', a client could request content and pass a Host header of 'abc.test.com'. In this case, '\*.test.com' is a property hostname you can filter by using this field while 'abc.test.com' is a hostname you can filter by using the hostnames field. By default, data for all property hostnames is returned. */
                         propertyHostnames?: string[];
                         /** @description A list of service types for which to return data. This field is only useful for customers whose contracts stipulate service types. */
                         legacyTypes?: string[];
@@ -7109,7 +7141,7 @@ export interface operations {
                         hostnames?: string[];
                         /** @description One or more server groups for which to return data. If unspecified, data for all server groups will be returned. */
                         serverGroups?: ("standard" | "premium" | "deluxe" | "ultra" | "nearChina" | "ChinaStandard" | "ChinaPremium")[];
-                        /** @description A list of property hostnames for which to return data. These correspond to values in the <i>hostnames</i> field of a property configuration. These can differ from the value sent in an HTTP request. For example, if you <a href="#operation/createProperty">create a property</a> to accelerate '*.test.com', a client could request content and pass a Host header of 'abc.test.com'. In this case, '\*.test.com' is a property hostname you can filter by using this field while 'abc.test.com' is a hostname you can filter by using the hostnames field. By default, data for all property hostnames is returned. */
+                        /** @description A list of property hostnames for which to return data. These correspond to values in the <i>hostnames</i> field of a property configuration. These can differ from the value sent in an HTTP request. For example, if you <a href="/apidocs/property-management/createproperty">create a property</a> to accelerate '*.test.com', a client could request content and pass a Host header of 'abc.test.com'. In this case, '\*.test.com' is a property hostname you can filter by using this field while 'abc.test.com' is a hostname you can filter by using the hostnames field. By default, data for all property hostnames is returned. */
                         propertyHostnames?: string[];
                         /** @description IDs of properties for which to return data. If unspecified, data for all properties will be returned. */
                         propertyIds?: string[];
@@ -7196,7 +7228,7 @@ export interface operations {
                         serverGroups?: ("standard" | "premium" | "deluxe" | "ultra" | "nearChina" | "ChinaStandard" | "ChinaPremium")[];
                         /** @description IDs of properties for which to return data. If unspecified, data for all properties will be returned. */
                         propertyIds?: string[];
-                        /** @description A list of property hostnames for which to return data. These correspond to values in the <i>hostnames</i> field of a property configuration. These can differ from the value sent in an HTTP request. For example, if you <a href="#operation/createProperty">create a property</a> to accelerate '*.test.com', a client could request content and pass a Host header of 'abc.test.com'. In this case, '\*.test.com' is a property hostname you can filter by using this field while 'abc.test.com' is a hostname you can filter by using the hostnames field. By default, data for all property hostnames is returned. */
+                        /** @description A list of property hostnames for which to return data. These correspond to values in the <i>hostnames</i> field of a property configuration. These can differ from the value sent in an HTTP request. For example, if you <a href="/apidocs/property-management/createproperty">create a property</a> to accelerate '*.test.com', a client could request content and pass a Host header of 'abc.test.com'. In this case, '\*.test.com' is a property hostname you can filter by using this field while 'abc.test.com' is a hostname you can filter by using the hostnames field. By default, data for all property hostnames is returned. */
                         propertyHostnames?: string[];
                         /** @description A list of service types for which to return data. This field is only useful for customers whose contracts stipulate service types. */
                         legacyTypes?: string[];
@@ -7274,7 +7306,7 @@ export interface operations {
                         hostnames?: string[];
                         /** @description One or more server groups for which to return data. If unspecified, data for all server groups will be returned. */
                         serverGroups?: ("standard" | "premium" | "deluxe" | "ultra" | "nearChina" | "ChinaStandard" | "ChinaPremium")[];
-                        /** @description A list of property hostnames for which to return data. These correspond to values in the <i>hostnames</i> field of a property configuration. These can differ from the value sent in an HTTP request. For example, if you <a href="#operation/createProperty">create a property</a> to accelerate '*.test.com', a client could request content and pass a Host header of 'abc.test.com'. In this case, '\*.test.com' is a property hostname you can filter by using this field while 'abc.test.com' is a hostname you can filter by using the hostnames field. By default, data for all property hostnames is returned. */
+                        /** @description A list of property hostnames for which to return data. These correspond to values in the <i>hostnames</i> field of a property configuration. These can differ from the value sent in an HTTP request. For example, if you <a href="/apidocs/property-management/createproperty">create a property</a> to accelerate '*.test.com', a client could request content and pass a Host header of 'abc.test.com'. In this case, '\*.test.com' is a property hostname you can filter by using this field while 'abc.test.com' is a hostname you can filter by using the hostnames field. By default, data for all property hostnames is returned. */
                         propertyHostnames?: string[];
                         /** @description IDs of properties for which to return data. If unspecified, data for all properties will be returned. */
                         propertyIds?: string[];
@@ -7355,7 +7387,7 @@ export interface operations {
                 "application/json": {
                     /** @description Filters let you refine the results that are returned. */
                     filters?: {
-                        /** @description A list of property hostnames for which to return data. These correspond to values in the <i>hostnames</i> field of a property configuration. These can differ from the value sent in an HTTP request. For example, if you <a href="#operation/createProperty">create a property</a> to accelerate '*.test.com', a client could request content and pass a Host header of 'abc.test.com'. In this case, '\*.test.com' is a property hostname you can filter by using this field while 'abc.test.com' is a hostname you can filter by using the hostnames field. By default, data for all property hostnames is returned. */
+                        /** @description A list of property hostnames for which to return data. These correspond to values in the <i>hostnames</i> field of a property configuration. These can differ from the value sent in an HTTP request. For example, if you <a href="/apidocs/property-management/createproperty">create a property</a> to accelerate '*.test.com', a client could request content and pass a Host header of 'abc.test.com'. In this case, '\*.test.com' is a property hostname you can filter by using this field while 'abc.test.com' is a hostname you can filter by using the hostnames field. By default, data for all property hostnames is returned. */
                         propertyHostnames?: string[];
                         /** @description List of hostnames for which to return data. Wildcard hostnames such as *.domain.com are also permitted. If unspecified, data from all hostnames will be returned. */
                         hostnames?: string[];
@@ -7435,7 +7467,7 @@ export interface operations {
                     filters?: {
                         /** @description List of hostnames for which to return data. Wildcard hostnames such as *.domain.com are also permitted. If unspecified, data from all hostnames will be returned. */
                         hostnames?: string[];
-                        /** @description A list of property hostnames for which to return data. These correspond to values in the <i>hostnames</i> field of a property configuration. These can differ from the value sent in an HTTP request. For example, if you <a href="#operation/createProperty">create a property</a> to accelerate '*.test.com', a client could request content and pass a Host header of 'abc.test.com'. In this case, '\*.test.com' is a property hostname you can filter by using this field while 'abc.test.com' is a hostname you can filter by using the hostnames field. By default, data for all property hostnames is returned. */
+                        /** @description A list of property hostnames for which to return data. These correspond to values in the <i>hostnames</i> field of a property configuration. These can differ from the value sent in an HTTP request. For example, if you <a href="/apidocs/property-management/createproperty">create a property</a> to accelerate '*.test.com', a client could request content and pass a Host header of 'abc.test.com'. In this case, '\*.test.com' is a property hostname you can filter by using this field while 'abc.test.com' is a hostname you can filter by using the hostnames field. By default, data for all property hostnames is returned. */
                         propertyHostnames?: string[];
                         /** @description One or more server groups for which to return data. If unspecified, data for all server groups will be returned. */
                         serverGroups?: string[];
@@ -7502,9 +7534,9 @@ export interface operations {
                     time: string;
                     /** @description List of applicable hostnames. Wildcard hostnames such as *.domain.com are also permitted. If unspecified, the annotation applies to all hostnames. */
                     hostnames?: string[];
-                    /** @description One or more server regions. Refer to the information about regions in the <a href="#operation/createEdgeHostname">Create an Edge Hostname API</a>. */
+                    /** @description One or more server regions. Refer to the information about regions in the <a href="/apidocs/edge-hostname-management/createedgehostname">Create an Edge Hostname API</a>. */
                     serverRegions?: string[];
-                    /** @description One or more client regions. Refer to the information about regions in the <a href="#operation/createEdgeHostname">Create an Edge Hostname API</a>. */
+                    /** @description One or more client regions. Refer to the information about regions in the <a href="/apidocs/edge-hostname-management/createedgehostname">Create an Edge Hostname API</a>. */
                     clientRegions?: string[];
                     /**
                      * @description Summarizes the type of event that occurred:
@@ -7587,7 +7619,7 @@ export interface operations {
                         count: number;
                         /** @description List of purge requests. */
                         purgeRequests: {
-                            /** @description ID associated with the purge request. You can call the <a href="#operation/queryPurgeStatus">Query purge request status API</a> to get further information about it. */
+                            /** @description ID associated with the purge request. You can call the <a href="/apidocs/content-management/querypurgestatus">Query purge request status API</a> to get further information about it. */
                             id?: string;
                             /**
                              * Format: date-time
@@ -7619,7 +7651,7 @@ export interface operations {
                             finishTime?: string;
                             /** @description Indicates the corresponding API request ID. */
                             apiRequestId: string;
-                            /** @description ID of the API account used to create the purge request. This value is only set if the API account was created using our /ngadmin/apiAccounts <a href="#operation/post-ngadmin-apiAccounts">endpoint</a>. */
+                            /** @description ID of the API account used to create the purge request. This value is only set if the API account was created using our /ngadmin/apiAccounts <a href="/apidocs/api-account-management/post-ngadmin-apiaccounts">endpoint</a>. */
                             apiAccountId?: string;
                             /** @description Number of regex patterns that were part of the purge request. */
                             regexEntries?: number;
@@ -7712,7 +7744,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The purge request was successfully created. The <i>Location</i> header includes a reference to the purge request.  Call the <a href="#operation/queryPurgeStatus">Get Purge Request status API</a> to check its status. Example: <code>Location: https://ngapi.{{siteDomain}}/cdn/purges/e91e8674-c2c5-4440-a1de-8b2ea99293dd</code>. */
+            /** @description The purge request was successfully created. The <i>Location</i> header includes a reference to the purge request.  Call the <a href="/apidocs/content-management/querypurgestatus">Get Purge Request status API</a> to check its status. Example: <code>Location: https://ngapi.{{siteDomain}}/cdn/purges/e91e8674-c2c5-4440-a1de-8b2ea99293dd</code>. */
             201: {
                 headers: {
                     /** @description URL representing the new purge request.  The URL follows this format: https://ngapi.{{siteDomain}}/cdn/purges/{purgeId} where {purgeId} represents the ID of the newly created purge request. If you would like to get the request ID, simply extract the last portion of the path and ignore the rest. */
@@ -7792,7 +7824,7 @@ export interface operations {
                             time: string;
                             /** @description The applicable hostnames. */
                             hostnames?: string[];
-                            /** @description One or more client regions. Refer to the information about regions in the <a href="#operation/createEdgeHostname">Create an edge hostname API</a>. */
+                            /** @description One or more client regions. Refer to the information about regions in the <a href="/apidocs/edge-hostname-management/createedgehostname">Create an edge hostname API</a>. */
                             clientRegions?: string[];
                             /**
                              * @description Describes the type of annotation. Operation annotations can only be created by {{title}}.
@@ -7801,7 +7833,7 @@ export interface operations {
                             type: "client" | "operation" | "configuration";
                             /** @description Text shown in the report on the CDN Pro portal. */
                             comments: string;
-                            /** @description One or more server regions. Refer to the information about regions in the <a href="#operation/createEdgeHostname">Create an edge hostname API</a>. */
+                            /** @description One or more server regions. Refer to the information about regions in the <a href="/apidocs/edge-hostname-management/createedgehostname">Create an edge hostname API</a>. */
                             serverRegions?: string[];
                         }[];
                     };
@@ -7852,7 +7884,7 @@ export interface operations {
                         time: string;
                         /** @description The applicable hostnames. */
                         hostnames?: string[];
-                        /** @description One or more client regions. Refer to the information about regions in the <a href="#operation/createEdgeHostname">Create an edge hostname API</a>. */
+                        /** @description One or more client regions. Refer to the information about regions in the <a href="/apidocs/edge-hostname-management/createedgehostname">Create an edge hostname API</a>. */
                         clientRegions?: string[];
                         /**
                          * @description Describes the type of annotation. Operation annotations can only be created by {{title}}.
@@ -7861,7 +7893,7 @@ export interface operations {
                         type: "client" | "operation" | "configuration";
                         /** @description Text shown in the report on the CDN Pro portal. */
                         comments: string;
-                        /** @description One or more server regions. Refer to the information about regions in the <a href="#operation/createEdgeHostname">Create an edge hostname API</a>. */
+                        /** @description One or more server regions. Refer to the information about regions in the <a href="/apidocs/edge-hostname-management/createedgehostname">Create an edge hostname API</a>. */
                         serverRegions?: string[];
                     };
                 };
@@ -7972,9 +8004,9 @@ export interface operations {
                     hostnames?: string[] | null;
                     /** @description Text describing the event. This will appear in the report. */
                     comments?: string;
-                    /** @description One or more client regions. Refer to the information about regions in the <a href="#operation/createEdgeHostname">Create an Edge Hostname API</a>. */
+                    /** @description One or more client regions. Refer to the information about regions in the <a href="/apidocs/edge-hostname-management/createedgehostname">Create an Edge Hostname API</a>. */
                     clientRegions?: string[];
-                    /** @description One or more server regions. Refer to the information about regions in the <a href="#operation/createEdgeHostname">Create an Edge Hostname API</a>. */
+                    /** @description One or more server regions. Refer to the information about regions in the <a href="/apidocs/edge-hostname-management/createedgehostname">Create an Edge Hostname API</a>. */
                     serverRegions?: string[];
                 };
             };
@@ -8088,7 +8120,7 @@ export interface operations {
                         }[];
                         /** @description If a reseller performs a purge on behalf of a child customer, then this field will be present and indicate the reseller's ID. */
                         impersonatingParentCustomerId?: number;
-                        /** @description ID of the API account used to create the purge request. This value is only set if the API account was created using our /ngadmin/apiAccounts <a href="#operation/post-ngadmin-apiAccounts">endpoint</a>. */
+                        /** @description ID of the API account used to create the purge request. This value is only set if the API account was created using our /ngadmin/apiAccounts <a href="/apidocs/api-account-management/post-ngadmin-apiaccounts">endpoint</a>. */
                         apiAccountId?: string;
                         /** @description ID of a webhook to call when the purge task completes. */
                         webhook?: string;
@@ -8297,7 +8329,7 @@ export interface operations {
                         customerIds?: number[];
                         /** @description IDs of properties for which to return data. If unspecified, data for all properties will be returned. */
                         propertyIds?: string[];
-                        /** @description A list of property hostnames for which to return data. These correspond to values in the <i>hostnames</i> field of a property configuration. These can differ from the value sent in an HTTP request. For example, if you <a href="#operation/createProperty">create a property</a> to accelerate '*.test.com', a client could request content and pass a Host header of 'abc.test.com'. In this case, '\*.test.com' is a property hostname you can filter by using this field while 'abc.test.com' is a hostname you can filter by using the hostnames field. By default, data for all property hostnames is returned. */
+                        /** @description A list of property hostnames for which to return data. These correspond to values in the <i>hostnames</i> field of a property configuration. These can differ from the value sent in an HTTP request. For example, if you <a href="/apidocs/property-management/createproperty">create a property</a> to accelerate '*.test.com', a client could request content and pass a Host header of 'abc.test.com'. In this case, '\*.test.com' is a property hostname you can filter by using this field while 'abc.test.com' is a hostname you can filter by using the hostnames field. By default, data for all property hostnames is returned. */
                         propertyHostnames?: string[];
                         /** @description A list of service types for which to return data. This field is only useful for customers whose contracts stipulate service types. */
                         legacyTypes?: string[];
@@ -8542,14 +8574,14 @@ export interface operations {
                          */
                         canImpersonate?: "all" | "none";
                         /**
-                         * @description Indicates the status of the portal user account. An 'active' user has full access to the portal. A 'suspended' user cannot log in.  A 'pending' user is one that has been invited to use the portal but has not completed setting up the account.  You cannot call the <a href="#operation/createContact">Create a  portal user</a> or <a href="#operation/patch-ngadmin-contacts-id">Update a portal user</a> APIs with a status value of 'pending'.
+                         * @description Indicates the status of the portal user account. An 'active' user has full access to the portal. A 'suspended' user cannot log in.  A 'pending' user is one that has been invited to use the portal but has not completed setting up the account.  You cannot call the <a href="/apidocs/portal-user-management/createcontact">Create a  portal user</a> or <a href="/apidocs/portal-user-management/patch-ngadmin-contacts-id">Update a portal user</a> APIs with a status value of 'pending'.
                          * @default suspended
                          * @enum {string}
                          */
                         status?: "active" | "suspended" | "pending";
                         /** @description This setting applies to resellers only.  It contains a list of customer IDs that are exceptions to the rule defined by the <i>canImpersonate</i> field. For example, if <i>canImpersonate</i> is "all" the portal user can impersonate all child customers of the reseller. Entering one or more customer IDs as exceptions will prevent the user from impersonating those particular child customers. Conversely, if <i>canImpersonate</i> is "none", entries in the exception list represent customers who can be impersonated by this user. */
                         impersonateExceptions?: number[];
-                        /** @description List of IP addresses from which the portal user can log in. This list applies in addition to the portalSettings.ipWhiteList's addresses you can <a href="#operation/patch-ngadmin-customers-id">set up at the customer level.</a> You can specify a range, an individual IP address, or an IP in CIDR notation. Compressed and uncompressed IPv6 addresses are also permitted. Example: <code>[\"1.1.1.1-1.1.1.8\", \"1.2.3.4\", \"1.5.5.0/24\"]</code> */
+                        /** @description List of IP addresses from which the portal user can log in. This list applies in addition to the portalSettings.ipWhiteList's addresses you can <a href="/apidocs/customer-management/patch-ngadmin-customers-id">set up at the customer level.</a> You can specify a range, an individual IP address, or an IP in CIDR notation. Compressed and uncompressed IPv6 addresses are also permitted. Example: <code>[\"1.1.1.1-1.1.1.8\", \"1.2.3.4\", \"1.5.5.0/24\"]</code> */
                         ipWhiteList?: string[];
                     };
                     /**
@@ -9074,14 +9106,14 @@ export interface operations {
                              */
                             canImpersonate: "all" | "none";
                             /**
-                             * @description Indicates the status of the portal user account. An 'active' user has full access to the portal. A 'suspended' user cannot log in.  A 'pending' user is one that has been invited to use the portal but has not completed setting up the account.  You cannot call the <a href="#operation/createContact">Create a  portal user</a> or <a href="#operation/patch-ngadmin-contacts-id">Update a portal user</a> APIs with a status value of 'pending'.
+                             * @description Indicates the status of the portal user account. An 'active' user has full access to the portal. A 'suspended' user cannot log in.  A 'pending' user is one that has been invited to use the portal but has not completed setting up the account.  You cannot call the <a href="/apidocs/portal-user-management/createcontact">Create a  portal user</a> or <a href="/apidocs/portal-user-management/patch-ngadmin-contacts-id">Update a portal user</a> APIs with a status value of 'pending'.
                              * @default suspended
                              * @enum {string}
                              */
                             status: "active" | "suspended" | "pending";
                             /** @description This setting applies to resellers only.  It contains a list of customer IDs that are exceptions to the rule defined by the <i>canImpersonate</i> field. For example, if <i>canImpersonate</i> is "all" the portal user can impersonate all child customers of the reseller. Entering one or more customer IDs as exceptions will prevent the user from impersonating those particular child customers. Conversely, if <i>canImpersonate</i> is "none", entries in the exception list represent customers who can be impersonated by this user. */
                             impersonateExceptions?: number[];
-                            /** @description List of IP addresses from which the portal user can log in. This list applies in addition to the portalSettings.ipWhiteList's addresses you can <a href="#operation/patch-ngadmin-customers-id">set up at the customer level.</a> You can specify a range, an individual IP address, or an IP in CIDR notation. Compressed and uncompressed IPv6 addresses are also permitted. Example: <code>[\"1.1.1.1-1.1.1.8\", \"1.2.3.4\", \"1.5.5.0/24\"]</code> */
+                            /** @description List of IP addresses from which the portal user can log in. This list applies in addition to the portalSettings.ipWhiteList's addresses you can <a href="/apidocs/customer-management/patch-ngadmin-customers-id">set up at the customer level.</a> You can specify a range, an individual IP address, or an IP in CIDR notation. Compressed and uncompressed IPv6 addresses are also permitted. Example: <code>[\"1.1.1.1-1.1.1.8\", \"1.2.3.4\", \"1.5.5.0/24\"]</code> */
                             ipWhiteList?: string[];
                         };
                         /** @description The user's address. */
@@ -9238,21 +9270,21 @@ export interface operations {
                          */
                         canImpersonate?: "all" | "none";
                         /**
-                         * @description Indicates the status of the portal user account. An 'active' user has full access to the portal. A 'suspended' user cannot log in.  A 'pending' user is one that has been invited to use the portal but has not completed setting up the account.  You cannot call the <a href="#operation/createContact">Create a  portal user</a> or <a href="#operation/patch-ngadmin-contacts-id">Update a portal user</a> APIs with a status value of 'pending'.
+                         * @description Indicates the status of the portal user account. An 'active' user has full access to the portal. A 'suspended' user cannot log in.  A 'pending' user is one that has been invited to use the portal but has not completed setting up the account.  You cannot call the <a href="/apidocs/portal-user-management/createcontact">Create a  portal user</a> or <a href="/apidocs/portal-user-management/patch-ngadmin-contacts-id">Update a portal user</a> APIs with a status value of 'pending'.
                          * @default suspended
                          * @enum {string}
                          */
                         status?: "active" | "suspended" | "pending";
                         /** @description This setting applies to resellers only.  It contains a list of customer IDs that are exceptions to the rule defined by the <i>canImpersonate</i> field. For example, if <i>canImpersonate</i> is "all" the portal user can impersonate all child customers of the reseller. Entering one or more customer IDs as exceptions will prevent the user from impersonating those particular child customers. Conversely, if <i>canImpersonate</i> is "none", entries in the exception list represent customers who can be impersonated by this user. */
                         impersonateExceptions?: number[];
-                        /** @description List of IP addresses from which the portal user can log in. This list applies in addition to the portalSettings.ipWhiteList's addresses you can <a href="#operation/patch-ngadmin-customers-id">set up at the customer level.</a> You can specify a range, an individual IP address, or an IP in CIDR notation. Compressed and uncompressed IPv6 addresses are also permitted. Example: <code>[\"1.1.1.1-1.1.1.8\", \"1.2.3.4\", \"1.5.5.0/24\"]</code> */
+                        /** @description List of IP addresses from which the portal user can log in. This list applies in addition to the portalSettings.ipWhiteList's addresses you can <a href="/apidocs/customer-management/patch-ngadmin-customers-id">set up at the customer level.</a> You can specify a range, an individual IP address, or an IP in CIDR notation. Compressed and uncompressed IPv6 addresses are also permitted. Example: <code>[\"1.1.1.1-1.1.1.8\", \"1.2.3.4\", \"1.5.5.0/24\"]</code> */
                         ipWhiteList?: string[];
                     };
                     /** @description User's department. */
                     department?: string;
                     /** @description New password for the user. We recommend that users set their own passwords through our portal. */
                     password?: string;
-                    /** @description Set to <i>true</i> to force the user to go through the two factor authentication setup process when logging in. This applies only if you have chosen to require two factor authentication for improved security. You can enable the feature by setting <i>enforce2fa</i> to <i>true</i> when <a href="#operation/patch-ngadmin-customers-id">updating your account</a>. A common reason to use <i>reset2fa</i> is when the user switches to a new phone. */
+                    /** @description Set to <i>true</i> to force the user to go through the two factor authentication setup process when logging in. This applies only if you have chosen to require two factor authentication for improved security. You can enable the feature by setting <i>enforce2fa</i> to <i>true</i> when <a href="/apidocs/customer-management/patch-ngadmin-customers-id">updating your account</a>. A common reason to use <i>reset2fa</i> is when the user switches to a new phone. */
                     reset2fa?: boolean;
                     /** @description ID of an external account that this portal user maps to. */
                     linkedAccount?: string;
@@ -9505,7 +9537,7 @@ export interface operations {
                 search?: string;
                 /** @description Order of ISPs returned. Use 'asc' for ascending order or 'desc' for descending order. */
                 sortOrder?: "asc" | "desc";
-                /** @description Limit returned ISPs to those operating in a particular region. The value of <i>regionCode</i> should be one of the codes representing a region returned by the <a href="#operation/get-cdn-clientRegions">client regions API</a>. */
+                /** @description Limit returned ISPs to those operating in a particular region. The value of <i>regionCode</i> should be one of the codes representing a region returned by the <a href="/apidocs/cdn-product-management/get-cdn-clientregions">client regions API</a>. */
                 regionCode?: string;
             };
             header?: never;
@@ -9514,7 +9546,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The response contains a list of ISPs. You can specify an ISP's code in an <a href="#operation/createEdgeHostname">edge hostname's client zone rule</a>. */
+            /** @description The response contains a list of ISPs. You can specify an ISP's code in an <a href="/apidocs/edge-hostname-management/createedgehostname">edge hostname's client zone rule</a>. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -9681,7 +9713,7 @@ export interface operations {
                             ipWhiteList: string[];
                         };
                         /**
-                         * @description List of IP addresses from which API calls using API accounts are permitted. This list works with each <a href="#operation/post-ngadmin-apiAccounts">API account</a>'s individual IP list.  You can specify a range, an individual IP address, or an IP in CIDR notation. Compressed and uncompressed IPv6 addresses are also permitted. Example: <code>["1.1.1.1-1.1.1.8", "1.2.3.4", "1.5.5.0/24"]</code>  The default is ["0.0.0.0/0","::/0"], which permits API calls from all IP addresses. For security, we strongly recommend specifying appropriate IP addresses for your company. API calls from forbidden IPs would get an HTTP 403 response with a body <code>{"code" : "AccessDenied", "message" : "This request is rejected due to IP restriction."}</code>.
+                         * @description List of IP addresses from which API calls using API accounts are permitted. This list works with each <a href="/apidocs/api-account-management/post-ngadmin-apiaccounts">API account</a>'s individual IP list.  You can specify a range, an individual IP address, or an IP in CIDR notation. Compressed and uncompressed IPv6 addresses are also permitted. Example: <code>["1.1.1.1-1.1.1.8", "1.2.3.4", "1.5.5.0/24"]</code>  The default is ["0.0.0.0/0","::/0"], which permits API calls from all IP addresses. For security, we strongly recommend specifying appropriate IP addresses for your company. API calls from forbidden IPs would get an HTTP 403 response with a body <code>{"code" : "AccessDenied", "message" : "This request is rejected due to IP restriction."}</code>.
                          * @default [
                          *       "0.0.0.0/0",
                          *       "::/0"
@@ -9796,7 +9828,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description The customer could not be deleted because it is still configured with a product. <a href="#operation/patch-ngadmin-customers-id">Update the customer</a> to remove the product before trying again. */
+            /** @description The customer could not be deleted because it is still configured with a product. <a href="/apidocs/customer-management/patch-ngadmin-customers-id">Update the customer</a> to remove the product before trying again. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -9945,7 +9977,7 @@ export interface operations {
                         apiMaxBurst?: number;
                     };
                     /**
-                     * @description List of IP addresses from which API calls using API accounts are permitted. This list works with each <a href="#operation/post-ngadmin-apiAccounts">API account</a>'s individual IP list. You can specify a range, an individual IP address, or an IP in CIDR notation. Compressed and uncompressed IPv6 addresses are also permitted. Example: <code>["1.1.1.1-1.1.1.8", "1.2.3.4", "1.5.5.0/24"]</code>  The default is ["0.0.0.0/0","::/0"], which permits API calls from all IP addresses.  For security, we strongly recommend specifying appropriate IP addresses in your company. Child customers of a reseller can modify this setting to meet their requirements.  API calls from forbidden IPs would get an HTTP 403 response with a body <code>{"code" : "AccessDenied", "message" : "This request is rejected due to IP restriction."}</code>.
+                     * @description List of IP addresses from which API calls using API accounts are permitted. This list works with each <a href="/apidocs/api-account-management/post-ngadmin-apiaccounts">API account</a>'s individual IP list. You can specify a range, an individual IP address, or an IP in CIDR notation. Compressed and uncompressed IPv6 addresses are also permitted. Example: <code>["1.1.1.1-1.1.1.8", "1.2.3.4", "1.5.5.0/24"]</code>  The default is ["0.0.0.0/0","::/0"], which permits API calls from all IP addresses.  For security, we strongly recommend specifying appropriate IP addresses in your company. Child customers of a reseller can modify this setting to meet their requirements.  API calls from forbidden IPs would get an HTTP 403 response with a body <code>{"code" : "AccessDenied", "message" : "This request is rejected due to IP restriction."}</code>.
                      * @default [
                      *       "0.0.0.0/0,::/0"
                      *     ]
@@ -10139,7 +10171,7 @@ export interface operations {
                             ipWhiteList: string[];
                         };
                         /**
-                         * @description List of IP addresses from which API calls using API accounts are permitted. This list works with each <a href="#operation/post-ngadmin-apiAccounts">API account</a>'s individual IP list.  You can specify a range, an individual IP address, or an IP in CIDR notation. Compressed and uncompressed IPv6 addresses are also permitted. Example: <code>["1.1.1.1-1.1.1.8", "1.2.3.4", "1.5.5.0/24"]</code>  The default is ["0.0.0.0/0","::/0"], which permits API calls from all IP addresses. For security, we strongly recommend specifying appropriate IP addresses for your company. API calls from forbidden IPs would get an HTTP 403 response with a body <code>{"code" : "AccessDenied", "message" : "This request is rejected due to IP restriction."}</code>.
+                         * @description List of IP addresses from which API calls using API accounts are permitted. This list works with each <a href="/apidocs/api-account-management/post-ngadmin-apiaccounts">API account</a>'s individual IP list.  You can specify a range, an individual IP address, or an IP in CIDR notation. Compressed and uncompressed IPv6 addresses are also permitted. Example: <code>["1.1.1.1-1.1.1.8", "1.2.3.4", "1.5.5.0/24"]</code>  The default is ["0.0.0.0/0","::/0"], which permits API calls from all IP addresses. For security, we strongly recommend specifying appropriate IP addresses for your company. API calls from forbidden IPs would get an HTTP 403 response with a body <code>{"code" : "AccessDenied", "message" : "This request is rejected due to IP restriction."}</code>.
                          * @default [
                          *       "0.0.0.0/0",
                          *       "::/0"
@@ -10288,7 +10320,7 @@ export interface operations {
                         count: number;
                         /** @description List of customers. */
                         customers: {
-                            /** @description Customer ID. Pass it to the <a href="#operation/get-ngadmin-customers-ID">Get Customer Details API</a> to retrieve more information. */
+                            /** @description Customer ID. Pass it to the <a href="/apidocs/customer-management/get-ngadmin-customers-id">Get Customer Details API</a> to retrieve more information. */
                             customerId: number;
                             /** @description ID of the parent customer. */
                             parentId: number;
@@ -10379,7 +10411,7 @@ export interface operations {
                     /** @description Name of a person responsible for the customer account. */
                     responsiblePerson?: string;
                     /**
-                     * @description List of IP addresses from which API calls using API accounts are permitted. This list works with each <a href="#operation/post-ngadmin-apiAccounts">API account</a>'s individual IP list.  You can specify a range, an individual IP address, or an IP in CIDR notation. Compressed and uncompressed IPv6 addresses are also permitted. Example: <code>["1.1.1.1-1.1.1.8", "1.2.3.4", "1.5.5.0/24"]</code>  The default is ["0.0.0.0/0", "::/0"], which permits API calls from all IP addresses. For security, we strongly recommend specifying appropriate IP addresses in your company. Child customers of a reseller can modify this setting to meet their requirements. API calls from forbidden IPs would get an HTTP 403 response with a body <code>{"code" : "AccessDenied", "message" : "This request is rejected due to IP restriction."}</code>.
+                     * @description List of IP addresses from which API calls using API accounts are permitted. This list works with each <a href="/apidocs/api-account-management/post-ngadmin-apiaccounts">API account</a>'s individual IP list.  You can specify a range, an individual IP address, or an IP in CIDR notation. Compressed and uncompressed IPv6 addresses are also permitted. Example: <code>["1.1.1.1-1.1.1.8", "1.2.3.4", "1.5.5.0/24"]</code>  The default is ["0.0.0.0/0", "::/0"], which permits API calls from all IP addresses. For security, we strongly recommend specifying appropriate IP addresses in your company. Child customers of a reseller can modify this setting to meet their requirements. API calls from forbidden IPs would get an HTTP 403 response with a body <code>{"code" : "AccessDenied", "message" : "This request is rejected due to IP restriction."}</code>.
                      * @default [
                      *       "0.0.0.0/0",
                      *       "::/0"
@@ -10721,7 +10753,7 @@ export interface operations {
                 search?: string;
                 /** @description Order of client regions returned. Use 'asc' for ascending order or 'desc' for descending order. */
                 sortOrder?: "asc" | "desc";
-                /** @description Limit the returned regions to those where an ISP operates. The value should be one of the ISP codes returned by the <a href="#operation/get-cdn-isps">ISPs API</a>. */
+                /** @description Limit the returned regions to those where an ISP operates. The value should be one of the ISP codes returned by the <a href="/apidocs/cdn-product-management/get-cdn-isps">ISPs API</a>. */
                 ispCode?: string;
             };
             header?: never;
@@ -10767,7 +10799,7 @@ export interface operations {
                 path?: string;
                 /** @description Filter results by whether they are considered safe or not. Safe calls do not make changes to resources. */
                 safe?: "true" | "false";
-                /** @description Filter results by specifying the API account name or API account ID. You can get IDs by obtaining a <a href="#operation/get-ngadmin-apiAccounts">list of your API accounts</a>. */
+                /** @description Filter results by specifying the API account name or API account ID. You can get IDs by obtaining a <a href="/apidocs/api-account-management/get-ngadmin-apiaccounts">list of your API accounts</a>. */
                 caller?: string;
                 /** @description The value can be a customer ID to return API calls made on behalf of that customer, <i>none</i> to fetch API calls made directly or through the portal, or <i>any</i> to fetch calls made on behalf of any customer. The last option would apply only if you are a reseller. */
                 onbehalfof?: string;
@@ -10878,7 +10910,7 @@ export interface operations {
                 "On-Behalf-Of"?: string;
             };
             path: {
-                /** @description The ID is a value returned in the Qtl-Request-Id header when making a CDN Pro API call. It is also available when <a href="#operation/get-ngadmin-apicalls">getting a list of API calls</a>. */
+                /** @description The ID is a value returned in the Qtl-Request-Id header when making a CDN Pro API call. It is also available when <a href="/apidocs/api-call-history/get-ngadmin-apicalls">getting a list of API calls</a>. */
                 id: string;
             };
             cookie?: never;
@@ -10960,8 +10992,6 @@ export interface operations {
                 enddate?: string;
                 /** @description Filter to API calls whose request path starts with this prefix. Case-insensitive; normalized to lowercase with a leading `/`. Must start with one of: `/cdn/`, `/ngadmin/`, `/hdt/`. A 400 error is returned for disallowed prefixes. */
                 path?: string;
-                /** @description Scope toggle. `true` — only count calls made directly by the calling customer. `false` — also include calls made on behalf of the calling customer. */
-                by_me_only?: boolean;
             };
             header?: {
                 /** @description If you are a reseller, you can use this header to specify the ID of a child customer. */
@@ -11155,7 +11185,7 @@ export interface operations {
                         count: number;
                         /** @description A list of up to 200 service quota summaries. */
                         serviceQuotaList: {
-                            /** @description A service quota ID. You can use this to <a href="#operation/get-cdn-serviceQuotas-serviceQuotaId">get more details about the service quota</a>. */
+                            /** @description A service quota ID. You can use this to <a href="/apidocs/cdn-product-management/get-cdn-servicequotas-servicequotaid">get more details about the service quota</a>. */
                             id: string;
                             /** @description ID of the customer. */
                             customerId: number;
@@ -11236,7 +11266,7 @@ export interface operations {
                      */
                     usageLimitDollar?: number;
                     /**
-                     * @description Indicates whether deployment to PoPs in mainland China is permitted. An ICP Beian license is required for web content to be hosted on servers within China. A reseller must collect and verify a child customer's name, address, phone, responsible person, and China business information before enabling deployment to China. Those settings are specified when <a href="#operation/post-ngadmin-customers">creating</a> or <a href="#operation/patch-ngadmin-customers-id">updating</a> a customer.
+                     * @description Indicates whether deployment to PoPs in mainland China is permitted. An ICP Beian license is required for web content to be hosted on servers within China. A reseller must collect and verify a child customer's name, address, phone, responsible person, and China business information before enabling deployment to China. Those settings are specified when <a href="/apidocs/customer-management/post-ngadmin-customers">creating</a> or <a href="/apidocs/customer-management/patch-ngadmin-customers-id">updating</a> a customer.
                      * @default false
                      */
                     allowDeploymentInChina?: boolean;
@@ -11299,7 +11329,7 @@ export interface operations {
                     allowProduction?: boolean;
                     /**
                      * @description List of advanced features available to the customer.
-                     *     Available features can be found in the response of the <a href="#operation/get-cdn-systemConfigs">system configuration API</a>. Currently supported features include: "realTimeLog", which allows a customer to monitor requests from their client as they occur; "nearChina" allowing a customer without ICP Beian to use a server group consisting of nodes close to mainland China; and "originShield", which provides an extra layer of servers between the CDN Pro edge servers and origin servers. Please contact our support team if you require an advanced feature.
+                     *     Available features can be found in the response of the <a href="/apidocs/cdn-product-management/get-cdn-systemconfigs">system configuration API</a>. Currently supported features include: "realTimeLog", which allows a customer to monitor requests from their client as they occur; "nearChina" allowing a customer without ICP Beian to use a server group consisting of nodes close to mainland China; and "originShield", which provides an extra layer of servers between the CDN Pro edge servers and origin servers. Please contact our support team if you require an advanced feature.
                      */
                     advancedFeatures?: string[];
                     /**
@@ -11336,7 +11366,7 @@ export interface operations {
                      * @default 100
                      */
                     secretLimit?: number;
-                    /** @description List of zones specifying the domains that can be used for <a href="#tag/Edge-Hostname-Management">edge hostnames</a>. Our default is <i>qtlcdn.com</i>. Each new edge hostname you create is a subdomain of .qtlcdn.com (for example, abcdefghi123.qtlcdn.com). If you are a reseller and want to use your own domain as the suffix instead, please contact us about adding this feature to your contract. You will need to delegate the domain's authoritative DNS to us. */
+                    /** @description List of zones specifying the domains that can be used for <a href="/apidocs/edge-hostname-management">edge hostnames</a>. Our default is <i>qtlcdn.com</i>. Each new edge hostname you create is a subdomain of .qtlcdn.com (for example, abcdefghi123.qtlcdn.com). If you are a reseller and want to use your own domain as the suffix instead, please contact us about adding this feature to your contract. You will need to delegate the domain's authoritative DNS to us. */
                     edgeHostnameZones?: {
                         /** @description A domain to use for edge hostnames. */
                         name?: string;
@@ -11344,16 +11374,16 @@ export interface operations {
                         hasBeian?: boolean;
                     }[];
                     /**
-                     * @description Maximum number of file URLs that can be included in the fileUrls field of a <a href="#operation/createPurge">purge request</a>.
+                     * @description Maximum number of file URLs that can be included in the fileUrls field of a <a href="/apidocs/content-management/createpurge">purge request</a>.
                      * @default 1000
                      */
                     maxFilePurgeEntries?: number;
                     /**
-                     * @description Maximum number of directory URLs that can be included in the dirUrls field of a <a href="#operation/createPurge">purge request</a>.
+                     * @description Maximum number of directory URLs that can be included in the dirUrls field of a <a href="/apidocs/content-management/createpurge">purge request</a>.
                      * @default 20
                      */
                     maxDirPurgeEntries?: number;
-                    /** @description A list of advanced Edge Logic directives that can be used in the loadBalancerLogic field of a property in addition to the set of basic load balancer directives listed in the  <a href="#operation/get-cdn-systemConfigs">system configuration API</a>. If you require an advanced load balancer directive, please contact our support team. */
+                    /** @description A list of advanced Edge Logic directives that can be used in the loadBalancerLogic field of a property in addition to the set of basic load balancer directives listed in the  <a href="/apidocs/cdn-product-management/get-cdn-systemconfigs">system configuration API</a>. If you require an advanced load balancer directive, please contact our support team. */
                     allowedLbDirectives?: string[];
                     /** @description List of server groups the customer is permitted to use. This can be used to balance performance and cost. Access to a higher level server group includes access to lower level groups. In particular, <i>ultra</i> includes <i>standard</i>, <i>premium</i>, and <i>deluxe</i>; <i>deluxe</i> includes <i>premium</i> and <i>standard</i>; <i>premium</i> includes <i>standard</i>; and <i>ChinaPremium</i> includes <i>ChinaStandard</i>. */
                     allowedServerGroups?: ("standard" | "premium" | "deluxe" | "ultra" | "nearChina" | "ChinaStandard" | "ChinaPremium")[];
@@ -11391,7 +11421,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description Specify the service quota ID. It is returned when <a href="#operation/post-cdn-serviceQuotas">creating a service quota</a>. */
+                /** @description Specify the service quota ID. It is returned when <a href="/apidocs/cdn-product-management/post-cdn-servicequotas">creating a service quota</a>. */
                 serviceQuotaId: string;
             };
             cookie?: never;
@@ -11535,7 +11565,7 @@ export interface operations {
                          * @default 100
                          */
                         secretLimit: number;
-                        /** @description List of zones specifying the domains that can be used for <a href="#tag/Edge-Hostname-Management">edge hostnames</a>. Our default is <i>qtlcdn.com</i>. Each new edge hostname you create is a subdomain of .qtlcdn.com (for example, abcdefghi123.qtlcdn.com). If you are a reseller and want to use your own domain as the suffix instead, please contact us about adding this feature to your contract. You will need to delegate the domain's authoritative DNS to us. */
+                        /** @description List of zones specifying the domains that can be used for <a href="/apidocs/edge-hostname-management">edge hostnames</a>. Our default is <i>qtlcdn.com</i>. Each new edge hostname you create is a subdomain of .qtlcdn.com (for example, abcdefghi123.qtlcdn.com). If you are a reseller and want to use your own domain as the suffix instead, please contact us about adding this feature to your contract. You will need to delegate the domain's authoritative DNS to us. */
                         edgeHostnameZones?: {
                             /** @description A domain to use for edge hostnames. */
                             name?: string;
@@ -11543,12 +11573,12 @@ export interface operations {
                             hasBeian?: boolean;
                         }[];
                         /**
-                         * @description Maximum number of file URLs that can be included in the fileUrls field of a <a href="#operation/createPurge">purge request</a>.
+                         * @description Maximum number of file URLs that can be included in the fileUrls field of a <a href="/apidocs/content-management/createpurge">purge request</a>.
                          * @default 1000
                          */
                         maxFilePurgeEntries: number;
                         /**
-                         * @description Maximum number of directory URLs that can be included in the dirUrls field of a <a href="#operation/createPurge">purge request</a>.
+                         * @description Maximum number of directory URLs that can be included in the dirUrls field of a <a href="/apidocs/content-management/createpurge">purge request</a>.
                          * @default 20
                          */
                         maxDirPurgeEntries: number;
@@ -11559,7 +11589,7 @@ export interface operations {
                          * @description A date in RFC 3339 format indicating when the customer's CDN Pro service was terminated.
                          */
                         terminationDate?: string;
-                        /** @description A list of advanced Edge Logic directives that can be used in the loadBalancerLogic field of a property in addition to the set of basic load balancer directives listed in the  <a href="#operation/get-cdn-systemConfigs">system configuration API</a>. If you require an advanced load balancer directive, please contact our support team. */
+                        /** @description A list of advanced Edge Logic directives that can be used in the loadBalancerLogic field of a property in addition to the set of basic load balancer directives listed in the  <a href="/apidocs/cdn-product-management/get-cdn-systemconfigs">system configuration API</a>. If you require an advanced load balancer directive, please contact our support team. */
                         allowedLbDirectives?: string[];
                         /** @description List of server groups that the customer is permitted to use. */
                         allowedServerGroups?: ("standard" | "premium" | "deluxe" | "ultra" | "nearChina" | "ChinaStandard" | "ChinaPremium")[];
@@ -11609,7 +11639,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description Specify the service quota ID. It is returned when <a href="#operation/post-cdn-serviceQuotas">creating a service quota</a>. */
+                /** @description Specify the service quota ID. It is returned when <a href="/apidocs/cdn-product-management/post-cdn-servicequotas">creating a service quota</a>. */
                 serviceQuotaId: string;
             };
             cookie?: never;
@@ -11669,7 +11699,7 @@ export interface operations {
                 "If-Unmodified-Since"?: string;
             };
             path: {
-                /** @description Specify the service quota ID. It is returned when <a href="#operation/post-cdn-serviceQuotas">creating a service quota</a>. */
+                /** @description Specify the service quota ID. It is returned when <a href="/apidocs/cdn-product-management/post-cdn-servicequotas">creating a service quota</a>. */
                 serviceQuotaId: string;
             };
             cookie?: never;
@@ -11747,7 +11777,7 @@ export interface operations {
                     /** @description This setting applies to trial customers. It is used to limit traffic use. It represents the number of days over which the traffic amount designated by the <i>usageLimitDollar</i> field can be used. For example, a value of 90 for <i>usageLimitDays</i> and 50 for <i>usageLimitDollar</i> means the customer can use up to $50 worth of total traffic over a 90 day period. */
                     usageLimitDays?: number;
                     /**
-                     * @description Indicates whether deployment to PoPs in mainland China is permitted. An ICP Beian license is required for web content to be hosted on servers within China. A reseller must collect and verify a child customer's name, address, phone, responsible person, and China business information before enabling deployment to China. Those settings are specified when <a href="#operation/post-ngadmin-customers">creating</a> or <a href="#operation/patch-ngadmin-customers-id">updating</a> a customer.
+                     * @description Indicates whether deployment to PoPs in mainland China is permitted. An ICP Beian license is required for web content to be hosted on servers within China. A reseller must collect and verify a child customer's name, address, phone, responsible person, and China business information before enabling deployment to China. Those settings are specified when <a href="/apidocs/customer-management/post-ngadmin-customers">creating</a> or <a href="/apidocs/customer-management/patch-ngadmin-customers-id">updating</a> a customer.
                      * @default false
                      */
                     allowDeploymentInChina?: boolean;
@@ -11792,7 +11822,7 @@ export interface operations {
                      * @default 100
                      */
                     secretLimit?: number;
-                    /** @description List of zones specifying the domains that can be used for <a href="#tag/Edge-Hostname-Management">edge hostnames</a>. Our default is <i>qtlcdn.com</i>. Each new edge hostname you create is a subdomain of .qtlcdn.com (for example, abcdefghi123.qtlcdn.com). If you are a reseller and want to use your own domain as the suffix instead, please contact us about adding this feature to your contract. You will need to delegate the domain's authoritative DNS to us. */
+                    /** @description List of zones specifying the domains that can be used for <a href="/apidocs/edge-hostname-management">edge hostnames</a>. Our default is <i>qtlcdn.com</i>. Each new edge hostname you create is a subdomain of .qtlcdn.com (for example, abcdefghi123.qtlcdn.com). If you are a reseller and want to use your own domain as the suffix instead, please contact us about adding this feature to your contract. You will need to delegate the domain's authoritative DNS to us. */
                     edgeHostnameZones?: {
                         /** @description A domain to use for edge hostnames. */
                         name?: string;
@@ -11800,18 +11830,18 @@ export interface operations {
                         hasBeian?: boolean;
                     }[];
                     /**
-                     * @description Maximum number of file URLs that can be included in the fileUrls field of a <a href="#operation/createPurge">purge request</a>.
+                     * @description Maximum number of file URLs that can be included in the fileUrls field of a <a href="/apidocs/content-management/createpurge">purge request</a>.
                      * @default 1000
                      */
                     maxFilePurgeEntries?: number;
                     /**
-                     * @description Maximum number of directory URLs that can be included in the dirUrls field of a <a href="#operation/createPurge">purge request</a>.
+                     * @description Maximum number of directory URLs that can be included in the dirUrls field of a <a href="/apidocs/content-management/createpurge">purge request</a>.
                      * @default 20
                      */
                     maxDirPurgeEntries?: number;
                     /** @description An email address representing the account manager. */
                     accountManagerEmail?: string;
-                    /** @description A list of advanced Edge Logic directives that can be used in the loadBalancerLogic field of a property in addition to the set of basic load balancer directives listed in the  <a href="#operation/get-cdn-systemConfigs">system configuration API</a>. If you require an advanced load balancer directive, please contact our support team. */
+                    /** @description A list of advanced Edge Logic directives that can be used in the loadBalancerLogic field of a property in addition to the set of basic load balancer directives listed in the  <a href="/apidocs/cdn-product-management/get-cdn-systemconfigs">system configuration API</a>. If you require an advanced load balancer directive, please contact our support team. */
                     allowedLbDirectives?: string[];
                     /** @description List of server groups the customer is permitted to use. This can be used to manage costs. Access to a higher level server group includes access to lower level groups. In particular, <i>ultra</i> includes <i>standard</i>, <i>premium</i>, and <i>deluxe</i>; <i>deluxe</i> includes <i>premium</i> and <i>standard</i>; <i>premium</i> includes <i>standard</i>; and <i>ChinaPremium</i> includes <i>ChinaStandard</i>. */
                     allowedServerGroups?: ("standard" | "premium" | "deluxe" | "ultra" | "nearChina" | "ChinaStandard" | "ChinaPremium")[];
@@ -11897,7 +11927,7 @@ export interface operations {
                         hostnames?: unknown[];
                         /** @description One or more server groups for which to return data. If unspecified, data for all server groups will be returned. */
                         serverGroups?: ("standard" | "premium" | "deluxe" | "ultra" | "nearChina" | "ChinaStandard" | "ChinaPremium")[];
-                        /** @description A list of property hostnames for which to return data. These correspond to values in the <i>hostnames</i> field of a property configuration. These can differ from the value sent in an HTTP request. For example, if you <a href="#operation/createProperty">create a property</a> to accelerate '*.test.com', a client could request content and pass a Host header of 'abc.test.com'. In this case, '\*.test.com' is a property hostname you can filter by using this field while 'abc.test.com' is a hostname you can filter by using the hostnames field. By default, data for all property hostnames is returned. */
+                        /** @description A list of property hostnames for which to return data. These correspond to values in the <i>hostnames</i> field of a property configuration. These can differ from the value sent in an HTTP request. For example, if you <a href="/apidocs/property-management/createproperty">create a property</a> to accelerate '*.test.com', a client could request content and pass a Host header of 'abc.test.com'. In this case, '\*.test.com' is a property hostname you can filter by using this field while 'abc.test.com' is a hostname you can filter by using the hostnames field. By default, data for all property hostnames is returned. */
                         propertyHostnames?: string[];
                         /** @description IDs of properties for which to return data. If unspecified, data for all properties will be */
                         propertyIds?: string[];
@@ -11973,7 +12003,7 @@ export interface operations {
                     filters?: {
                         /** @description List of hostnames for which to return data. The hostnames are the values of the Host header sent by clients making requests for content. Wildcard hostnames such as *.domain.com are also permitted. If unspecified, data from all hostnames will be returned. */
                         hostnames?: string[];
-                        /** @description A list of property hostnames for which to return data. These correspond to values in the <i>hostnames</i> field of a property configuration. These can differ from the value sent in an HTTP request. For example, if you <a href="#operation/createProperty">create a property</a> to accelerate '*.test.com', a client could request content and pass a Host header of 'abc.test.com'. In this case, '\*.test.com' is a property hostname you can filter by using this field while 'abc.test.com' is a hostname you can filter by using the hostnames field. By default, data for all property hostnames is returned. */
+                        /** @description A list of property hostnames for which to return data. These correspond to values in the <i>hostnames</i> field of a property configuration. These can differ from the value sent in an HTTP request. For example, if you <a href="/apidocs/property-management/createproperty">create a property</a> to accelerate '*.test.com', a client could request content and pass a Host header of 'abc.test.com'. In this case, '\*.test.com' is a property hostname you can filter by using this field while 'abc.test.com' is a hostname you can filter by using the hostnames field. By default, data for all property hostnames is returned. */
                         propertyHostnames?: string[];
                         /** @description One or more server groups for which to return data. If unspecified, data for all server groups will be returned. */
                         serverGroups?: string[];
@@ -12179,7 +12209,7 @@ export interface operations {
                          * @default 100
                          */
                         secretLimit: number;
-                        /** @description List of zones specifying the domains that can be used for <a href="#tag/Edge-Hostname-Management">edge hostnames</a>. Our default is <i>qtlcdn.com</i>. Each new edge hostname you create is a subdomain of .qtlcdn.com (for example, abcdefghi123.qtlcdn.com). If you are a reseller and want to use your own domain as the suffix instead, please contact us about adding this feature to your contract. You will need to delegate the domain's authoritative DNS to us. */
+                        /** @description List of zones specifying the domains that can be used for <a href="/apidocs/edge-hostname-management">edge hostnames</a>. Our default is <i>qtlcdn.com</i>. Each new edge hostname you create is a subdomain of .qtlcdn.com (for example, abcdefghi123.qtlcdn.com). If you are a reseller and want to use your own domain as the suffix instead, please contact us about adding this feature to your contract. You will need to delegate the domain's authoritative DNS to us. */
                         edgeHostnameZones?: {
                             /** @description A domain to use for edge hostnames. */
                             name?: string;
@@ -12187,12 +12217,12 @@ export interface operations {
                             hasBeian?: boolean;
                         }[];
                         /**
-                         * @description Maximum number of file URLs that can be included in the fileUrls field of a <a href="#operation/createPurge">purge request</a>.
+                         * @description Maximum number of file URLs that can be included in the fileUrls field of a <a href="/apidocs/content-management/createpurge">purge request</a>.
                          * @default 1000
                          */
                         maxFilePurgeEntries: number;
                         /**
-                         * @description Maximum number of directory URLs that can be included in the dirUrls field of a <a href="#operation/createPurge">purge request</a>.
+                         * @description Maximum number of directory URLs that can be included in the dirUrls field of a <a href="/apidocs/content-management/createpurge">purge request</a>.
                          * @default 20
                          */
                         maxDirPurgeEntries: number;
@@ -12203,7 +12233,7 @@ export interface operations {
                          * @description A date in RFC 3339 format indicating when the customer's CDN Pro service was terminated.
                          */
                         terminationDate?: string;
-                        /** @description A list of advanced Edge Logic directives that can be used in the loadBalancerLogic field of a property in addition to the set of basic load balancer directives listed in the  <a href="#operation/get-cdn-systemConfigs">system configuration API</a>. If you require an advanced load balancer directive, please contact our support team. */
+                        /** @description A list of advanced Edge Logic directives that can be used in the loadBalancerLogic field of a property in addition to the set of basic load balancer directives listed in the  <a href="/apidocs/cdn-product-management/get-cdn-systemconfigs">system configuration API</a>. If you require an advanced load balancer directive, please contact our support team. */
                         allowedLbDirectives?: string[];
                         /** @description List of server groups that the customer is permitted to use. */
                         allowedServerGroups?: ("standard" | "premium" | "deluxe" | "ultra" | "nearChina" | "ChinaStandard" | "ChinaPremium")[];
@@ -12369,7 +12399,7 @@ export interface operations {
                          * @default 100
                          */
                         secretLimit: number;
-                        /** @description List of zones specifying the domains that can be used for <a href="#tag/Edge-Hostname-Management">edge hostnames</a>. Our default is <i>qtlcdn.com</i>. Each new edge hostname you create is a subdomain of .qtlcdn.com (for example, abcdefghi123.qtlcdn.com). If you are a reseller and want to use your own domain as the suffix instead, please contact us about adding this feature to your contract. You will need to delegate the domain's authoritative DNS to us. */
+                        /** @description List of zones specifying the domains that can be used for <a href="/apidocs/edge-hostname-management">edge hostnames</a>. Our default is <i>qtlcdn.com</i>. Each new edge hostname you create is a subdomain of .qtlcdn.com (for example, abcdefghi123.qtlcdn.com). If you are a reseller and want to use your own domain as the suffix instead, please contact us about adding this feature to your contract. You will need to delegate the domain's authoritative DNS to us. */
                         edgeHostnameZones?: {
                             /** @description A domain to use for edge hostnames. */
                             name?: string;
@@ -12377,12 +12407,12 @@ export interface operations {
                             hasBeian?: boolean;
                         }[];
                         /**
-                         * @description Maximum number of file URLs that can be included in the fileUrls field of a <a href="#operation/createPurge">purge request</a>.
+                         * @description Maximum number of file URLs that can be included in the fileUrls field of a <a href="/apidocs/content-management/createpurge">purge request</a>.
                          * @default 1000
                          */
                         maxFilePurgeEntries: number;
                         /**
-                         * @description Maximum number of directory URLs that can be included in the dirUrls field of a <a href="#operation/createPurge">purge request</a>.
+                         * @description Maximum number of directory URLs that can be included in the dirUrls field of a <a href="/apidocs/content-management/createpurge">purge request</a>.
                          * @default 20
                          */
                         maxDirPurgeEntries: number;
@@ -12393,7 +12423,7 @@ export interface operations {
                          * @description A date in RFC 3339 format indicating when the customer's CDN Pro service was terminated.
                          */
                         terminationDate?: string;
-                        /** @description A list of advanced Edge Logic directives that can be used in the loadBalancerLogic field of a property in addition to the set of basic load balancer directives listed in the  <a href="#operation/get-cdn-systemConfigs">system configuration API</a>. If you require an advanced load balancer directive, please contact our support team. */
+                        /** @description A list of advanced Edge Logic directives that can be used in the loadBalancerLogic field of a property in addition to the set of basic load balancer directives listed in the  <a href="/apidocs/cdn-product-management/get-cdn-systemconfigs">system configuration API</a>. If you require an advanced load balancer directive, please contact our support team. */
                         allowedLbDirectives?: string[];
                         /** @description List of server groups that the customer is permitted to use. */
                         allowedServerGroups?: ("standard" | "premium" | "deluxe" | "ultra" | "nearChina" | "ChinaStandard" | "ChinaPremium")[];
@@ -12545,7 +12575,7 @@ export interface operations {
                     /** @description This setting applies to trial customers. It is used to limit traffic use. It represents the number of days over which the traffic amount designated by the <i>usageLimitDollar</i> field can be used. For example, a value of 90 for <i>usageLimitDays</i> and 50 for <i>usageLimitDollar</i> means the customer can use up to $50 worth of total traffic over a 90 day period. */
                     usageLimitDays?: number;
                     /**
-                     * @description Indicates whether deployment to PoPs in mainland China is permitted. An ICP Beian license is required for web content to be hosted on servers within China. A reseller must collect and verify a child customer's name, address, phone, responsible person, and China business information before enabling deployment to China. Those settings are specified when <a href="#operation/post-ngadmin-customers">creating</a> or <a href="#operation/patch-ngadmin-customers-id">updating</a> a customer.
+                     * @description Indicates whether deployment to PoPs in mainland China is permitted. An ICP Beian license is required for web content to be hosted on servers within China. A reseller must collect and verify a child customer's name, address, phone, responsible person, and China business information before enabling deployment to China. Those settings are specified when <a href="/apidocs/customer-management/post-ngadmin-customers">creating</a> or <a href="/apidocs/customer-management/patch-ngadmin-customers-id">updating</a> a customer.
                      * @default false
                      */
                     allowDeploymentInChina?: boolean;
@@ -12590,7 +12620,7 @@ export interface operations {
                      * @default 100
                      */
                     secretLimit?: number;
-                    /** @description List of zones specifying the domains that can be used for <a href="#tag/Edge-Hostname-Management">edge hostnames</a>. Our default is <i>qtlcdn.com</i>. Each new edge hostname you create is a subdomain of .qtlcdn.com (for example, abcdefghi123.qtlcdn.com). If you are a reseller and want to use your own domain as the suffix instead, please contact us about adding this feature to your contract. You will need to delegate the domain's authoritative DNS to us. */
+                    /** @description List of zones specifying the domains that can be used for <a href="/apidocs/edge-hostname-management">edge hostnames</a>. Our default is <i>qtlcdn.com</i>. Each new edge hostname you create is a subdomain of .qtlcdn.com (for example, abcdefghi123.qtlcdn.com). If you are a reseller and want to use your own domain as the suffix instead, please contact us about adding this feature to your contract. You will need to delegate the domain's authoritative DNS to us. */
                     edgeHostnameZones?: {
                         /** @description A domain to use for edge hostnames. */
                         name?: string;
@@ -12598,18 +12628,18 @@ export interface operations {
                         hasBeian?: boolean;
                     }[];
                     /**
-                     * @description Maximum number of file URLs that can be included in the fileUrls field of a <a href="#operation/createPurge">purge request</a>.
+                     * @description Maximum number of file URLs that can be included in the fileUrls field of a <a href="/apidocs/content-management/createpurge">purge request</a>.
                      * @default 1000
                      */
                     maxFilePurgeEntries?: number;
                     /**
-                     * @description Maximum number of directory URLs that can be included in the dirUrls field of a <a href="#operation/createPurge">purge request</a>.
+                     * @description Maximum number of directory URLs that can be included in the dirUrls field of a <a href="/apidocs/content-management/createpurge">purge request</a>.
                      * @default 20
                      */
                     maxDirPurgeEntries?: number;
                     /** @description An email address representing the account manager. */
                     accountManagerEmail?: string;
-                    /** @description A list of advanced Edge Logic directives that can be used in the loadBalancerLogic field of a property in addition to the set of basic load balancer directives listed in the  <a href="#operation/get-cdn-systemConfigs">system configuration API</a>. If you require an advanced load balancer directive, please contact our support team. */
+                    /** @description A list of advanced Edge Logic directives that can be used in the loadBalancerLogic field of a property in addition to the set of basic load balancer directives listed in the  <a href="/apidocs/cdn-product-management/get-cdn-systemconfigs">system configuration API</a>. If you require an advanced load balancer directive, please contact our support team. */
                     allowedLbDirectives?: string[];
                     /** @description List of server groups the customer is permitted to use. This can be used to manage costs. Access to a higher level server group includes access to lower level groups. In particular, <i>ultra</i> includes <i>standard</i>, <i>premium</i>, and <i>deluxe</i>; <i>deluxe</i> includes <i>premium</i> and <i>standard</i>; <i>premium</i> includes <i>standard</i>; and <i>ChinaPremium</i> includes <i>ChinaStandard</i>. */
                     allowedServerGroups?: ("standard" | "premium" | "deluxe" | "ultra" | "nearChina" | "ChinaStandard" | "ChinaPremium")[];
@@ -12683,7 +12713,83 @@ export interface operations {
                         hostnames?: string[];
                         /** @description One or more server groups for which to return data. If unspecified, data for all server groups will be returned. */
                         serverGroups?: ("standard" | "premium" | "deluxe" | "ultra" | "nearChina" | "ChinaStandard" | "ChinaPremium")[];
-                        /** @description A list of property hostnames for which to return data. These correspond to values in the <i>hostnames</i> field of a property configuration. These can differ from the value sent in an HTTP request. For example, if you <a href="#operation/createProperty">create a property</a> to accelerate '*.test.com', a client could request content and pass a Host header of 'abc.test.com'. In this case, '\*.test.com' is a property hostname you can filter by using this field while 'abc.test.com' is a hostname you can filter by using the hostnames field. By default, data for all property hostnames is returned. */
+                        /** @description A list of property hostnames for which to return data. These correspond to values in the <i>hostnames</i> field of a property configuration. These can differ from the value sent in an HTTP request. For example, if you <a href="/apidocs/property-management/createproperty">create a property</a> to accelerate '*.test.com', a client could request content and pass a Host header of 'abc.test.com'. In this case, '\*.test.com' is a property hostname you can filter by using this field while 'abc.test.com' is a hostname you can filter by using the hostnames field. By default, data for all property hostnames is returned. */
+                        propertyHostnames?: string[];
+                        /** @description IDs of properties for which to return data. If unspecified, data for all properties will be returned. */
+                        propertyIds?: string[];
+                    };
+                };
+            };
+        };
+        responses: {
+            /** @description The response contains the data. Note that it is always in UTC time. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description A brief description of the data. */
+                        dataName: string;
+                        /** @description Unit of measurement. This will depend on the report API. */
+                        dataUnit?: string;
+                        /** @description The data points. */
+                        dataSeries?: {
+                            /**
+                             * Format: date-time
+                             * @description An RFC 3339 format date representing the beginning of a time interval. It is always in <b>UTC</b> time. For example:  <code>"timestamp": "2019-10-29T01:00:00Z"</code>
+                             */
+                            timestamp?: string;
+                            /** @description A value at that timestamp. Refer to the <i>dataUnit</i> field for the unit of measurement. */
+                            data?: number;
+                        }[];
+                    };
+                };
+            };
+            /** @description The request is invalid. Refer to the response body for details. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code?: string;
+                        message?: string;
+                    };
+                };
+            };
+        };
+    };
+    "post-cdn-report-avgEdgeRtt": {
+        parameters: {
+            query: {
+                /** @description RFC 3339 date indicating the beginning of the time period. The time must be specified using the UTC timezone; it cannot be an offset. Example: <code>startdate=2019-10-30T00:00:00Z</code> Your startdate may be rounded down to the nearest minute, hour, or day depending on the <i>type</i> parameter. For example, if you enter <code>startdate=2019-09-05T03:14:01Z&type=hourly</code>, the response includes data beginning 2019-09-05T03:00:00Z. */
+                startdate: string;
+                /** @description RFC 3339 date indicating the end of the time period. The time must be specified using the UTC timezone; it cannot be an offset. Example: <code>enddate=2019-11-14T00:00:00Z</code> Your enddate may be rounded up to the nearest minute, hour, or day depending on the <i>type</i> parameter. For example, if you enter <code>enddate=2019-09-05T03:14:01Z&type=hourly</code>, the response includes data ending 2019-09-05T04:00:00Z. */
+                enddate: string;
+                /** @description Indicates the granularity of returned data. By default, 00:00:00 in UTC is used as the beginning of a day. If you wish to use a different offset from UTC, you can append -12, -11, -10, -9, -8, -7, -6, -5, -4, -3, -2, -1, +1, +2, +3, +4, +5, +6, +7, +8, +9, +10, +11, +12, +13, +14. For example, <code>type=daily+8</code> means the day as defined in UTC+8 time. */
+                type: "fiveminutes" | "hourly" | "daily" | "monthly";
+                /** @description Choose whether to include HTTP and HTTPS traffic in the results. The default "all" includes both types of traffic. */
+                scheme?: string;
+            };
+            header?: {
+                /** @description An optional header that resellers can use to specify whether to include data from children customers. <table><tr><th>Value</th><th>Behavior</th></tr><tr><td>self-only</td><td>Include hostnames from the caller.</td></tr><tr><td>children-only</td><td>Only hostnames owned by children customers will be included.</td></tr><tr><td>self+children</td><td>Include data from hostnames of both the caller and children customers.</td></tr></table> */
+                "Report-Range"?: string;
+                /** @description If you are a reseller, you can use this header to specify the ID of a child customer. */
+                "On-Behalf-Of"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The request body can include filters to customize the results. By default, data from all hostnames will be included. */
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /** @description Filter results by specifying hostnames, property hostnames, or property IDs. */
+                    filters?: {
+                        /** @description List of hostnames for which to return data. Wildcard hostnames such as *.domain.com are also permitted. If unspecified, data from all hostnames will be returned. */
+                        hostnames?: string[];
+                        /** @description A list of property hostnames for which to return data. These correspond to values in the <i>hostnames</i> field of a property configuration. These can differ from the value sent in an HTTP request. For example, if you <a href="/apidocs/property-management/createproperty">create a property</a> to accelerate '*.test.com', a client could request content and pass a Host header of 'abc.test.com'. In this case, '\*.test.com' is a property hostname you can filter by using this field while 'abc.test.com' is a hostname you can filter by using the hostnames field. By default, data for all property hostnames is returned. */
                         propertyHostnames?: string[];
                         /** @description IDs of properties for which to return data. If unspecified, data for all properties will be returned. */
                         propertyIds?: string[];
@@ -12866,7 +12972,7 @@ export interface operations {
                             fileEntries: number;
                             /** @description List of hostnames that were prefetched. */
                             hostnames: string[];
-                            /** @description ID of the API account used to create the prefetch request. This value is only set if the API account was created using our /ngadmin/apiAccounts <a href="#operation/post-ngadmin-apiAccounts">endpoint</a>. */
+                            /** @description ID of the API account used to create the prefetch request. This value is only set if the API account was created using our /ngadmin/apiAccounts <a href="/apidocs/api-account-management/post-ngadmin-apiaccounts">endpoint</a>. */
                             apiAccountId?: string;
                             /** @description ID of the customer that made the prefetch request. This field is present only if the Report-Range header is children-only or self+children. */
                             ownerCustomerId?: number;
@@ -12929,7 +13035,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The prefetch request was successfully created. The <i>Location</i> header includes a reference to the prefetch request.  Call the <a href="#operation/get-cdn-prefetches-id">Get Prefetch Request status API</a> to check its status. Example, <code>Location: https://ngapi.{{siteDomain}}/cdn/prefetches/e91e8674-c2c5-4440-a1de-8b2ea99293dd</code>. */
+            /** @description The prefetch request was successfully created. The <i>Location</i> header includes a reference to the prefetch request.  Call the <a href="/apidocs/content-management/get-cdn-prefetches-id">Get Prefetch Request status API</a> to check its status. Example, <code>Location: https://ngapi.{{siteDomain}}/cdn/prefetches/e91e8674-c2c5-4440-a1de-8b2ea99293dd</code>. */
             201: {
                 headers: {
                     /** @description URL representing the new prefetch request. The URL follows this format: https://ngapi.{{siteDomain}}/cdn/prefetches/{prefetchId} where {prefetchId} represents the ID of the newly created prefetch request. If you would like to get the request ID, simply extract the last portion of the path and ignore the rest. */
@@ -13019,7 +13125,7 @@ export interface operations {
                             customerId: string;
                             /** @description If a reseller performs a prefetch on behalf of a child customer, this field will be present and indicate the reseller's ID. */
                             impersonatingParentCustomerId?: string;
-                            /** @description ID of the API account used to create the prefetch request. This value is only set if the API account was created using our /ngadmin/apiAccounts <a href="#operation/post-ngadmin-apiAccounts">endpoint</a>. */
+                            /** @description ID of the API account used to create the prefetch request. This value is only set if the API account was created using our /ngadmin/apiAccounts <a href="/apidocs/api-account-management/post-ngadmin-apiaccounts">endpoint</a>. */
                             apiAccountId?: string;
                         };
                         /** @description A list of continents representing the regions in which to perform the prefetch. Omitting the field means the prefetch will be done by all regions' servers. "Asia" includes servers in Mainland China. */
@@ -13073,97 +13179,97 @@ export interface operations {
                     /** @description Customize the access given to the API account. Unspecified fields will be given default values. */
                     allowedOperations?: {
                         /**
-                         * @description Whether the API account can access the <a href="#tag/Certificate-Management">certificate management</a> (/cdn/certificates) endpoints. The value 'read' can be given to an operator API account to restrict it to getting the list of certificates or a certificate's details.
+                         * @description Whether the API account can access the <a href="/apidocs/certificate-management">certificate management</a> (/cdn/certificates) endpoints. The value 'read' can be given to an operator API account to restrict it to getting the list of certificates or a certificate's details.
                          * @default true
                          * @enum {boolean|string}
                          */
                         certificates?: true | false | "read";
                         /**
-                         * @description Whether the API account can access the <a href="#tag/Property-Management">property management</a> (/cdn/properties) endpoints. The value 'read' can be given to an operator API account to restrict it to getting the list of properties or a property's details.
+                         * @description Whether the API account can access the <a href="/apidocs/property-management">property management</a> (/cdn/properties) endpoints. The value 'read' can be given to an operator API account to restrict it to getting the list of properties or a property's details.
                          * @default true
                          * @enum {boolean|string}
                          */
                         properties?: true | false | "read";
                         /**
-                         * @description Whether the API account can access the <a href="#tag/Edge-Hostname-Management">edge hostname management</a> (/cdn/edgeHostnames) endpoints. The value 'read' can be given to an operator API account to restrict it to getting the list of edge hostnames or an edge hostname's details.
+                         * @description Whether the API account can access the <a href="/apidocs/edge-hostname-management">edge hostname management</a> (/cdn/edgeHostnames) endpoints. The value 'read' can be given to an operator API account to restrict it to getting the list of edge hostnames or an edge hostname's details.
                          * @default false
                          * @enum {boolean|string}
                          */
                         edgeHostnames?: true | false | "read";
                         /**
-                         * @description Whether the API account can access the <a href="#tag/Property-Validation">property validation</a> (/cdn/validations) endpoints. The value 'read' can be given to an operator API account to restrict it to getting the list of validation tasks or a validation task's details.
+                         * @description Whether the API account can access the <a href="/apidocs/property-validation">property validation</a> (/cdn/validations) endpoints. The value 'read' can be given to an operator API account to restrict it to getting the list of validation tasks or a validation task's details.
                          * @default true
                          * @enum {boolean|string}
                          */
                         validations?: true | false | "read";
                         /**
-                         * @description Whether the API account can deploy properties and certificates to staging, production, both staging and production, or not at all using the <a href="#tag/Deployment-Management">deployment management</a> (/cdn/deploymentTasks) endpoints. The value 'read' can be given to an operator API account to restrict it to getting the list of deployment tasks or a deployment task's details.
+                         * @description Whether the API account can deploy properties and certificates to staging, production, both staging and production, or not at all using the <a href="/apidocs/deployment-management">deployment management</a> (/cdn/deploymentTasks) endpoints. The value 'read' can be given to an operator API account to restrict it to getting the list of deployment tasks or a deployment task's details.
                          * @default staging
                          * @enum {string|boolean}
                          */
                         deploymentTasks?: false | "staging" | "production" | "both" | "read";
                         /**
-                         * @description Whether the API account can access the <a href="#operation/createPurge">purge</a> (/cdn/purges) endpoints. The value 'read' can be given to an operator API account to restrict it to getting the list of purge requests or a purge request's details.
+                         * @description Whether the API account can access the <a href="/apidocs/content-management/createpurge">purge</a> (/cdn/purges) endpoints. The value 'read' can be given to an operator API account to restrict it to getting the list of purge requests or a purge request's details.
                          * @default true
                          * @enum {boolean|string}
                          */
                         purges?: true | false | "read";
                         /**
-                         * @description Whether the API account can access the <a href="#operation/post-cdn-prefetches">prefetch</a> (/cdn/prefetches) endpoints. The value 'read' can be given to an operator API account to restrict it to getting the list of prefetch requests or a prefetch request's details.
+                         * @description Whether the API account can access the <a href="/apidocs/content-management/post-cdn-prefetches">prefetch</a> (/cdn/prefetches) endpoints. The value 'read' can be given to an operator API account to restrict it to getting the list of prefetch requests or a prefetch request's details.
                          * @default true
                          * @enum {boolean|string}
                          */
                         prefetches?: true | false | "read";
                         /**
-                         * @description Whether the API account can access the <a href="#tag/Annotations-for-Reports">report annotations</a> (/cdn/annotations) endpoints. The value 'read' can be given to an operator API account to restrict it to getting the list of annotations or an annotation's details.
+                         * @description Whether the API account can access the <a href="/apidocs/annotations-for-reports">report annotations</a> (/cdn/annotations) endpoints. The value 'read' can be given to an operator API account to restrict it to getting the list of annotations or an annotation's details.
                          * @default true
                          * @enum {boolean|string}
                          */
                         annotations?: true | false | "read";
                         /**
-                         * @description Whether the API account can access the <a href="#tag/API-Access-Control">API permission</a> (/cdn/apiPermissions) endpoints. The value 'read' can be given to an operator API account to restrict it to getting an API permission's details. An operator API account with this permission set to 'true' cannot, in turn, grant it to another API account under the same customer though it can manage other permissions. A reseller's operator API account could manage this permission on behalf of child customers' API accounts though.
+                         * @description Whether the API account can access the <a href="/apidocs/api-access-control">API permission</a> (/cdn/apiPermissions) endpoints. The value 'read' can be given to an operator API account to restrict it to getting an API permission's details. An operator API account with this permission set to 'true' cannot, in turn, grant it to another API account under the same customer though it can manage other permissions. A reseller's operator API account could manage this permission on behalf of child customers' API accounts though.
                          * @default false
                          * @enum {boolean|string}
                          */
                         apiPermissions?: true | false | "read";
                         /**
-                         * @description Whether the API account can access the <a href="#operation/get-cdn-systemConfigs">system configuration</a> (/cdn/systemConfigs) endpoint.
+                         * @description Whether the API account can access the <a href="/apidocs/cdn-product-management/get-cdn-systemconfigs">system configuration</a> (/cdn/systemConfigs) endpoint.
                          * @default true
                          * @enum {boolean}
                          */
                         systemConfigs?: true | false;
                         /**
-                         * @description Whether the API account can access the <a href="#tag/Reports">reports</a> (/cdn/report) endpoints.
+                         * @description Whether the API account can access the <a href="/apidocs/reports">reports</a> (/cdn/report) endpoints.
                          * @default true
                          * @enum {boolean}
                          */
                         reports?: true | false;
                         /**
-                         * @description Whether the API account can access the <a href="#operation/post-cdn-serviceQuotas">service quotas</a> (/cdn/serviceQuotas) endpoints. The value 'read' can be given to an operator API account to restrict it to getting the list of service quotas or a service quota's details.
+                         * @description Whether the API account can access the <a href="/apidocs/cdn-product-management/post-cdn-servicequotas">service quotas</a> (/cdn/serviceQuotas) endpoints. The value 'read' can be given to an operator API account to restrict it to getting the list of service quotas or a service quota's details.
                          * @default false
                          * @enum {boolean|string}
                          */
                         serviceQuotas?: true | false | "read";
                         /**
-                         * @description Whether the API account can access the <a href="#tag/Hostnames">hostnames</a> (/cdn/hostnames) endpoints.
+                         * @description Whether the API account can access the <a href="/apidocs/hostnames">hostnames</a> (/cdn/hostnames) endpoints.
                          * @default true
                          * @enum {boolean}
                          */
                         hostnames?: true | false;
                         /**
-                         * @description Whether the API account can access the <a href="#tag/Webhooks">webhooks</a> (/cdn/webhooks) endpoints. The value 'read' can be given to an operator API account to restrict it to getting the list of webhooks or a webhook's details.
+                         * @description Whether the API account can access the <a href="/apidocs/webhooks">webhooks</a> (/cdn/webhooks) endpoints. The value 'read' can be given to an operator API account to restrict it to getting the list of webhooks or a webhook's details.
                          * @default true
                          * @enum {boolean|string}
                          */
                         webhooks?: true | false | "read";
                         /**
-                         * @description Whether the API account can access the <a href="#tag/Secret-Management">secret management</a> (/cdn/secrets) endpoints. The value 'read' can be given to an operator API account to restrict it to getting the list of secrets or a secret's details.
+                         * @description Whether the API account can access the <a href="/apidocs/secret-management">secret management</a> (/cdn/secrets) endpoints. The value 'read' can be given to an operator API account to restrict it to getting the list of secrets or a secret's details.
                          * @default true
                          * @enum {boolean|string}
                          */
                         secrets?: true | false | "read";
                         /**
-                         * @description Whether the API account can access the <a href="#tag/Log-Configuration-Management">log configuration</a> (/cdn/logConfigs) endpoints. The value 'read' can be given to an operator API account to restrict it to getting the list of log configurations or a log configuration's details.
+                         * @description Whether the API account can access the <a href="/apidocs/log-configuration-management">log configuration</a> (/cdn/logConfigs) endpoints. The value 'read' can be given to an operator API account to restrict it to getting the list of log configurations or a log configuration's details.
                          * @default false
                          * @enum {boolean|string}
                          */
@@ -13173,7 +13279,7 @@ export interface operations {
                     allowedResources?: {
                         /** @description IDs of certificates that can be accessed. */
                         certificates?: string[];
-                        /** @description IDs of properties that can be accessed. If you specify property IDs in this field, property management endpoints are limited to the accessible properties. In addition, because hostnames are specified in property definitions, any restrictions on properties also limit the hostnames that are accessible through other API endpoints including reports, log configuration management, hostnames, and content management. For example, calls to the <a href="#tag/Hostnames">hostnames</a> (/cdn/hostnames) endpoints will return information about hostnames only if they belong to the list of allowed properties. Similarly, the <a href="#tag/Reports">reports</a> (/cdn/report) endpoints will return data only for hostnames belonging to the allowed properties. */
+                        /** @description IDs of properties that can be accessed. If you specify property IDs in this field, property management endpoints are limited to the accessible properties. In addition, because hostnames are specified in property definitions, any restrictions on properties also limit the hostnames that are accessible through other API endpoints including reports, log configuration management, hostnames, and content management. For example, calls to the <a href="/apidocs/hostnames">hostnames</a> (/cdn/hostnames) endpoints will return information about hostnames only if they belong to the list of allowed properties. Similarly, the <a href="/apidocs/reports">reports</a> (/cdn/report) endpoints will return data only for hostnames belonging to the allowed properties. */
                         properties?: string[];
                         /** @description Edge hostnames that can be accessed. */
                         edgeHostnames?: string[];
@@ -13238,94 +13344,94 @@ export interface operations {
                         /** @description This object contains the permissions given to the API account. Fields without custom settings will be given default values. */
                         allowedOperations?: {
                             /**
-                             * @description Whether the API account can access the <a href="#tag/Certificate-Management">certificate management</a> (/cdn/certificates) endpoints. The value 'read' can be given to an operator API account to restrict it to getting the list of certificates or a certificate's details.
+                             * @description Whether the API account can access the <a href="/apidocs/certificate-management">certificate management</a> (/cdn/certificates) endpoints. The value 'read' can be given to an operator API account to restrict it to getting the list of certificates or a certificate's details.
                              * @default true
                              * @enum {boolean|string}
                              */
                             certificates: true | false | "read";
                             /**
-                             * @description Whether the API account can access the <a href="#tag/Property-Management">property management</a> (/cdn/properties) endpoints. The value 'read' can be given to an operator API account to restrict it to getting the list of properties or a property's details.
+                             * @description Whether the API account can access the <a href="/apidocs/property-management">property management</a> (/cdn/properties) endpoints. The value 'read' can be given to an operator API account to restrict it to getting the list of properties or a property's details.
                              * @default true
                              * @enum {boolean|string}
                              */
                             properties: true | false | "read";
                             /**
-                             * @description Whether the API account can access the <a href="#tag/Edge-Hostname-Management">edge hostname management</a> (/cdn/edgeHostnames) endpoints. The value 'read' can be given to an operator API account to restrict it to getting the list of edge hostnames or an edge hostname's details.
+                             * @description Whether the API account can access the <a href="/apidocs/edge-hostname-management">edge hostname management</a> (/cdn/edgeHostnames) endpoints. The value 'read' can be given to an operator API account to restrict it to getting the list of edge hostnames or an edge hostname's details.
                              * @default false
                              * @enum {boolean|string}
                              */
                             edgeHostnames: true | false | "read";
                             /**
-                             * @description Whether the API account can access the <a href="#tag/Property-Validation">property validation </a> (/cdn/validations) endpoints. The value 'read' can be given to an operator API account to restrict it to getting the list of validation tasks or a validation task's details.
+                             * @description Whether the API account can access the <a href="/apidocs/property-validation">property validation </a> (/cdn/validations) endpoints. The value 'read' can be given to an operator API account to restrict it to getting the list of validation tasks or a validation task's details.
                              * @default true
                              * @enum {boolean|string}
                              */
                             validations: true | false | "read";
                             /**
-                             * @description Whether the API account can deploy properties and certificates to staging, production, both staging and production, or not at all using the <a href="#tag/Deployment-Management">deployment management</a> (/cdn/deploymentTasks) endpoints. The value 'read' can be given to an operator API account to restrict it to getting the list of deployment tasks or a deployment task's details.
+                             * @description Whether the API account can deploy properties and certificates to staging, production, both staging and production, or not at all using the <a href="/apidocs/deployment-management">deployment management</a> (/cdn/deploymentTasks) endpoints. The value 'read' can be given to an operator API account to restrict it to getting the list of deployment tasks or a deployment task's details.
                              * @default staging
                              * @enum {string|boolean}
                              */
                             deploymentTasks: false | "staging" | "production" | "both" | "read";
                             /**
-                             * @description Whether the API account can access the <a href="#operation/createPurge">purge</a> (/cdn/purges) endpoints. The value 'read' can be given to an operator API account to restrict it to getting the list of purge requests or a purge request's details.
+                             * @description Whether the API account can access the <a href="/apidocs/content-management/createpurge">purge</a> (/cdn/purges) endpoints. The value 'read' can be given to an operator API account to restrict it to getting the list of purge requests or a purge request's details.
                              * @default true
                              * @enum {string|boolean}
                              */
                             purges: true | false | "read";
                             /**
-                             * @description Whether the API account can access the <a href="#operation/post-cdn-prefetches">prefetch</a>   (/cdn/prefetches) endpoints. The value 'read' can be given to an operator API account to restrict it to getting the list of prefetch requests or a prefetch request's details.
+                             * @description Whether the API account can access the <a href="/apidocs/content-management/post-cdn-prefetches">prefetch</a>   (/cdn/prefetches) endpoints. The value 'read' can be given to an operator API account to restrict it to getting the list of prefetch requests or a prefetch request's details.
                              * @default true
                              * @enum {string|boolean}
                              */
                             prefetches: true | false | "read";
                             /**
-                             * @description Whether the API account can access the <a href="#tag/Annotations-for-Reports">report annotations</a> (/cdn/annotations) endpoints. The value 'read' can be given to an operator API account to restrict it to getting the list of annotations or an annotation's details.
+                             * @description Whether the API account can access the <a href="/apidocs/annotations-for-reports">report annotations</a> (/cdn/annotations) endpoints. The value 'read' can be given to an operator API account to restrict it to getting the list of annotations or an annotation's details.
                              * @default true
                              * @enum {string|boolean}
                              */
                             annotations: true | false | "read";
                             /**
-                             * @description Whether the API account can access the <a href="#tag/API-Access-Control">API permissions</a> (/cdn/apiPermissions) endpoints. The value 'read' can be given to an operator API account to restrict it to getting an API permission's details. An operator API account with this permission set to 'true' cannot, in turn, grant it to another API account under the same customer though it can manage other permissions. A reseller's operator API account could manage this permission on behalf of child customers' API accounts though.
+                             * @description Whether the API account can access the <a href="/apidocs/api-access-control">API permissions</a> (/cdn/apiPermissions) endpoints. The value 'read' can be given to an operator API account to restrict it to getting an API permission's details. An operator API account with this permission set to 'true' cannot, in turn, grant it to another API account under the same customer though it can manage other permissions. A reseller's operator API account could manage this permission on behalf of child customers' API accounts though.
                              * @default false
                              * @enum {string|boolean}
                              */
                             apiPermissions: true | false | "read";
                             /**
-                             * @description Whether the API account can access the <a href="#operation/get-cdn-systemConfigs">system configuration</a> (/cdn/systemConfigs) endpoint.
+                             * @description Whether the API account can access the <a href="/apidocs/cdn-product-management/get-cdn-systemconfigs">system configuration</a> (/cdn/systemConfigs) endpoint.
                              * @default true
                              */
                             systemConfigs: boolean;
                             /**
-                             * @description Whether the API account can access the <a href="#tag/Reports">reports</a> (/cdn/report) endpoints.
+                             * @description Whether the API account can access the <a href="/apidocs/reports">reports</a> (/cdn/report) endpoints.
                              * @default true
                              */
                             reports: boolean;
                             /**
-                             * @description Whether the API account can access the <a href="#operation/post-cdn-serviceQuotas">service quotas</a> (/cdn/serviceQuotas) endpoints. The value 'read' can be given to an operator API account to restrict it to getting the list of service quotas or a service quota's details.
+                             * @description Whether the API account can access the <a href="/apidocs/cdn-product-management/post-cdn-servicequotas">service quotas</a> (/cdn/serviceQuotas) endpoints. The value 'read' can be given to an operator API account to restrict it to getting the list of service quotas or a service quota's details.
                              * @default false
                              * @enum {string|boolean}
                              */
                             serviceQuotas: true | false | "read";
                             /**
-                             * @description Whether the API account can access the <a href="#tag/Hostnames">hostnames</a> (/cdn/hostnames) endpoints.
+                             * @description Whether the API account can access the <a href="/apidocs/hostnames">hostnames</a> (/cdn/hostnames) endpoints.
                              * @default true
                              */
                             hostnames: boolean;
                             /**
-                             * @description Whether the API account can access the <a href="#tag/Webhooks">webhooks</a> (/cdn/webhooks) endpoints. The value 'read' can be given to an operator API account to restrict it to getting the list of webhooks or a webhook's details.
+                             * @description Whether the API account can access the <a href="/apidocs/webhooks">webhooks</a> (/cdn/webhooks) endpoints. The value 'read' can be given to an operator API account to restrict it to getting the list of webhooks or a webhook's details.
                              * @default true
                              * @enum {string|boolean}
                              */
                             webhooks: true | false | "read";
                             /**
-                             * @description Whether the API account can access the <a href="#tag/Secret-Management">secret management</a> (/cdn/secrets) endpoints. The value 'read' can be given to an operator API account to restrict it to getting the list of secrets or a secret's details.
+                             * @description Whether the API account can access the <a href="/apidocs/secret-management">secret management</a> (/cdn/secrets) endpoints. The value 'read' can be given to an operator API account to restrict it to getting the list of secrets or a secret's details.
                              * @default true
                              * @enum {string|boolean}
                              */
                             secrets: true | false | "read";
                             /**
-                             * @description Whether the API account can access the <a href="#tag/Log-Configuration-Management">log configuration</a> (/cdn/logConfigs) endpoints. The value 'read' can be given to an operator API account to restrict it to getting the list of log configurations or a log configuration's details.
+                             * @description Whether the API account can access the <a href="/apidocs/log-configuration-management">log configuration</a> (/cdn/logConfigs) endpoints. The value 'read' can be given to an operator API account to restrict it to getting the list of log configurations or a log configuration's details.
                              * @default false
                              * @enum {string|boolean}
                              */
@@ -13335,7 +13441,7 @@ export interface operations {
                         allowedResources?: {
                             /** @description IDs of certificates that can be accessed. */
                             certificates?: string[];
-                            /** @description IDs of properties that can be accessed. If you specify property IDs in this field, property management endpoints are limited to the accessible properties. In addition, because hostnames are specified in property definitions, any restrictions on properties also limit the hostnames that are accessible through other API endpoints including reports, log configuration management, hostnames, and content management. For example, calls to the <a href="#tag/Hostnames">hostnames</a> (/cdn/hostnames) endpoints will return information about hostnames only if they belong to the list of allowed properties. Similarly, the <a href="#tag/Reports">reports</a> (/cdn/report) endpoints will return data only for hostnames belonging to the allowed properties. */
+                            /** @description IDs of properties that can be accessed. If you specify property IDs in this field, property management endpoints are limited to the accessible properties. In addition, because hostnames are specified in property definitions, any restrictions on properties also limit the hostnames that are accessible through other API endpoints including reports, log configuration management, hostnames, and content management. For example, calls to the <a href="/apidocs/hostnames">hostnames</a> (/cdn/hostnames) endpoints will return information about hostnames only if they belong to the list of allowed properties. Similarly, the <a href="/apidocs/reports">reports</a> (/cdn/report) endpoints will return data only for hostnames belonging to the allowed properties. */
                             properties?: string[];
                             /** @description Edge hostnames that can be accessed. */
                             edgeHostnames?: string[];
@@ -13421,94 +13527,94 @@ export interface operations {
                     /** @description Customize the access given to the API account. Unspecified fields will be given default values. */
                     allowedOperations?: {
                         /**
-                         * @description Whether the API account can access the <a href="#tag/Certificate-Management">certificate management</a> (/cdn/certificates) endpoints. The value 'read' can be given to an operator API account to restrict it to getting the list of certificates or a certificate's details.
+                         * @description Whether the API account can access the <a href="/apidocs/certificate-management">certificate management</a> (/cdn/certificates) endpoints. The value 'read' can be given to an operator API account to restrict it to getting the list of certificates or a certificate's details.
                          * @default true
                          * @enum {boolean|string}
                          */
                         certificates?: true | false | "read";
                         /**
-                         * @description Whether the API account can access the <a href="#tag/Property-Management">property management</a> (/cdn/properties) endpoints. The value 'read' can be given to an operator API account to restrict it to getting the list of properties or a property's details.
+                         * @description Whether the API account can access the <a href="/apidocs/property-management">property management</a> (/cdn/properties) endpoints. The value 'read' can be given to an operator API account to restrict it to getting the list of properties or a property's details.
                          * @default true
                          * @enum {boolean|string}
                          */
                         properties?: true | false | "read";
                         /**
-                         * @description Whether the API account can access the <a href="#tag/Edge-Hostname-Management">edge hostname management</a> (/cdn/edgeHostnames) endpoints. The value 'read' can be given to an operator API account to restrict it to getting the list of edge hostnames or an edge hostname's details.
+                         * @description Whether the API account can access the <a href="/apidocs/edge-hostname-management">edge hostname management</a> (/cdn/edgeHostnames) endpoints. The value 'read' can be given to an operator API account to restrict it to getting the list of edge hostnames or an edge hostname's details.
                          * @default false
                          * @enum {boolean|string}
                          */
                         edgeHostnames?: true | false | "read";
                         /**
-                         * @description Whether the API account can access the <a href="#tag/Property-Validation">property validation</a> (/cdn/validations) endpoints. The value 'read' can be given to an operator API account to restrict it to getting the list of validation tasks or a validation task's details.
+                         * @description Whether the API account can access the <a href="/apidocs/property-validation">property validation</a> (/cdn/validations) endpoints. The value 'read' can be given to an operator API account to restrict it to getting the list of validation tasks or a validation task's details.
                          * @default true
                          * @enum {boolean|string}
                          */
                         validations?: true | false | "read";
                         /**
-                         * @description Whether the API account can deploy properties and certificates to staging, production, both staging and production, or not at all using the <a href="#tag/Deployment-Management">deployment management</a> (/cdn/deploymentTasks) endpoints. The value 'read' can be given to an operator API account to restrict it to getting the list of deployment tasks or a deployment task's details.
+                         * @description Whether the API account can deploy properties and certificates to staging, production, both staging and production, or not at all using the <a href="/apidocs/deployment-management">deployment management</a> (/cdn/deploymentTasks) endpoints. The value 'read' can be given to an operator API account to restrict it to getting the list of deployment tasks or a deployment task's details.
                          * @default staging
                          * @enum {string|boolean}
                          */
                         deploymentTasks?: false | "staging" | "production" | "both" | "read";
                         /**
-                         * @description Whether the API account can access the <a href="#operation/createPurge">purge</a>  (/cdn/purges) endpoints. The value 'read' can be given to an operator API account to restrict it to getting the list of purge requests or a purge request's details.
+                         * @description Whether the API account can access the <a href="/apidocs/content-management/createpurge">purge</a>  (/cdn/purges) endpoints. The value 'read' can be given to an operator API account to restrict it to getting the list of purge requests or a purge request's details.
                          * @default true
                          * @enum {boolean|string}
                          */
                         purges?: true | false | "read";
                         /**
-                         * @description Whether the API account can access the <a href="#operation/post-cdn-prefetches">prefetch</a>   (/cdn/prefetches) endpoints. The value 'read' can be given to an operator API account to restrict it to getting the list of prefetch requests or a prefetch request's details.
+                         * @description Whether the API account can access the <a href="/apidocs/content-management/post-cdn-prefetches">prefetch</a>   (/cdn/prefetches) endpoints. The value 'read' can be given to an operator API account to restrict it to getting the list of prefetch requests or a prefetch request's details.
                          * @default true
                          * @enum {boolean|string}
                          */
                         prefetches?: true | false | "read";
                         /**
-                         * @description Whether the API account can access the <a href="#tag/Annotations-for-Reports">report annotations</a> (/cdn/annotations) endpoints. The value 'read' can be given to an operator API account to restrict it to getting the list of annotations or an annotation's details.
+                         * @description Whether the API account can access the <a href="/apidocs/annotations-for-reports">report annotations</a> (/cdn/annotations) endpoints. The value 'read' can be given to an operator API account to restrict it to getting the list of annotations or an annotation's details.
                          * @default true
                          * @enum {boolean|string}
                          */
                         annotations?: true | false | "read";
                         /**
-                         * @description Whether the API account can access the <a href="#tag/API-Access-Control">API permissions</a>  (/cdn/apiPermissions) endpoints. The value 'read' can be given to an operator API account to restrict it to getting an API permission's details. An operator API account with this permission set to 'true' cannot, in turn, grant it to another API account under the same customer though it can manage other permissions. A reseller's operator API account could manage this permission on behalf of child customers' API accounts though.
+                         * @description Whether the API account can access the <a href="/apidocs/api-access-control">API permissions</a>  (/cdn/apiPermissions) endpoints. The value 'read' can be given to an operator API account to restrict it to getting an API permission's details. An operator API account with this permission set to 'true' cannot, in turn, grant it to another API account under the same customer though it can manage other permissions. A reseller's operator API account could manage this permission on behalf of child customers' API accounts though.
                          * @default false
                          * @enum {boolean|string}
                          */
                         apiPermissions?: true | false | "read";
                         /**
-                         * @description Whether the API account can access the <a href="#operation/get-cdn-systemConfigs">system configuration</a> (/cdn/systemConfigs) endpoint.
+                         * @description Whether the API account can access the <a href="/apidocs/cdn-product-management/get-cdn-systemconfigs">system configuration</a> (/cdn/systemConfigs) endpoint.
                          * @default true
                          */
                         systemConfigs?: boolean;
                         /**
-                         * @description Whether the API account can access the <a href="#tag/Reports">reports</a> (/cdn/report) endpoints.
+                         * @description Whether the API account can access the <a href="/apidocs/reports">reports</a> (/cdn/report) endpoints.
                          * @default true
                          */
                         reports?: boolean;
                         /**
-                         * @description Whether the API account can access the <a href="#operation/post-cdn-serviceQuotas">service quotas</a> (/cdn/serviceQuotas) endpoints. The value 'read' can be given to an operator API account to restrict it to getting the list of service quotas or a service quota's details.
+                         * @description Whether the API account can access the <a href="/apidocs/cdn-product-management/post-cdn-servicequotas">service quotas</a> (/cdn/serviceQuotas) endpoints. The value 'read' can be given to an operator API account to restrict it to getting the list of service quotas or a service quota's details.
                          * @default false
                          * @enum {boolean|string}
                          */
                         serviceQuotas?: true | false | "read";
                         /**
-                         * @description Whether the API account can access the <a href="#tag/Hostnames">hostnames</a> (/cdn/hostnames) endpoints.
+                         * @description Whether the API account can access the <a href="/apidocs/hostnames">hostnames</a> (/cdn/hostnames) endpoints.
                          * @default true
                          */
                         hostnames?: boolean;
                         /**
-                         * @description Whether the API account can access the <a href="#tag/Webhooks">webhooks</a> (/cdn/webhooks) endpoints. The value 'read' can be given to an operator API account to restrict it to getting the list of webhooks or a webhook's details.
+                         * @description Whether the API account can access the <a href="/apidocs/webhooks">webhooks</a> (/cdn/webhooks) endpoints. The value 'read' can be given to an operator API account to restrict it to getting the list of webhooks or a webhook's details.
                          * @default true
                          * @enum {boolean|string}
                          */
                         webhooks?: true | false | "read";
                         /**
-                         * @description Whether the API account can access the <a href="#tag/Secret-Management">secret management</a> (/cdn/secrets) endpoints. The value 'read' can be given to an operator API account to restrict it to getting the list of secrets or a secret's details.
+                         * @description Whether the API account can access the <a href="/apidocs/secret-management">secret management</a> (/cdn/secrets) endpoints. The value 'read' can be given to an operator API account to restrict it to getting the list of secrets or a secret's details.
                          * @default true
                          * @enum {string|boolean}
                          */
                         secrets?: true | false | "read";
                         /**
-                         * @description Whether the API account can access the <a href="#tag/Log-Configuration-Management">log configuration</a> (/cdn/logConfigs) endpoints.
+                         * @description Whether the API account can access the <a href="/apidocs/log-configuration-management">log configuration</a> (/cdn/logConfigs) endpoints.
                          * @default false
                          * @enum {boolean|string}
                          */
@@ -13518,7 +13624,7 @@ export interface operations {
                     allowedResources?: {
                         /** @description IDs of certificates that can be accessed. */
                         certificates?: string[];
-                        /** @description IDs of properties that can be accessed. If you specify property IDs in this field, property management endpoints are limited to the accessible properties. In addition, because hostnames are specified in property definitions, any restrictions on properties also limit the hostnames that are accessible through other API endpoints including reports, log configuration management, hostnames, and content management. For example, calls to the <a href="#tag/Hostnames">hostnames</a> (/cdn/hostnames) endpoints will return information about hostnames only if they belong to the list of allowed properties. Similarly, the <a href="#tag/Reports">reports</a> (/cdn/report) endpoints will return data only for hostnames belonging to the allowed properties. */
+                        /** @description IDs of properties that can be accessed. If you specify property IDs in this field, property management endpoints are limited to the accessible properties. In addition, because hostnames are specified in property definitions, any restrictions on properties also limit the hostnames that are accessible through other API endpoints including reports, log configuration management, hostnames, and content management. For example, calls to the <a href="/apidocs/hostnames">hostnames</a> (/cdn/hostnames) endpoints will return information about hostnames only if they belong to the list of allowed properties. Similarly, the <a href="/apidocs/reports">reports</a> (/cdn/report) endpoints will return data only for hostnames belonging to the allowed properties. */
                         properties?: string[];
                         /** @description Edge hostnames that can be accessed. */
                         edgeHostnames?: string[];
@@ -13683,7 +13789,7 @@ export interface operations {
                         customerIds?: number[];
                         /** @description IDs of properties for which to return data. If unspecified, data for all properties will be returned. */
                         propertyIds?: string[];
-                        /** @description A list of property hostnames for which to return data. These correspond to values in the <i>hostnames</i> field of a property configuration. These can differ from the value sent in an HTTP request. For example, if you <a href="#operation/createProperty">create a property</a> to accelerate '*.test.com', a client could request content and pass a Host header of 'abc.test.com'. In this case, '\*.test.com' is a property hostname you can filter by using this field while 'abc.test.com' is a hostname you can filter by using the hostnames field. By default, data for all property hostnames is returned. */
+                        /** @description A list of property hostnames for which to return data. These correspond to values in the <i>hostnames</i> field of a property configuration. These can differ from the value sent in an HTTP request. For example, if you <a href="/apidocs/property-management/createproperty">create a property</a> to accelerate '*.test.com', a client could request content and pass a Host header of 'abc.test.com'. In this case, '\*.test.com' is a property hostname you can filter by using this field while 'abc.test.com' is a hostname you can filter by using the hostnames field. By default, data for all property hostnames is returned. */
                         propertyHostnames?: string[];
                         /** @description A list of service types for which to return data. This field is only useful for customers whose contracts stipulate service types. */
                         legacyTypes?: string[];
@@ -13776,7 +13882,7 @@ export interface operations {
                         /** @description Total number of webhooks. The number returned in the webhooks array may be fewer depending on your query parameters. */
                         count: number;
                         /** @description A list of webhooks */
-                        webooks: {
+                        webhooks: {
                             /** @description Refers to a customer. */
                             customerId: number;
                             /** @description ID of the webhook. */
@@ -13857,7 +13963,7 @@ export interface operations {
                      *     </code>
                      */
                     url: string;
-                    /** @description Optional credentials passed to the URL. If requiring credentials your server should support HTTP Basic authentication the same way we do. Refer to <a href="#section/Authentication">Authentication summary</a>. In particular, the <i>password</i> will be the secretKey encoded with the current date. */
+                    /** @description Optional credentials passed to the URL. If requiring credentials your server should support HTTP Basic authentication the same way we do. Refer to <a href="/apidocs">Authentication summary</a>. In particular, the <i>password</i> will be the secretKey encoded with the current date. */
                     credentials?: {
                         /** @description The username passed to the URL on your server. */
                         user: string;
@@ -13948,7 +14054,7 @@ export interface operations {
                          *     </code>
                          */
                         url: string;
-                        /** @description Optional credentials passed to the URL. If requiring credentials your server should support HTTP Basic authentication the same way we do. Refer to <a href="#section/Authentication">Authentication summary</a>. In particular, the <i>password</i> will be the secretKey encoded with the current date. */
+                        /** @description Optional credentials passed to the URL. If requiring credentials your server should support HTTP Basic authentication the same way we do. Refer to <a href="/apidocs">Authentication summary</a>. In particular, the <i>password</i> will be the secretKey encoded with the current date. */
                         credentials?: {
                             /** @description The username passed to the URL on your server. */
                             user: string;
@@ -14067,7 +14173,7 @@ export interface operations {
                      *     </code>
                      */
                     url?: string;
-                    /** @description Optional credentials passed to the URL. If requiring credentials your server should support HTTP Basic authentication the same way we do. Refer to <a href="#section/Authentication">Authentication summary</a>. In particular, the <i>password</i> will be the secretKey encoded with the current date. */
+                    /** @description Optional credentials passed to the URL. If requiring credentials your server should support HTTP Basic authentication the same way we do. Refer to <a href="/apidocs">Authentication summary</a>. In particular, the <i>password</i> will be the secretKey encoded with the current date. */
                     credentials?: {
                         /** @description The username passed to the URL on your server. */
                         user?: string;
@@ -14259,9 +14365,9 @@ export interface operations {
     };
     "get-cdn-purges-purgeTokens": {
         parameters: {
-            query: {
-                /** @description Indicates the environment. */
-                target: "staging" | "production";
+            query?: {
+                /** @description Indicates the environment. Defaults to 'production' if not specified. */
+                target?: "staging" | "production";
             };
             header?: {
                 /** @description If you are a reseller, you can use this header to specify the ID of a child customer. */
@@ -14429,7 +14535,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description The secret is in use in production or staging and cannot be deleted. You can call the <a href="#operation/get-cdn-secrets-secretID">Get a secret API</a> to identify the deployed properties using the secret. */
+            /** @description The secret is in use in production or staging and cannot be deleted. You can call the <a href="/apidocs/secret-management/get-cdn-secrets-secretid">Get a secret API</a> to identify the deployed properties using the secret. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -15335,7 +15441,7 @@ export interface operations {
                         customerIds?: string[];
                         /** @description IDs of properties for which to return data. If unspecified, data for all properties will be returned. */
                         propertyIds?: string[];
-                        /** @description A list of property hostnames for which to return data. These correspond to values in the <i>hostnames</i> field of a property configuration. These can differ from the value sent in an HTTP request. For example, if you <a href="#operation/createProperty">create a property</a> to accelerate '*.test.com', a client could request content and pass a Host header of 'abc.test.com'. In this case, '\*.test.com' is a property hostname you can filter by using this field while 'abc.test.com' is a hostname you can filter by using the hostnames field. By default, data for all property hostnames is returned. */
+                        /** @description A list of property hostnames for which to return data. These correspond to values in the <i>hostnames</i> field of a property configuration. These can differ from the value sent in an HTTP request. For example, if you <a href="/apidocs/property-management/createproperty">create a property</a> to accelerate '*.test.com', a client could request content and pass a Host header of 'abc.test.com'. In this case, '\*.test.com' is a property hostname you can filter by using this field while 'abc.test.com' is a hostname you can filter by using the hostnames field. By default, data for all property hostnames is returned. */
                         propertyHostnames?: string[];
                         /** @description A list of service types for which to return data. This field is only useful for customers whose contracts stipulate service types. */
                         legacyTypes?: string[];
@@ -15493,7 +15599,7 @@ export interface operations {
                         hostnames?: string[];
                         /** @description Indicates one or more server groups. */
                         serverGroups?: ("standard" | "premium" | "deluxe" | "ultra" | "nearChina" | "ChinaStandard" | "ChinaPremium")[];
-                        /** @description A list of property hostnames for which to return data. These correspond to values in the <i>hostnames</i> field of a property configuration. These can differ from the value sent in an HTTP request. For example, if you <a href="#operation/createProperty">create a property</a> to accelerate '*.test.com', a client could request content and pass a Host header of 'abc.test.com'. In this case, '\*.test.com' is a property hostname you can filter by using this field while 'abc.test.com' is a hostname you can filter by using the hostnames field. By default, data for all property hostnames is returned. */
+                        /** @description A list of property hostnames for which to return data. These correspond to values in the <i>hostnames</i> field of a property configuration. These can differ from the value sent in an HTTP request. For example, if you <a href="/apidocs/property-management/createproperty">create a property</a> to accelerate '*.test.com', a client could request content and pass a Host header of 'abc.test.com'. In this case, '\*.test.com' is a property hostname you can filter by using this field while 'abc.test.com' is a hostname you can filter by using the hostnames field. By default, data for all property hostnames is returned. */
                         propertyHostnames?: string[];
                         /** @description IDs of properties for which to return data. If unspecified, data for all properties will be returned. */
                         propertyIds?: string[];
@@ -15689,7 +15795,7 @@ export interface operations {
                         hostnames?: string[];
                         /** @description Indicates one or more server groups. */
                         serverGroups?: ("standard" | "premium" | "ultra" | "nearChina" | "ChinaStandard" | "ChinaPremium" | "deluxe")[];
-                        /** @description A list of property hostnames for which to return data. These correspond to values in the <i>hostnames</i> field of a property configuration. These can differ from the value sent in an HTTP request. For example, if you <a href="#operation/createProperty">create a property</a> to accelerate '*.test.com', a client could request content and pass a Host header of 'abc.test.com'. In this case, '\*.test.com' is a property hostname you can filter by using this field while 'abc.test.com' is a hostname you can filter by using the hostnames field. By default, data for all property hostnames is returned. */
+                        /** @description A list of property hostnames for which to return data. These correspond to values in the <i>hostnames</i> field of a property configuration. These can differ from the value sent in an HTTP request. For example, if you <a href="/apidocs/property-management/createproperty">create a property</a> to accelerate '*.test.com', a client could request content and pass a Host header of 'abc.test.com'. In this case, '\*.test.com' is a property hostname you can filter by using this field while 'abc.test.com' is a hostname you can filter by using the hostnames field. By default, data for all property hostnames is returned. */
                         propertyHostnames?: string[];
                         /** @description IDs of properties for which to return data. If unspecified, data for all properties will be returned. */
                         propertyIds?: string[];
@@ -15762,7 +15868,7 @@ export interface operations {
                 /** @description Limit the results to the specified scheme. By default, data from HTTPS and HTTP requests is returned. */
                 scheme?: "all" | "http" | "https";
                 /** @description You can group results using any combination of up to two of 'hostnames', 'serverGroups', 'customerIds', and 'propertyHostnames' by specifying a comma-separated list of the keywords. Only resellers can specify 'customerIds'. */
-                groupby?: string;
+                groupBy?: string;
             };
             header?: {
                 /** @description If you are a reseller, you can use this header to specify the ID of a child customer. */
@@ -15858,7 +15964,7 @@ export interface operations {
                         hostnames?: string[];
                         /** @description Indicates one or more server groups. */
                         serverGroups?: ("standard" | "premium" | "deluxe" | "ultra" | "nearChina" | "ChinaStandard" | "ChinaPremium")[];
-                        /** @description A list of property hostnames for which to return data. These correspond to values in the <i>hostnames</i> field of a property configuration. These can differ from the value sent in an HTTP request. For example, if you <a href="#operation/createProperty">create a property</a> to accelerate '*.test.com', a client could request content and pass a Host header of 'abc.test.com'. In this case, '\*.test.com' is a property hostname you can filter by using this field while 'abc.test.com' is a hostname you can filter by using the hostnames field. By default, data for all property hostnames is returned. */
+                        /** @description A list of property hostnames for which to return data. These correspond to values in the <i>hostnames</i> field of a property configuration. These can differ from the value sent in an HTTP request. For example, if you <a href="/apidocs/property-management/createproperty">create a property</a> to accelerate '*.test.com', a client could request content and pass a Host header of 'abc.test.com'. In this case, '\*.test.com' is a property hostname you can filter by using this field while 'abc.test.com' is a hostname you can filter by using the hostnames field. By default, data for all property hostnames is returned. */
                         propertyHostnames?: string[];
                         /** @description IDs of properties for which to return data. If unspecified, data for all properties will be returned. */
                         propertyIds?: string[];
@@ -16182,7 +16288,7 @@ export interface operations {
                         /** @description Value of the HTTP header. */
                         value: string;
                     }[];
-                    /** @description Refers to the ID of a <a href="#operation/createCertificate">certificate created in CDN Pro</a>. The latest version of the certificate will be used. The certificate does not need to be deployed to staging or production for it to be used in a log aggregation point. If destinationAuthCertificateId is specified, the destinationAuthCertificate field should be empty. */
+                    /** @description Refers to the ID of a <a href="/apidocs/certificate-management/createcertificate">certificate created in CDN Pro</a>. The latest version of the certificate will be used. The certificate does not need to be deployed to staging or production for it to be used in a log aggregation point. If destinationAuthCertificateId is specified, the destinationAuthCertificate field should be empty. */
                     destinationAuthCertificateId?: string;
                     /** @description Text to prepend before log entries. It can include the variable ${timestamp} which will be replaced by the current Unix timestamp in seconds. */
                     prefix?: string;
@@ -16195,7 +16301,7 @@ export interface operations {
             /**
              * @description The log aggregation point was sucessfully created. The Location header contains a URL to the new log aggregation point. Example: <code>Location: https://ngapi.{{siteDomain}}/cdn/logAggregationPoints/123ab3dda4081d2ca71898fd</code>.
              *
-             *     The response body includes an ingestURL field containing a URL that can be used in the <i>logUrl</i> field of the <a href="#operation/createProperty">realTimeLog setting in a property</a>.
+             *     The response body includes an ingestURL field containing a URL that can be used in the <i>logUrl</i> field of the <a href="/apidocs/property-management/createproperty">realTimeLog setting in a property</a>.
              */
             201: {
                 headers: {
@@ -16320,10 +16426,10 @@ export interface operations {
                              * @description RFC 3339 date indicating when the log aggregation point was last updated.
                              */
                             lastUpdateTime?: string;
-                            /** @description URL used to collect raw log entries from the edge servers before sending them in a batch to the destination URL. Use this URL by entering it into the logURL field of the <a href="#operation/createProperty">realTimeLog settings of a property. */
+                            /** @description URL used to collect raw log entries from the edge servers before sending them in a batch to the destination URL. Use this URL by entering it into the logURL field of the <a href="/apidocs/property-management/createproperty">realTimeLog settings of a property. */
                             ingestURL?: string;
                         };
-                        /** @description Refers to the ID of a <a href="#operation/createCertificate">certificate created in CDN Pro</a> if this was specified while creating the certificate. */
+                        /** @description Refers to the ID of a <a href="/apidocs/certificate-management/createcertificate">certificate created in CDN Pro</a> if this was specified while creating the certificate. */
                         destinationAuthCertificateId?: string;
                         /** @description Version of the certificate used. */
                         destinationAuthCertificateVersion?: number;
@@ -16430,7 +16536,7 @@ export interface operations {
                         /** @description Value of the HTTP header. */
                         value: string;
                     }[];
-                    /** @description Refers to the ID of a <a href="#operation/createCertificate">certificate created in CDN Pro</a>. The latest version of the certificate will be used. The certificate does not need to be deployed to staging or production for it to be used in a log aggregation point. If destinationAuthCertificateId is specified, the destinationAuthCertificate field should be empty. */
+                    /** @description Refers to the ID of a <a href="/apidocs/certificate-management/createcertificate">certificate created in CDN Pro</a>. The latest version of the certificate will be used. The certificate does not need to be deployed to staging or production for it to be used in a log aggregation point. If destinationAuthCertificateId is specified, the destinationAuthCertificate field should be empty. */
                     destinationAuthCertificateId?: string;
                 };
             };
@@ -16561,7 +16667,7 @@ export interface operations {
                     filters?: {
                         /** @description List of hostnames for which to return data. The hostnames are the values of the Host header sent by clients making requests for content. Wildcard hostnames such as *.domain.com are also permitted. If unspecified, data from all hostnames will be returned. */
                         hostnames?: string[];
-                        /** @description A list of property hostnames for which to return data. These correspond to values in the <i>hostnames</i> field of a property configuration. These can differ from the value sent in an HTTP request. For example, if you <a href="#operation/createProperty">create a property</a> to accelerate '*.test.com', a client could request content and pass a Host header of 'abc.test.com'. In this case, '\*.test.com' is a property hostname you can filter by using this field while 'abc.test.com' is a hostname you can filter by using the hostnames field. By default, data for all property hostnames is returned. */
+                        /** @description A list of property hostnames for which to return data. These correspond to values in the <i>hostnames</i> field of a property configuration. These can differ from the value sent in an HTTP request. For example, if you <a href="/apidocs/property-management/createproperty">create a property</a> to accelerate '*.test.com', a client could request content and pass a Host header of 'abc.test.com'. In this case, '\*.test.com' is a property hostname you can filter by using this field while 'abc.test.com' is a hostname you can filter by using the hostnames field. By default, data for all property hostnames is returned. */
                         propertyHostnames?: string[];
                         /** @description List of content codes for which to return data. Content codes can be defined in your properties' <i>loadBalancerLogic</i> field by setting values for the variable $content_code. */
                         contentCodes?: string[];
@@ -16635,7 +16741,7 @@ export interface operations {
                     filters?: {
                         /** @description List of hostnames for which to return data. The hostnames are the values of the Host header sent by clients making requests for content. Wildcard hostnames such as *.domain.com are also permitted. If unspecified, data from all hostnames will be returned. */
                         hostnames?: string[];
-                        /** @description A list of property hostnames for which to return data. These correspond to values in the <i>hostnames</i> field of a property configuration. These can differ from the value sent in an HTTP request. For example, if you <a href="#operation/createProperty">create a property</a> to accelerate '*.test.com', a client could request content and pass a Host header of 'abc.test.com'. In this case, '\*.test.com' is a property hostname you can filter by using this field while 'abc.test.com' is a hostname you can filter by using the hostnames field. By default, data for all property hostnames is returned. */
+                        /** @description A list of property hostnames for which to return data. These correspond to values in the <i>hostnames</i> field of a property configuration. These can differ from the value sent in an HTTP request. For example, if you <a href="/apidocs/property-management/createproperty">create a property</a> to accelerate '*.test.com', a client could request content and pass a Host header of 'abc.test.com'. In this case, '\*.test.com' is a property hostname you can filter by using this field while 'abc.test.com' is a hostname you can filter by using the hostnames field. By default, data for all property hostnames is returned. */
                         propertyHostnames?: string[];
                         /** @description List of content codes for which to return data. Content codes can be defined in your properties' <i>loadBalancerLogic</i> field by setting values for the variable $content_code. */
                         contentCodes?: string[];
@@ -16794,7 +16900,7 @@ export interface operations {
                         hostnames?: string[];
                         /** @description List of content codes for which to return data. Content codes can be defined in your properties' <i>loadBalancerLogic</i> field by setting values for the variable $content_code. */
                         contentCodes?: string[];
-                        /** @description A list of property hostnames for which to return data. These correspond to values in the <i>hostnames</i> field of a property configuration. These can differ from the value sent in an HTTP request. For example, if you <a href="#operation/createProperty">create a property</a> to accelerate ''*.test.com'', a client could request content and pass a Host header of ''abc.test.com''. In this case, ''\*.test.com'' is a property hostname you can filter by using this field while ''abc.test.com'' is a hostname you can filter by using the hostnames field. By default, data for all property hostnames is returned. */
+                        /** @description A list of property hostnames for which to return data. These correspond to values in the <i>hostnames</i> field of a property configuration. These can differ from the value sent in an HTTP request. For example, if you <a href="/apidocs/property-management/createproperty">create a property</a> to accelerate ''*.test.com'', a client could request content and pass a Host header of ''abc.test.com''. In this case, ''\*.test.com'' is a property hostname you can filter by using this field while ''abc.test.com'' is a hostname you can filter by using the hostnames field. By default, data for all property hostnames is returned. */
                         propertyHostnames?: string[];
                     };
                     /** @description You can group results using a combination of up to two of the following: 'hostnames', 'contentCodes', 'propertyhostnames'. */
@@ -16964,7 +17070,7 @@ export interface operations {
                         hostnames?: string[];
                         /** @description List of content codes for which to return data. Content codes can be defined in your properties' <i>loadBalancerLogic</i> field by setting values for the variable $content_code. */
                         contentCodes?: string[];
-                        /** @description A list of property hostnames for which to return data. These correspond to values in the <i>hostnames</i> field of a property configuration. These can differ from the value sent in an HTTP request. For example, if you <a href="#operation/createProperty">create a property</a> to accelerate ''*.test.com'', a client could request content and pass a Host header of ''abc.test.com''. In this case, ''\*.test.com'' is a property hostname you can filter by using this field while ''abc.test.com'' is a hostname you can filter by using the hostnames field. By default, data for all property hostnames is returned. */
+                        /** @description A list of property hostnames for which to return data. These correspond to values in the <i>hostnames</i> field of a property configuration. These can differ from the value sent in an HTTP request. For example, if you <a href="/apidocs/property-management/createproperty">create a property</a> to accelerate ''*.test.com'', a client could request content and pass a Host header of ''abc.test.com''. In this case, ''\*.test.com'' is a property hostname you can filter by using this field while ''abc.test.com'' is a hostname you can filter by using the hostnames field. By default, data for all property hostnames is returned. */
                         propertyHostnames?: string[];
                     };
                     /** @description You can group results using a combination of up to two of the following: 'hostnames', 'contentCodes', 'propertyHostnames'. */
