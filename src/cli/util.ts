@@ -119,11 +119,13 @@ export function checkRequiredOption(
 }
 
 /**
- * Parse an integer-valued flag. Rejects non-integer input with exit code 4.
+ * Parse an integer-valued flag. Rejects anything that is not a plain integer:
+ * `Number()` alone would accept "1e3", "0x10" and "" (as 0). Exit code 4.
  */
 export function parseIntegerOption(value: string, flagName: string): number {
-  const parsed = Number(value);
-  if (!Number.isInteger(parsed)) {
+  const text = String(value).trim();
+  const parsed = Number(text);
+  if (!/^[+-]?\d+$/.test(text) || !Number.isSafeInteger(parsed)) {
     throw new CliError('VALIDATION', `${flagName} must be an integer, got: ${value}`);
   }
   return parsed;
@@ -135,13 +137,22 @@ export const OUTPUT_FORMATS = ['table', 'json', 'jsonl'] as const;
  * Ask "<question> [y/N]" before a destructive action.
  *
  * - `--confirm` skips the prompt.
- * - When stdout is not a terminal (scripts, agents) there is nobody to ask, so the
- *   action proceeds without prompting; pass `--confirm` to make that explicit.
+ * - When stdout is not a terminal (scripts, agents, piped output) there is
+ *   nobody to ask, so the command refuses instead of deleting unprompted;
+ *   `--confirm` makes that intent explicit.
  * - Declining, or stdin reaching EOF before an answer, aborts with a non-zero exit
  *   so `cdnpro ... delete x && next-step` never continues after nothing was deleted.
  */
 export async function confirmOrAbort(question: string, confirmed?: boolean): Promise<void> {
-  if (confirmed === true || !process.stdout.isTTY) return;
+  if (confirmed === true) return;
+
+  if (!process.stdout.isTTY) {
+    throw new CliError(
+      'ERROR',
+      'Refusing to continue: stdout is not a terminal, so the confirmation prompt cannot be shown. ' +
+        'Pass --confirm to proceed non-interactively.',
+    );
+  }
 
   const answer = await new Promise<string | null>((resolve) => {
     const rl = readline.createInterface({ input: process.stdin, output: process.stdout });

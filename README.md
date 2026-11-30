@@ -42,9 +42,12 @@ npm install -g .
 CDNPro CLI resolves credentials in this order:
 
 1. CLI flags: `--host`, `--user`, `--secret-key` (all three together; supplying only some is an error)
-2. Environment variables: `CDNPRO_HOST`, `CDNPRO_USER`, `CDNPRO_SECRETKEY`
-3. Named profile (via `--profile <name>` or `CDNPRO_PROFILE` env var)
+2. Named profile: `--profile <name>`, or `CDNPRO_PROFILE` when it is set
+3. Environment variables: `CDNPRO_HOST`, `CDNPRO_USER`, `CDNPRO_SECRETKEY` (all three together)
 4. The saved profile marked `(default)` in `cdnpro auth list`
+
+A named profile is a more specific request than ambient credentials, so selecting one while all
+three `CDNPRO_*` credential variables are set prints a warning and uses the profile.
 
 ### Saving a profile
 
@@ -87,10 +90,12 @@ When `--profile` is omitted, the command chooses a profile in this order:
 
 `CDNPRO_PROFILE` overrides the `(default)` marker for that command. It does not change the marker.
 
-Saved profiles are not used when explicit credentials are supplied. That is `--host`, `--user`, and `--secret-key` together, or `CDNPRO_HOST`, `CDNPRO_USER`, and `CDNPRO_SECRETKEY` together.
+`CDNPRO_HOST`, `CDNPRO_USER` and `CDNPRO_SECRETKEY` are used only when no profile was selected with
+`--profile` or `CDNPRO_PROFILE`. When all three are set and a profile is selected, the profile wins
+and a warning is printed.
 
 - Passing only some of `--host`, `--user`, `--secret-key` exits with code 9 rather than silently using a saved profile (which would send that profile's user to the host you named).
-- If only some of the `CDNPRO_*` credential variables are set, they are ignored with a warning and the saved profile is used.
+- If no profile is selected and only some of the `CDNPRO_*` credential variables are set, they are ignored with a warning and the saved profile is used.
 - An explicit `--profile <name>` takes precedence over complete `CDNPRO_*` credentials, since it is the more specific request.
 
 Credentials are stored securely:
@@ -186,9 +191,9 @@ JSONL:
 **Behaviour shared by many commands**
 
 - **`--confirm` on `delete`.** Every `delete` command asks `[y/N]` in an interactive terminal; `--confirm`
-  skips the prompt. When stdout is not a terminal (scripts, agents) there is no prompt and the delete
-  proceeds, so pass `--confirm` to make that intent explicit. Answering no, or closing stdin before
-  answering, exits with code 1 and deletes nothing.
+  skips the prompt. When stdout is not a terminal (scripts, agents, piped output) there is nobody to ask,
+  so the command refuses with exit code 1 unless `--confirm` is passed. Answering no, or closing stdin
+  before answering, exits with code 1 and deletes nothing.
 - **`--if-unmodified-since <date>` on updates.** `update` (and `edge-hostname replace`) for properties,
   property versions, edge hostnames, secrets, webhooks, log configs, log aggregation points, service
   quotas, and API permissions sends `If-Unmodified-Since`, so the change fails with exit code 10

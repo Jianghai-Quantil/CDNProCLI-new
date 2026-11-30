@@ -117,14 +117,54 @@ export function fetchLatestVersion(): Promise<string> {
 // ---------------------------------------------------------------------------
 
 /** Returns true when `candidate` is strictly greater than `current`. */
+interface ParsedVersion {
+  core: [number, number, number];
+  /** Dot-separated pre-release identifiers; empty for a release. */
+  pre: string[];
+}
+
+/** Parse `1.2.3`, `v1.2.3` or `1.2.3-beta.1`; build metadata is ignored. */
+function parseVersion(value: string): ParsedVersion {
+  const withoutBuild = value.trim().replace(/^v/i, '').split('+')[0] ?? '';
+  const [core = '', ...rest] = withoutBuild.split('-');
+  const parts = core.split('.').map((n) => parseInt(n, 10) || 0);
+  return {
+    core: [parts[0] ?? 0, parts[1] ?? 0, parts[2] ?? 0],
+    pre: rest.length > 0 ? rest.join('-').split('.') : [],
+  };
+}
+
+/**
+ * Returns true when `candidate` is strictly greater than `current`, using
+ * semver precedence: a pre-release sorts before its release (`2.0.0-beta.1`
+ * < `2.0.0`) and numeric identifiers compare numerically (`beta.2` < `beta.10`).
+ */
 export function isNewer(current: string, candidate: string): boolean {
-  const parse = (v: string) =>
-    v.replace(/^v/, '').split('.').map((n) => parseInt(n, 10) || 0);
-  const [cMaj, cMin, cPat] = parse(current);
-  const [lMaj, lMin, lPat] = parse(candidate);
-  if (lMaj !== cMaj) return lMaj > cMaj;
-  if (lMin !== cMin) return lMin > cMin;
-  return lPat > cPat;
+  const a = parseVersion(current);
+  const b = parseVersion(candidate);
+
+  for (let i = 0; i < 3; i += 1) {
+    if (a.core[i] !== b.core[i]) return b.core[i] > a.core[i];
+  }
+
+  // Same version: a release outranks any pre-release of it.
+  if (a.pre.length === 0 || b.pre.length === 0) {
+    return a.pre.length > 0 && b.pre.length === 0;
+  }
+
+  for (let i = 0; i < Math.max(a.pre.length, b.pre.length); i += 1) {
+    const left = a.pre[i];
+    const right = b.pre[i];
+    if (left === undefined) return true; // current has fewer identifiers: it sorts first
+    if (right === undefined) return false; // candidate has fewer identifiers: it sorts first
+    if (left === right) continue;
+    const leftNumeric = /^\d+$/.test(left);
+    const rightNumeric = /^\d+$/.test(right);
+    if (leftNumeric && rightNumeric) return Number(right) > Number(left);
+    if (leftNumeric !== rightNumeric) return leftNumeric; // numeric sorts before alphanumeric
+    return right > left; // ASCII order
+  }
+  return false;
 }
 
 // ---------------------------------------------------------------------------

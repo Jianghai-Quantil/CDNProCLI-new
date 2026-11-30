@@ -205,7 +205,12 @@ _cdnpro() {
 
   # ── Top-level command completion ──────────────────────────────────────────
   if [[ $COMP_CWORD -eq 1 ]]; then
-    COMPREPLY=($(compgen -W "${topCmds}" -- "$cur")); return
+    if [[ "$cur" == -* ]]; then
+      COMPREPLY=($(compgen -W "$GLOBAL" -- "$cur"))
+    else
+      COMPREPLY=($(compgen -W "${topCmds}" -- "$cur"))
+    fi
+    return
   fi
 
   # ── Flag completion (current word starts with -) ──────────────────────────

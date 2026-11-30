@@ -17,6 +17,28 @@ test('parseIntegerOption rejects non-integers', () => {
   );
 });
 
+test('parseIntegerOption rejects number syntax that is not a plain integer', () => {
+  for (const value of ['1e3', '0x10', '', '   ', '3.0']) {
+    assert.throws(
+      () => parseIntegerOption(value, '--n'),
+      /--n must be an integer/,
+      JSON.stringify(value),
+    );
+  }
+});
+
+test('parseIntegerOption ignores surrounding whitespace and accepts a sign', () => {
+  assert.equal(parseIntegerOption(' 5 ', '--n'), 5);
+  assert.equal(parseIntegerOption('-3', '--n'), -3);
+});
+
+test('parseIntegerOption rejects integers outside the safe range', () => {
+  assert.throws(
+    () => parseIntegerOption('9007199254740993', '--n'),
+    /--n must be an integer/,
+  );
+});
+
 import { enrichWithLocationId } from '../cli/util';
 
 function rawResponse(obj: unknown, location?: string | string[]) {
