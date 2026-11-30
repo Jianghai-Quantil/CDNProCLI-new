@@ -111,6 +111,34 @@ test('a POST with no body sends an empty JSON object', async () => {
   });
 });
 
+// A peer that closes the connection after the headers but before the body is
+// complete (proxy idle timeout, load-balancer reset) must reject, not hang: the
+// socket timeout no longer applies once the socket is gone.
+test('a response cut off mid-body settles instead of hanging', async () => {
+  let timer: NodeJS.Timeout | undefined;
+
+  await withServer((_req, res) => {
+    res.writeHead(200, { 'content-type': 'application/json', 'content-length': '500' });
+    res.write('{"partial":');
+    setTimeout(() => res.socket!.destroy(), 20);
+  }, async (core) => {
+    // Race a deadline so a regression fails this test instead of hanging the suite.
+    const deadline = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new Error('request hung: no settlement after 5s')), 5000);
+    });
+
+    try {
+      await assert.rejects(
+        Promise.race([core.request('GET', '/x'), deadline]),
+        (err: unknown) => !/request hung/.test((err as Error).message),
+        'the request must settle on its own, not via the test deadline',
+      );
+    } finally {
+      clearTimeout(timer);
+    }
+  });
+});
+
 test('body-less GET and DELETE are not framed with Content-Length', async () => {
   await withServer((req, res) => {
     res.setHeader('content-type', 'application/json');

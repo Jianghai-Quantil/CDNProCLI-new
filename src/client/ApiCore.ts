@@ -271,6 +271,37 @@ export class ApiCore {
             (res.socket as unknown as tls.TLSSocket).getPeerCertificate?.();
         }
 
+        // A peer that drops the connection after the headers but before the body
+        // is complete (proxy idle timeout, load-balancer reset) emits
+        // 'aborted'/'close' — not 'error' — and the 30s socket timeout no longer
+        // applies once the socket is gone. Without these handlers the promise
+        // never settles and the CLI hangs forever.
+        let settled = false;
+        const settle = (fn: () => void) => {
+          if (settled) return;
+          settled = true;
+          fn();
+        };
+        const failResponse = (err: ApiError) => settle(() => {
+          err.ctx = ctx as ResponseContext;
+          reject(err);
+        });
+        const abortedError = (): ApiError => {
+          const err: ApiError = new Error(
+            `Connection closed before the response completed (${options.method} ` +
+              `${options.hostname}${options.path ?? ''})`,
+          );
+          // Same code as a reset socket, so the idempotent-method retry above applies.
+          err.code = 'ECONNRESET';
+          return err;
+        };
+
+        res.on('aborted', () => failResponse(abortedError()));
+        res.on('error', (err: Error) => failResponse(err as ApiError));
+        res.on('close', () => {
+          if (!res.complete) failResponse(abortedError());
+        });
+
         const statusOk =
           typeof res.statusCode === 'number' &&
           res.statusCode >= 200 &&
@@ -316,14 +347,14 @@ export class ApiCore {
           }
 
           if (statusOk || options.abortOnError !== true) {
-            resolve({ obj, ctx: ctx as ResponseContext });
+            settle(() => resolve({ obj, ctx: ctx as ResponseContext }));
             return;
           }
 
           const err: ApiError = new Error(`Status code is ${res.statusCode}, not 200/201/204`);
           err.body = obj;
           err.ctx = ctx as ResponseContext;
-          reject(err);
+          settle(() => reject(err));
         };
 
         res.on('data', (chunk: Buffer) => {
@@ -340,11 +371,7 @@ export class ApiCore {
         if (uncomp) {
           uncomp.on('data', (chunk: Buffer) => { chunks.push(chunk); });
           uncomp.on('end', finalProc);
-          uncomp.on('error', (err: Error) => {
-            const apiErr = err as ApiError;
-            apiErr.ctx = ctx as ResponseContext;
-            reject(apiErr);
-          });
+          uncomp.on('error', (err: Error) => failResponse(err as ApiError));
         }
       });
 
