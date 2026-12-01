@@ -447,10 +447,18 @@ export class ApiCore {
     options.method = method;
     options.path = withQuery(path, merged.query);
 
-    // The CDN Pro gateway rejects POST/PUT/PATCH whose body is missing or empty
-    // with 411, so body-less writes (e.g. report endpoints whose filter body is
-    // optional) must still send a non-empty JSON body.
-    if ((merged.body === undefined || merged.body === null) && FRAMED_METHODS.has(method.toUpperCase())) {
+    // The CDN Pro gateway answers 411 when a POST/PUT/PATCH has no body: it
+    // rejects both a missing body and Content-Length: 0. Body-less writes (e.g.
+    // report endpoints whose filter body is optional) therefore send "{}", and
+    // so do values that would frame an empty request ("", a zero-length Buffer).
+    // `null` counts as missing too: every operation in the pinned spec declares a
+    // requestBody and none allows JSON null, so there is no payload it could mean.
+    const bodyIsEmpty =
+      merged.body === undefined ||
+      merged.body === null ||
+      merged.body === '' ||
+      (Buffer.isBuffer(merged.body) && merged.body.length === 0);
+    if (bodyIsEmpty && FRAMED_METHODS.has(method.toUpperCase())) {
       merged.body = {};
     }
 

@@ -86,28 +86,81 @@ test('a reset POST is never replayed (it may already have been processed)', asyn
 // The CDN Pro gateway answers 411 when a POST/PUT/PATCH body is missing or empty
 // (Content-Length: 0 is rejected too), so body-less writes — e.g. report
 // endpoints whose filter body is optional — must send a non-empty JSON body.
-test('a POST with no body sends an empty JSON object', async () => {
-  await withServer((req, res) => {
-    const cl = req.headers['content-length'];
-    if (cl === undefined || cl === '0') {
-      res.statusCode = 411;
-      res.setHeader('content-type', 'application/json');
-      res.end('{"code":"InvalidRequest","message":"Content-Length header is required for POST, PUT and PATCH requests. "}');
-      return;
+function echoOrReject411(req: http.IncomingMessage, res: http.ServerResponse): void {
+  const cl = req.headers['content-length'];
+  if (cl === undefined || cl === '0') {
+    res.statusCode = 411;
+    res.setHeader('content-type', 'application/json');
+    res.end('{"code":"InvalidRequest","message":"Content-Length header is required for POST, PUT and PATCH requests. "}');
+    return;
+  }
+  let body = '';
+  req.on('data', (c) => { body += c; });
+  req.on('end', () => {
+    res.setHeader('content-type', 'application/json');
+    res.end(JSON.stringify({
+      method: req.method,
+      contentLength: cl,
+      transferEncoding: req.headers['transfer-encoding'] ?? null,
+      contentType: req.headers['content-type'] ?? null,
+      body,
+    }));
+  });
+}
+
+type Echo = {
+  method: string;
+  contentLength: string;
+  transferEncoding: string | null;
+  contentType: string | null;
+  body: string;
+};
+
+/**
+ * The invariant the gateway needs, without pinning incidental formatting
+ * (charset casing, exact length): the request is framed, non-empty, and is a
+ * JSON object.
+ */
+function assertFramedEmptyObject(echo: Echo, label: string): void {
+  assert.notEqual(echo.contentLength, '0', `${label}: Content-Length must not be 0`);
+  assert.equal(echo.transferEncoding, null, `${label}: body must not be chunked`);
+  assert.equal(echo.body, '{}', label);
+  assert.equal(Number(echo.contentLength), Buffer.byteLength(echo.body), label);
+  assert.match(echo.contentType ?? '', /^application\/json\b/i, label);
+}
+
+test('a body-less POST, PUT or PATCH sends an empty JSON object', async () => {
+  await withServer(echoOrReject411, async (core) => {
+    for (const method of ['POST', 'PUT', 'PATCH']) {
+      for (const body of [null, undefined]) {
+        const echo = await core.request(method, '/cdn/report/avgEdgeRtt', { query: { type: 'hourly' }, body }) as Echo;
+        assert.equal(echo.method, method);
+        assertFramedEmptyObject(echo, `${method} body=${String(body)}`);
+      }
     }
-    let body = '';
-    req.on('data', (c) => { body += c; });
-    req.on('end', () => {
-      res.setHeader('content-type', 'application/json');
-      res.end(JSON.stringify({ ok: true, contentLength: cl, body, contentType: req.headers['content-type'] }));
-    });
-  }, async (core) => {
-    for (const body of [null, undefined]) {
-      assert.deepEqual(
-        await core.request('POST', '/cdn/report/avgEdgeRtt', { query: { type: 'hourly' }, body }),
-        { ok: true, contentLength: '2', body: '{}', contentType: 'application/json; charset=UTF-8' },
-      );
+  });
+});
+
+test('an empty string or zero-length Buffer body is treated as missing, not sent as Content-Length: 0', async () => {
+  await withServer(echoOrReject411, async (core) => {
+    for (const [label, body] of [['empty string', ''], ['empty Buffer', Buffer.alloc(0)]] as const) {
+      const echo = await core.request('POST', '/cdn/report/avgEdgeRtt', { body }) as Echo;
+      assertFramedEmptyObject(echo, label);
     }
+  });
+});
+
+test('a caller-supplied body is sent unchanged', async () => {
+  await withServer(echoOrReject411, async (core) => {
+    const sent = { filters: { hostnames: ['a.example'] } };
+    const echo = await core.request('POST', '/cdn/report/bandwidth', { body: sent }) as Echo;
+    assert.deepEqual(JSON.parse(echo.body), sent);
+
+    // A non-empty string or Buffer is the caller's raw payload and must not be replaced.
+    const raw = await core.request('POST', '/x', { body: '{"a":1}' }) as Echo;
+    assert.equal(raw.body, '{"a":1}');
+    const buf = await core.request('POST', '/x', { body: Buffer.from('{"b":2}') }) as Echo;
+    assert.equal(buf.body, '{"b":2}');
   });
 });
 
