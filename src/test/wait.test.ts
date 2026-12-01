@@ -39,6 +39,30 @@ test('parseWaitOptions rejects values parseInt would have let through', () => {
   );
 });
 
+test('waitForTask reads the prefetch status from metaData', async () => {
+  let calls = 0;
+  const finished = { metaData: { status: 'finished', successRate: 100 } };
+  const task = await muteStdout(() => waitForTask(
+    async () => (++calls < 2 ? { metaData: { status: 'inprogress', successRate: 40 } } : finished),
+    'p1',
+    { taskType: 'prefetch', timeout: 5, pollInterval: 1 },
+  ));
+  assert.deepEqual(task, finished);
+  assert.equal(calls, 2);
+});
+
+test('waitForTask does not treat a lowercase metadata key as prefetch status', async () => {
+  // The API returns `metaData`; a response without it never reaches a terminal state.
+  await assert.rejects(
+    muteStdout(() => waitForTask(
+      async () => ({ metadata: { status: 'finished' } }),
+      'p2',
+      { taskType: 'prefetch', timeout: 1, pollInterval: 1 },
+    )),
+    (e: unknown) => e instanceof CliError && e.code === 'TIMEOUT',
+  );
+});
+
 test('waitForTask polls once more at the deadline instead of sleeping past it', async () => {
   let calls = 0;
   const started = Date.now();

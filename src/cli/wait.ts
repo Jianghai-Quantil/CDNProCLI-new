@@ -36,8 +36,9 @@ function extractPollState(taskType: TaskType, task: Record<string, unknown>): Ta
         statusDetails: undefined,
       };
     case 'prefetch': {
-      // metadata may be under 'metadata' (schema) or 'metaData' (example)
-      const meta = (task['metadata'] ?? task['metaData']) as Record<string, unknown> | undefined;
+      // The API returns the status object as `metaData` (confirmed against the
+      // live API; the spec now matches).
+      const meta = task['metaData'] as Record<string, unknown> | undefined;
       return {
         status: (meta?.['status'] as string | undefined) ?? '',
         progressPercent: (meta?.['successRate'] as number | undefined),

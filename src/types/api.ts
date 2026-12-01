@@ -4486,7 +4486,7 @@ export interface operations {
                 /** @description If you are a reseller, you can use this header to specify the ID of a child customer. */
                 "On-Behalf-Of"?: string;
                 /** @description An optional header that resellers can use to specify whether to include data from children customers. <table><tr><th>Value</th><th>Behavior</th></tr><tr><td>self-only</td><td>Include properties of the caller.</td></tr><tr><td>children-only</td><td>Include properties of children customers only.</td></tr><tr><td>self+children</td><td>Include properties of both the caller and children customers.</td></tr></table> */
-                "Report-Range"?: "self-only" | "self+children" | "children-only";
+                "Report-Range"?: "self-only" | "children-only" | "self+children";
             };
             path?: never;
             cookie?: never;
@@ -5012,7 +5012,7 @@ export interface operations {
                 /** @description If you are a reseller, you can use this header to specify the ID of a child customer. */
                 "On-Behalf-Of"?: string;
                 /** @description An optional header that resellers can use to specify whether to include data from children customers. <table><tr><th>Value</th><th>Behavior</th></tr><tr><td>self-only</td><td>Include edge hostnames of the caller.</td></tr><tr><td>children-only</td><td>Include edge hostnames of children customers only.</td></tr><tr><td>self+children</td><td>Include edge hostnames of both the caller and children customers.</td></tr></table> */
-                "Report-Range"?: "self-only" | "self+children" | "children-only";
+                "Report-Range"?: "self-only" | "children-only" | "self+children";
             };
             path?: never;
             cookie?: never;
@@ -5251,7 +5251,7 @@ export interface operations {
                 /** @description If you are a reseller, you can use this header to specify the ID of a child customer. */
                 "On-Behalf-Of"?: string;
                 /** @description An optional header that resellers can use to specify whether to include data from children customers. <table><tr><th>Value</th><th>Behavior</th></tr><tr><td>self-only</td><td>Include certificates owned by or shared with the caller.</td></tr><tr><td>children-only</td><td>Include certificates owned by or shared with children customers only.</td></tr><tr><td>self+children</td><td>Include certificates owned by or shared with the caller or children customers.</td></tr></table> */
-                "Report-Range"?: "self-only" | "self+children" | "children-only";
+                "Report-Range"?: "self-only" | "children-only" | "self+children";
             };
             path?: never;
             cookie?: never;
@@ -6092,7 +6092,7 @@ export interface operations {
                 /** @description If you are a reseller, you can use this header to specify the ID of a child customer. */
                 "On-Behalf-Of"?: string;
                 /** @description An optional header that resellers can use to specify whether to include data from children customers. <table><tr><th>Value</th><th>Behavior</th></tr><tr><td>self-only</td><td>Include validation tasks of the caller.</td></tr><tr><td>children-only</td><td>Include validation tasks of children customers only.</td></tr><tr><td>self+children</td><td>Include validation tasks of both the caller and children customers.</td></tr></table> */
-                "Report-Range"?: "self-only" | "self+children" | "children-only";
+                "Report-Range"?: "self-only" | "children-only" | "self+children";
             };
             path?: never;
             cookie?: never;
@@ -6313,7 +6313,7 @@ export interface operations {
                 /** @description If you are a reseller, you can use this header to specify the ID of a child customer. */
                 "On-Behalf-Of"?: string;
                 /** @description An optional header that resellers can use to specify whether to include data from children customers. <table><tr><th>Value</th><th>Behavior</th></tr><tr><td>self-only</td><td>Include deployment tasks of the caller.</td></tr><tr><td>children-only</td><td>Include deployment tasks of children customers only</td></tr><tr><td>self+children</td><td>Include deployment tasks of both the caller and children customers.</td></tr></table> */
-                "Report-Range"?: "self-only" | "self+children" | "children-only";
+                "Report-Range"?: "self-only" | "children-only" | "self+children";
             };
             path?: never;
             cookie?: never;
@@ -6605,7 +6605,7 @@ export interface operations {
                 /** @description If you are a reseller, you can use this header to specify the ID of a child customer. */
                 "On-Behalf-Of"?: string;
                 /** @description An optional header that resellers can use to specify whether to include data from children customers. <table><tr><th>Value</th><th>Behavior</th></tr><tr><td>self-only</td><td>Include hostnames of the caller.</td></tr><tr><td>children-only</td><td>Include hostnames of children customers only.</td></tr><tr><td>self+children</td><td>Include hostnames of both the caller and children customers.</td></tr></table> */
-                "Report-Range"?: "self-only" | "self+children" | "children-only";
+                "Report-Range"?: "self-only" | "children-only" | "self+children";
             };
             path?: never;
             cookie?: never;
@@ -6796,8 +6796,8 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        /** @description The request body can include filters to customize the results. By default, data from all hostnames is included. */
-        requestBody?: {
+        /** @description The request body can include filters to customize the results. By default, data from all hostnames is included. The request body is required; if you have no filters to specify, send an empty JSON object (<code>{}</code>). */
+        requestBody: {
             content: {
                 "application/json": {
                     /** @description Filters let you refine the results that are returned. */
@@ -6891,8 +6891,8 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        /** @description The request body can include filters to customize the results. By default, data from all hostnames and server groups will be included. */
-        requestBody?: {
+        /** @description The request body can include filters to customize the results. By default, data from all hostnames and server groups will be included. The request body is required; if you have no filters to specify, send an empty JSON object (<code>{}</code>). */
+        requestBody: {
             content: {
                 "application/json": {
                     /** @description Filters let you refine the results that are returned. */
@@ -6971,8 +6971,8 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        /** @description The request body can include filters to customize the results. By default, data from all hostnames is included. */
-        requestBody?: {
+        /** @description The request body can include filters to customize the results. By default, data from all hostnames is included. The request body is required; if you have no filters to specify, send an empty JSON object (<code>{}</code>). */
+        requestBody: {
             content: {
                 "application/json": {
                     /** @description Filters let you refine the results that are returned. */
@@ -7051,8 +7051,8 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        /** @description The request body can include filters to customize the results. By default, data from all hostnames will be included. */
-        requestBody?: {
+        /** @description The request body can include filters to customize the results. By default, data from all hostnames will be included. The request body is required; if you have no filters to specify, send an empty JSON object (<code>{}</code>). */
+        requestBody: {
             content: {
                 "application/json": {
                     /** @description Filters let you refine the results that are returned. */
@@ -7131,8 +7131,8 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        /** @description The request body can include filters to customize the results. By default, data from all hostnames are included. */
-        requestBody?: {
+        /** @description The request body can include filters to customize the results. By default, data from all hostnames are included. The request body is required; if you have no filters to specify, send an empty JSON object (<code>{}</code>). */
+        requestBody: {
             content: {
                 "application/json": {
                     /** @description Filters let you refine the results that are returned. */
@@ -7216,8 +7216,8 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        /** @description The request body can include filters to customize the results. By default, data from all hostnames are included. */
-        requestBody?: {
+        /** @description The request body can include filters to customize the results. By default, data from all hostnames are included. The request body is required; if you have no filters to specify, send an empty JSON object (<code>{}</code>). */
+        requestBody: {
             content: {
                 "application/json": {
                     /** @description Filters let you refine the results that are returned. */
@@ -7296,8 +7296,8 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        /** @description The request body can include filters to customize the results. By default, data from all hostnames are included. */
-        requestBody?: {
+        /** @description The request body can include filters to customize the results. By default, data from all hostnames are included. The request body is required; if you have no filters to specify, send an empty JSON object (<code>{}</code>). */
+        requestBody: {
             content: {
                 "application/json": {
                     /** @description Filters let you refine the results that are returned. */
@@ -7381,8 +7381,8 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        /** @description The request body can include filters to customize the results. By default, data from all hostnames will be included. */
-        requestBody?: {
+        /** @description The request body can include filters to customize the results. By default, data from all hostnames will be included. The request body is required; if you have no filters to specify, send an empty JSON object (<code>{}</code>). */
+        requestBody: {
             content: {
                 "application/json": {
                     /** @description Filters let you refine the results that are returned. */
@@ -7459,8 +7459,8 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        /** @description The request body can include filters to customize the results. By default, data from all hostnames will be included. */
-        requestBody?: {
+        /** @description The request body can include filters to customize the results. By default, data from all hostnames will be included. The request body is required; if you have no filters to specify, send an empty JSON object (<code>{}</code>). */
+        requestBody: {
             content: {
                 "application/json": {
                     /** @description Filters let you refine the results that are returned. */
@@ -7601,7 +7601,7 @@ export interface operations {
                 /** @description If you are a reseller, you can use this header to specify the ID of a child customer.  Only requests from that customer will be returned. */
                 "On-Behalf-Of"?: string;
                 /** @description An optional header that resellers can use to specify whether to include data from children customers. <table><tr><th>Value</th><th>Behavior</th></tr><tr><td>self-only</td><td>Include purge requests by the caller only.</td></tr><tr><td>children-only</td><td>Include purge requests by children customers only.</td></tr><tr><td>self+children</td><td>Include purge requests by both the caller and children customers.</td></tr></table> */
-                "Report-Range"?: "self-only" | "self+children" | "children-only";
+                "Report-Range"?: "self-only" | "children-only" | "self+children";
             };
             path?: never;
             cookie?: never;
@@ -7785,7 +7785,7 @@ export interface operations {
             };
             header?: {
                 /** @description An optional header that resellers can use to specify whether to include annotations from children customers. <table><tr><th>Value</th><th>Behavior</th></tr><tr><td>self-only</td><td>Include annotations from the caller.</td></tr><tr><td>children-only</td><td>Only annotations owned by children customers will be included.</td></tr><tr><td>self+children</td><td>Include annotations of both the caller and children customers.</td></tr></table> */
-                "Report-Range"?: string;
+                "Report-Range"?: "self-only" | "children-only" | "self+children";
                 /** @description If you are a reseller, you can use this header to specify the ID of a child customer. */
                 "On-Behalf-Of"?: string;
             };
@@ -8228,6 +8228,8 @@ export interface operations {
             header?: {
                 /** @description If you are a reseller, you can use this header to specify the ID of a child customer. */
                 "On-Behalf-Of"?: string;
+                /** @description An optional header that resellers can use to specify whether to include data from children customers. <table><tr><th>Value</th><th>Behavior</th></tr><tr><td>self-only</td><td>Include hostnames from the caller.</td></tr><tr><td>children-only</td><td>Only hostnames owned by children customers will be included.</td></tr><tr><td>self+children</td><td>Include data from hostnames of both the caller and children customers.</td></tr></table> */
+                "Report-Range"?: "self-only" | "children-only" | "self+children";
             };
             path?: never;
             cookie?: never;
@@ -8311,12 +8313,14 @@ export interface operations {
             header?: {
                 /** @description If you are a reseller, you can use this header to specify the ID of a child customer. */
                 "On-Behalf-Of"?: string;
+                /** @description An optional header that resellers can use to specify whether to include data from children customers. <table><tr><th>Value</th><th>Behavior</th></tr><tr><td>self-only</td><td>Include hostnames from the caller.</td></tr><tr><td>children-only</td><td>Only hostnames owned by children customers will be included.</td></tr><tr><td>self+children</td><td>Include data from hostnames of both the caller and children customers.</td></tr></table> */
+                "Report-Range"?: "self-only" | "children-only" | "self+children";
             };
             path?: never;
             cookie?: never;
         };
-        /** @description The request body can include filters to customize the results. By default, data from all hostnames are included. */
-        requestBody?: {
+        /** @description The request body can include filters to customize the results. By default, data from all hostnames are included. The request body is required; if you have no filters or groupBy to specify, send an empty JSON object (<code>{}</code>). */
+        requestBody: {
             content: {
                 "application/json": {
                     /** @description Filters let you refine the results that are returned. */
@@ -8426,7 +8430,7 @@ export interface operations {
             };
             header?: {
                 /** @description An optional header that resellers can use to specify whether to include data from children customers. <table><tr><th>Value</th><th>Behavior</th></tr><tr><td>self-only</td><td>Include accounts of the caller.</td></tr><tr><td>children-only</td><td>Include  accounts of children customers only.</td></tr><tr><td>self+children</td><td>Include accounts of both the caller and children customers.</td></tr></table> */
-                "Report-Range"?: "self-only" | "self+children" | "children-only";
+                "Report-Range"?: "self-only" | "children-only" | "self+children";
                 /** @description If you are a reseller, you can use this header to specify the ID of a child customer. */
                 "On-Behalf-Of"?: string;
             };
@@ -8843,7 +8847,7 @@ export interface operations {
             };
             header?: {
                 /** @description An optional header that resellers can use to specify whether to include data from children customers. <table><tr><th>Value</th><th>Behavior</th></tr><tr><td>self-only</td><td>Include API accounts of the caller.</td></tr><tr><td>children-only</td><td>Include API accounts of children customers only.</td></tr><tr><td>self+children</td><td>Include API accounts of both the caller and children customers.</td></tr></table> */
-                "Report-Range"?: "self-only" | "self+children" | "children-only";
+                "Report-Range"?: "self-only" | "children-only" | "self+children";
                 /** @description If you are a reseller, you can use this header to specify the ID of a child customer. */
                 "On-Behalf-Of"?: string;
             };
@@ -9326,12 +9330,14 @@ export interface operations {
             header?: {
                 /** @description If you are a reseller, you can use this header to specify the ID of a child customer. */
                 "On-Behalf-Of"?: string;
+                /** @description An optional header that resellers can use to specify whether to include data from children customers. <table><tr><th>Value</th><th>Behavior</th></tr><tr><td>self-only</td><td>Include edge hostnames from the caller.</td></tr><tr><td>children-only</td><td>Only edge hostnames owned by children customers will be included.</td></tr><tr><td>self+children</td><td>Include data from edge hostnames of both the caller and children customers.</td></tr></table> */
+                "Report-Range"?: "self-only" | "children-only" | "self+children";
             };
             path?: never;
             cookie?: never;
         };
-        /** @description Optionally specify the edge hostnames to obtain statistics for them. If unspecified, data for all edge hostnames in your account will be returned. */
-        requestBody?: {
+        /** @description Optionally specify the edge hostnames to obtain statistics for them. If unspecified, data for all edge hostnames in your account will be returned. The request body is required; if you have no filters to specify, send an empty JSON object (<code>{}</code>). */
+        requestBody: {
             content: {
                 "application/json": {
                     /** @description Limit statistics to specific edge hostnames. */
@@ -9394,6 +9400,8 @@ export interface operations {
             header?: {
                 /** @description If you are a reseller, you can use this header to specify the ID of a child customer. */
                 "On-Behalf-Of"?: string;
+                /** @description An optional header that resellers can use to specify whether to include data from children customers. <table><tr><th>Value</th><th>Behavior</th></tr><tr><td>self-only</td><td>Include edge hostnames from the caller.</td></tr><tr><td>children-only</td><td>Only edge hostnames owned by children customers will be included.</td></tr><tr><td>self+children</td><td>Include data from edge hostnames of both the caller and children customers.</td></tr></table> */
+                "Report-Range"?: "self-only" | "children-only" | "self+children";
             };
             path?: never;
             cookie?: never;
@@ -9461,12 +9469,14 @@ export interface operations {
             header?: {
                 /** @description If you are a reseller, you can use this header to specify the ID of a child customer. */
                 "On-Behalf-Of"?: string;
+                /** @description An optional header that resellers can use to specify whether to include data from children customers. <table><tr><th>Value</th><th>Behavior</th></tr><tr><td>self-only</td><td>Include edge hostnames from the caller.</td></tr><tr><td>children-only</td><td>Only edge hostnames owned by children customers will be included.</td></tr><tr><td>self+children</td><td>Include data from edge hostnames of both the caller and children customers.</td></tr></table> */
+                "Report-Range"?: "self-only" | "children-only" | "self+children";
             };
             path?: never;
             cookie?: never;
         };
-        /** @description You can request a breakdown of requests by edge hostname. */
-        requestBody?: {
+        /** @description You can request a breakdown of requests by edge hostname. The request body is required; if you have no filters or groupBy to specify, send an empty JSON object (<code>{}</code>). */
+        requestBody: {
             content: {
                 "application/json": {
                     /** @description Limit statistics to specific edge hostnames. */
@@ -11167,7 +11177,7 @@ export interface operations {
                 /** @description If you are a reseller, you can use this header to specify the ID of a child customer. */
                 "On-Behalf-Of"?: string;
                 /** @description An optional header that resellers can use to specify whether to include data from children customers. <table><tr><th>Value</th><th>Behavior</th></tr><tr><td>self-only</td><td>Return service quota of the caller only.</td></tr><tr><td>children-only</td><td>Include service quotas of children customers only.</td></tr><tr><td>self+children</td><td>Include service quotas of both the caller and children customers.</td></tr></table> */
-                "Report-Range"?: "self-only" | "self+children" | "children-only";
+                "Report-Range"?: "self-only" | "children-only" | "self+children";
             };
             path?: never;
             cookie?: never;
@@ -11910,15 +11920,15 @@ export interface operations {
             };
             header?: {
                 /** @description An optional header that resellers can use to specify whether to include data from children customers. <table><tr><th>Value</th><th>Behavior</th></tr><tr><td>self-only</td><td>Include hostnames from the caller.</td></tr><tr><td>children-only</td><td>Only hostnames owned by children customers will be included.</td></tr><tr><td>self+children</td><td>Include data from hostnames of both the caller and children customers.</td></tr></table> */
-                "Report-Range"?: string;
+                "Report-Range"?: "self-only" | "children-only" | "self+children";
                 /** @description If you are a reseller, you can use this header to specify the ID of a child customer. */
                 "On-Behalf-Of"?: string;
             };
             path?: never;
             cookie?: never;
         };
-        /** @description The request body can include filters to customize the results. By default, data from all hostnames are included. */
-        requestBody?: {
+        /** @description The request body can include filters to customize the results. By default, data from all hostnames are included. The request body is required; if you have no filters to specify, send an empty JSON object (<code>{}</code>). */
+        requestBody: {
             content: {
                 "application/json": {
                     /** @description Filters limit the results that are returned. */
@@ -11988,15 +11998,15 @@ export interface operations {
             };
             header?: {
                 /** @description An optional header that resellers can use to specify whether to include data from children customers. <table><tr><th>Value</th><th>Behavior</th></tr><tr><td>self-only</td><td>Include hostnames from the caller.</td></tr><tr><td>children-only</td><td>Only hostnames owned by children customers will be included.</td></tr><tr><td>self+children</td><td>Include data from hostnames of both the caller and children customers.</td></tr></table> */
-                "Report-Range"?: string;
+                "Report-Range"?: "self-only" | "children-only" | "self+children";
                 /** @description If you are a reseller, you can use this header to specify the ID of a child customer. */
                 "On-Behalf-Of"?: string;
             };
             path?: never;
             cookie?: never;
         };
-        /** @description The request body can include filters to customize the results. By default, data from all hostnames are included. */
-        requestBody?: {
+        /** @description The request body can include filters to customize the results. By default, data from all hostnames are included. The request body is required; if you have no filters to specify, send an empty JSON object (<code>{}</code>). */
+        requestBody: {
             content: {
                 "application/json": {
                     /** @description Filters limit the results that are returned. */
@@ -12696,15 +12706,15 @@ export interface operations {
             };
             header?: {
                 /** @description An optional header that resellers can use to specify whether to include data from children customers. <table><tr><th>Value</th><th>Behavior</th></tr><tr><td>self-only</td><td>Include hostnames from the caller.</td></tr><tr><td>children-only</td><td>Only hostnames owned by children customers will be included.</td></tr><tr><td>self+children</td><td>Include data from hostnames of both the caller and children customers.</td></tr></table> */
-                "Report-Range"?: string;
+                "Report-Range"?: "self-only" | "children-only" | "self+children";
                 /** @description If you are a reseller, you can use this header to specify the ID of a child customer. */
                 "On-Behalf-Of"?: string;
             };
             path?: never;
             cookie?: never;
         };
-        /** @description The request body can include filters to customize the results. By default, data from all hostnames and server groups will be included. */
-        requestBody?: {
+        /** @description The request body can include filters to customize the results. By default, data from all hostnames and server groups will be included. The request body is required; if you have no filters to specify, send an empty JSON object (<code>{}</code>). */
+        requestBody: {
             content: {
                 "application/json": {
                     /** @description Filter results by specifying hostnames, server groups, or property hostnames. */
@@ -12774,15 +12784,15 @@ export interface operations {
             };
             header?: {
                 /** @description An optional header that resellers can use to specify whether to include data from children customers. <table><tr><th>Value</th><th>Behavior</th></tr><tr><td>self-only</td><td>Include hostnames from the caller.</td></tr><tr><td>children-only</td><td>Only hostnames owned by children customers will be included.</td></tr><tr><td>self+children</td><td>Include data from hostnames of both the caller and children customers.</td></tr></table> */
-                "Report-Range"?: string;
+                "Report-Range"?: "self-only" | "children-only" | "self+children";
                 /** @description If you are a reseller, you can use this header to specify the ID of a child customer. */
                 "On-Behalf-Of"?: string;
             };
             path?: never;
             cookie?: never;
         };
-        /** @description The request body can include filters to customize the results. By default, data from all hostnames will be included. */
-        requestBody?: {
+        /** @description The request body can include filters to customize the results. By default, data from all hostnames will be included. The request body is required; if you have no filters to specify, send an empty JSON object (<code>{}</code>). */
+        requestBody: {
             content: {
                 "application/json": {
                     /** @description Filter results by specifying hostnames, property hostnames, or property IDs. */
@@ -12927,7 +12937,7 @@ export interface operations {
                 /** @description If you are a reseller, you can use this header to specify the ID of a child customer. Only requests from that customer will be returned. */
                 "On-Behalf-Of"?: string;
                 /** @description An optional header that resellers can use to specify whether to include data from children customers. <table><tr><th>Value</th><th>Behavior</th></tr><tr><td>self-only</td><td>Include prefetch requests by the caller only.</td></tr><tr><td>children-only</td><td>Include prefetch requests by children customers only.</td></tr><tr><td>self+children</td><td>Include prefetch requests by both the caller and children customers.</td></tr></table> */
-                "Report-Range"?: "self-only" | "self+children" | "children-only";
+                "Report-Range"?: "self-only" | "children-only" | "self+children";
             };
             path?: never;
             cookie?: never;
@@ -13097,7 +13107,7 @@ export interface operations {
                             }[];
                         }[];
                         /** @description Details about the prefetch request's status. */
-                        metadata?: {
+                        metaData?: {
                             /** @description ID of the prefetch request. */
                             id: string;
                             /**
@@ -13699,6 +13709,8 @@ export interface operations {
             header?: {
                 /** @description If you are a reseller, you can use this header to specify the ID of a child customer. */
                 "On-Behalf-Of"?: string;
+                /** @description An optional header that resellers can use to specify whether to include data from children customers. <table><tr><th>Value</th><th>Behavior</th></tr><tr><td>self-only</td><td>Include hostnames from the caller.</td></tr><tr><td>children-only</td><td>Only hostnames owned by children customers will be included.</td></tr><tr><td>self+children</td><td>Include data from hostnames of both the caller and children customers.</td></tr></table> */
+                "Report-Range"?: "self-only" | "children-only" | "self+children";
             };
             path?: never;
             cookie?: never;
@@ -13771,12 +13783,14 @@ export interface operations {
             header?: {
                 /** @description If you are a reseller, you can use this header to specify the ID of a child customer. */
                 "On-Behalf-Of"?: string;
+                /** @description An optional header that resellers can use to specify whether to include data from children customers. <table><tr><th>Value</th><th>Behavior</th></tr><tr><td>self-only</td><td>Include hostnames from the caller.</td></tr><tr><td>children-only</td><td>Only hostnames owned by children customers will be included.</td></tr><tr><td>self+children</td><td>Include data from hostnames of both the caller and children customers.</td></tr></table> */
+                "Report-Range"?: "self-only" | "children-only" | "self+children";
             };
             path?: never;
             cookie?: never;
         };
-        /** @description The request body can include filters to customize the results. By default, data from all hostnames are included. */
-        requestBody?: {
+        /** @description The request body can include filters to customize the results. By default, data from all hostnames are included. The request body is required; if you have no filters or groupBy to specify, send an empty JSON object (<code>{}</code>). */
+        requestBody: {
             content: {
                 "application/json": {
                     /** @description Filters let you refine the results that are returned. */
@@ -13863,7 +13877,7 @@ export interface operations {
             };
             header?: {
                 /** @description An optional header that resellers can use to specify whether to include data from children customers. <table><tr><th>Value</th><th>Behavior</th></tr><tr><td>self-only</td><td>Return webhooks of the caller only.</td></tr><tr><td>children-only</td><td>Include webhooks of children customers only.</td></tr><tr><td>self+children</td><td>Include webhooks of both the caller and children customers.</td></tr></table> */
-                "Report-Range"?: "self-only" | "self+children" | "children-only";
+                "Report-Range"?: "self-only" | "children-only" | "self+children";
                 /** @description If you are a reseller, you can use this header to specify the ID of a child customer. */
                 "On-Behalf-Of"?: string;
             };
@@ -14226,7 +14240,7 @@ export interface operations {
                 /** @description If you are a reseller, you can use this header to specify the ID of a child customer. */
                 "On-Behalf-Of"?: string;
                 /** @description An optional header that resellers can use to specify whether to include data from children customers. <table><tr><th>Value</th><th>Behavior</th></tr><tr><td>self-only</td><td>Include secrets from the caller.</td></tr><tr><td>children-only</td><td>Only secrets owned by children customers will be included.</td></tr><tr><td>self+children</td><td>Include secrets of both the caller and children customers.</td></tr></table> */
-                "Report-Range"?: string;
+                "Report-Range"?: "self-only" | "children-only" | "self+children";
             };
             path?: never;
             cookie?: never;
@@ -14661,7 +14675,7 @@ export interface operations {
                 /** @description If you are a reseller, you can use this header to specify the ID of a child customer. */
                 "On-Behalf-Of"?: string;
                 /** @description An optional header that resellers can use to specify whether to include data from children customers. <table><tr><th>Value</th><th>Behavior</th></tr><tr><td>self-only</td><td>Include log configurations from the caller.</td></tr><tr><td>children-only</td><td>Only log configurations owned by children customers will be included.</td></tr><tr><td>self+children</td><td>Include log configurations of both the caller and children customers.</td></tr></table> */
-                "Report-Range"?: string;
+                "Report-Range"?: "self-only" | "children-only" | "self+children";
             };
             path?: never;
             cookie?: never;
@@ -14718,12 +14732,15 @@ export interface operations {
     "post-cdn-report-logConfigs": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description If you are a reseller, you can use this header to specify the ID of a child customer. */
+                "On-Behalf-Of"?: string;
+            };
             path?: never;
             cookie?: never;
         };
         /** @description The request body describes the log format you want. */
-        requestBody?: {
+        requestBody: {
             content: {
                 "application/json": {
                     /** @description A description of the log configuration. */
@@ -15284,8 +15301,8 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        /** @description Indicates the hostnames whose logs you want. */
-        requestBody?: {
+        /** @description Indicates the hostnames whose logs you want. The request body is required; if you have no filters to specify, send an empty JSON object (<code>{}</code>). */
+        requestBody: {
             content: {
                 "application/json": {
                     /** @description Filters let you refine the results that are returned. */
@@ -15355,6 +15372,8 @@ export interface operations {
             header?: {
                 /** @description If you are a reseller, you can use this header to specify the ID of a child customer. */
                 "On-Behalf-Of"?: string;
+                /** @description An optional header that resellers can use to specify whether to include data from children customers. <table><tr><th>Value</th><th>Behavior</th></tr><tr><td>self-only</td><td>Include hostnames from the caller.</td></tr><tr><td>children-only</td><td>Only hostnames owned by children customers will be included.</td></tr><tr><td>self+children</td><td>Include data from hostnames of both the caller and children customers.</td></tr></table> */
+                "Report-Range"?: "self-only" | "children-only" | "self+children";
             };
             path?: never;
             cookie?: never;
@@ -15423,12 +15442,14 @@ export interface operations {
             header?: {
                 /** @description If you are a reseller, you can use this header to specify the ID of a child customer. */
                 "On-Behalf-Of"?: string;
+                /** @description An optional header that resellers can use to specify whether to include data from children customers. <table><tr><th>Value</th><th>Behavior</th></tr><tr><td>self-only</td><td>Include hostnames from the caller.</td></tr><tr><td>children-only</td><td>Only hostnames owned by children customers will be included.</td></tr><tr><td>self+children</td><td>Include data from hostnames of both the caller and children customers.</td></tr></table> */
+                "Report-Range"?: "self-only" | "children-only" | "self+children";
             };
             path?: never;
             cookie?: never;
         };
-        /** @description The request body can include filters to customize the results. By default, data from all hostnames are included. */
-        requestBody?: {
+        /** @description The request body can include filters to customize the results. By default, data from all hostnames are included. The request body is required; if you have no filters or groupBy to specify, send an empty JSON object (<code>{}</code>). */
+        requestBody: {
             content: {
                 "application/json": {
                     /** @description Filters let you refine the results that are returned. */
@@ -15516,6 +15537,8 @@ export interface operations {
             header?: {
                 /** @description If you are a reseller, you can use this header to specify the ID of a child customer. */
                 "On-Behalf-Of"?: string;
+                /** @description An optional header that resellers can use to specify whether to include data from children customers. <table><tr><th>Value</th><th>Behavior</th></tr><tr><td>self-only</td><td>Include hostnames from the caller.</td></tr><tr><td>children-only</td><td>Only hostnames owned by children customers will be included.</td></tr><tr><td>self+children</td><td>Include data from hostnames of both the caller and children customers.</td></tr></table> */
+                "Report-Range"?: "self-only" | "children-only" | "self+children";
             };
             path?: never;
             cookie?: never;
@@ -15585,12 +15608,14 @@ export interface operations {
             header?: {
                 /** @description If you are a reseller, you can use this header to specify the ID of a child customer. */
                 "On-Behalf-Of"?: string;
+                /** @description An optional header that resellers can use to specify whether to include data from children customers. <table><tr><th>Value</th><th>Behavior</th></tr><tr><td>self-only</td><td>Include hostnames from the caller.</td></tr><tr><td>children-only</td><td>Only hostnames owned by children customers will be included.</td></tr><tr><td>self+children</td><td>Include data from hostnames of both the caller and children customers.</td></tr></table> */
+                "Report-Range"?: "self-only" | "children-only" | "self+children";
             };
             path?: never;
             cookie?: never;
         };
-        /** @description The request body can include options to customize the results. */
-        requestBody?: {
+        /** @description The request body can include options to customize the results. The request body is required; if you have no filters or groupBy to specify, send an empty JSON object (<code>{}</code>). */
+        requestBody: {
             content: {
                 "application/json": {
                     /** @description Filters let you refine the results that are returned. */
@@ -15712,6 +15737,8 @@ export interface operations {
             header?: {
                 /** @description If you are a reseller, you can use this header to specify the ID of a child customer. */
                 "On-Behalf-Of"?: string;
+                /** @description An optional header that resellers can use to specify whether to include data from children customers. <table><tr><th>Value</th><th>Behavior</th></tr><tr><td>self-only</td><td>Include hostnames from the caller.</td></tr><tr><td>children-only</td><td>Only hostnames owned by children customers will be included.</td></tr><tr><td>self+children</td><td>Include data from hostnames of both the caller and children customers.</td></tr></table> */
+                "Report-Range"?: "self-only" | "children-only" | "self+children";
             };
             path?: never;
             cookie?: never;
@@ -15781,12 +15808,14 @@ export interface operations {
             header?: {
                 /** @description If you are a reseller, you can use this header to specify the ID of a child customer. */
                 "On-Behalf-Of"?: string;
+                /** @description An optional header that resellers can use to specify whether to include data from children customers. <table><tr><th>Value</th><th>Behavior</th></tr><tr><td>self-only</td><td>Include hostnames from the caller.</td></tr><tr><td>children-only</td><td>Only hostnames owned by children customers will be included.</td></tr><tr><td>self+children</td><td>Include data from hostnames of both the caller and children customers.</td></tr></table> */
+                "Report-Range"?: "self-only" | "children-only" | "self+children";
             };
             path?: never;
             cookie?: never;
         };
-        /** @description The request body can include options to filter and group the results. */
-        requestBody?: {
+        /** @description The request body can include options to filter and group the results. The request body is required; if you have no filters or groupBy to specify, send an empty JSON object (<code>{}</code>). */
+        requestBody: {
             content: {
                 "application/json": {
                     /** @description Filters let you refine the results that are returned. */
@@ -15873,6 +15902,8 @@ export interface operations {
             header?: {
                 /** @description If you are a reseller, you can use this header to specify the ID of a child customer. */
                 "On-Behalf-Of"?: string;
+                /** @description An optional header that resellers can use to specify whether to include data from children customers. <table><tr><th>Value</th><th>Behavior</th></tr><tr><td>self-only</td><td>Include hostnames from the caller.</td></tr><tr><td>children-only</td><td>Only hostnames owned by children customers will be included.</td></tr><tr><td>self+children</td><td>Include data from hostnames of both the caller and children customers.</td></tr></table> */
+                "Report-Range"?: "self-only" | "children-only" | "self+children";
             };
             path?: never;
             cookie?: never;
@@ -15950,12 +15981,14 @@ export interface operations {
             header?: {
                 /** @description If you are a reseller, you can use this header to specify the ID of a child customer. */
                 "On-Behalf-Of"?: string;
+                /** @description An optional header that resellers can use to specify whether to include data from children customers. <table><tr><th>Value</th><th>Behavior</th></tr><tr><td>self-only</td><td>Include hostnames from the caller.</td></tr><tr><td>children-only</td><td>Only hostnames owned by children customers will be included.</td></tr><tr><td>self+children</td><td>Include data from hostnames of both the caller and children customers.</td></tr></table> */
+                "Report-Range"?: "self-only" | "children-only" | "self+children";
             };
             path?: never;
             cookie?: never;
         };
-        /** @description The request body can include filters to customize the results. By default, data from all hostnames are included. */
-        requestBody?: {
+        /** @description The request body can include filters to customize the results. By default, data from all hostnames are included. The request body is required; if you have no filters or groupBy to specify, send an empty JSON object (<code>{}</code>). */
+        requestBody: {
             content: {
                 "application/json": {
                     /** @description An object that can be passed to summary report API calls to filter and group the results. For example, you can specify to return data only for a particular hostname. */
@@ -16201,7 +16234,10 @@ export interface operations {
                 /** @description The value of the search parameter is matched on the name, description, and destinationURL fields of log aggregation points. Partial matches are supported. */
                 search?: string;
             };
-            header?: never;
+            header?: {
+                /** @description If you are a reseller, you can use this header to specify the ID of a child customer. */
+                "On-Behalf-Of"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -16241,7 +16277,10 @@ export interface operations {
     "post-cdn-logAggregationPoints": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description If you are a reseller, you can use this header to specify the ID of a child customer. */
+                "On-Behalf-Of"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -16345,7 +16384,10 @@ export interface operations {
     "get-cdn-logAggregationPoints-id": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description If you are a reseller, you can use this header to specify the ID of a child customer. */
+                "On-Behalf-Of"?: string;
+            };
             path: {
                 /** @description ID of a log aggregation point */
                 id: string;
@@ -16453,7 +16495,10 @@ export interface operations {
     "delete-cdn-logAggregationPoints-id": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description If you are a reseller, you can use this header to specify the ID of a child customer. */
+                "On-Behalf-Of"?: string;
+            };
             path: {
                 /** @description ID of a log aggregation point */
                 id: string;
@@ -16489,6 +16534,8 @@ export interface operations {
             header?: {
                 /** @description The date and time at which the resource is expected to have been last modified, in RFC 1123 format. If the resource has been modified after this date, the server will reject the request with a 412 response. */
                 "If-Unmodified-Since"?: string;
+                /** @description If you are a reseller, you can use this header to specify the ID of a child customer. */
+                "On-Behalf-Of"?: string;
             };
             path: {
                 /** @description ID of a log aggregation point */
@@ -16659,8 +16706,8 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        /** @description The request body can include filters to customize the results. By default, data from all hostnames is included. */
-        requestBody?: {
+        /** @description The request body can include filters to customize the results. By default, data from all hostnames is included. The request body is required; if you have no filters to specify, send an empty JSON object (<code>{}</code>). */
+        requestBody: {
             content: {
                 "application/json": {
                     /** @description Filters let you refine the results that are returned. */
@@ -16733,8 +16780,8 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        /** @description The request body can include filters to customize the results. By default, data from all hostnames is included. */
-        requestBody?: {
+        /** @description The request body can include filters to customize the results. By default, data from all hostnames is included. The request body is required; if you have no filters to specify, send an empty JSON object (<code>{}</code>). */
+        requestBody: {
             content: {
                 "application/json": {
                     /** @description Filters let you refine the results that are returned. */
@@ -16802,7 +16849,7 @@ export interface operations {
                 /** @description If you are a reseller, you can use this header to specify the ID of a child customer. */
                 "On-Behalf-Of"?: string;
                 /** @description An optional header that resellers can use to specify whether to include data from children customers. <table><tr><th>Value</th><th>Behavior</th></tr><tr><td>self-only</td><td>Include hostnames from the caller.</td></tr><tr><td>children-only</td><td>Only hostnames owned by children customers will be included.</td></tr><tr><td>self+children</td><td>Include data from hostnames of both the caller and children customers.</td></tr></table> */
-                "Report-Range"?: string;
+                "Report-Range"?: "self-only" | "children-only" | "self+children";
             };
             path?: never;
             cookie?: never;
@@ -16885,13 +16932,13 @@ export interface operations {
                 /** @description If you are a reseller, you can use this header to specify the ID of a child customer. */
                 "On-Behalf-Of"?: string;
                 /** @description An optional header that resellers can use to specify whether to include data from children customers. <table><tr><th>Value</th><th>Behavior</th></tr><tr><td>self-only</td><td>Include hostnames from the caller.</td></tr><tr><td>children-only</td><td>Only hostnames owned by children customers will be included.</td></tr><tr><td>self+children</td><td>Include data from hostnames of both the caller and children customers.</td></tr></table> */
-                "Report-Range"?: string;
+                "Report-Range"?: "self-only" | "children-only" | "self+children";
             };
             path?: never;
             cookie?: never;
         };
-        /** @description The request body can include filters to customize the results. By default, data from all hostnames are included. */
-        requestBody?: {
+        /** @description The request body can include filters to customize the results. By default, data from all hostnames are included. The request body is required; if you have no filters or groupBy to specify, send an empty JSON object (<code>{}</code>). */
+        requestBody: {
             content: {
                 "application/json": {
                     /** @description Choose whether to limit the results to specific hostnames or content codes. */
@@ -16987,7 +17034,7 @@ export interface operations {
                 /** @description If you are a reseller, you can use this header to specify the ID of a child customer. */
                 "On-Behalf-Of"?: string;
                 /** @description An optional header that resellers can use to specify whether to include data from children customers. <table><tr><th>Value</th><th>Behavior</th></tr><tr><td>self-only</td><td>Include hostnames from the caller.</td></tr><tr><td>children-only</td><td>Only hostnames owned by children customers will be included.</td></tr><tr><td>self+children</td><td>Include data from hostnames of both the caller and children customers.</td></tr></table> */
-                "Report-Range"?: string;
+                "Report-Range"?: "self-only" | "children-only" | "self+children";
             };
             path?: never;
             cookie?: never;
@@ -17055,13 +17102,13 @@ export interface operations {
                 /** @description If you are a reseller, you can use this header to specify the ID of a child customer. */
                 "On-Behalf-Of"?: string;
                 /** @description An optional header that resellers can use to specify whether to include data from children customers. <table><tr><th>Value</th><th>Behavior</th></tr><tr><td>self-only</td><td>Include hostnames from the caller.</td></tr><tr><td>children-only</td><td>Only hostnames owned by children customers will be included.</td></tr><tr><td>self+children</td><td>Include data from hostnames of both the caller and children customers.</td></tr></table> */
-                "Report-Range"?: string;
+                "Report-Range"?: "self-only" | "children-only" | "self+children";
             };
             path?: never;
             cookie?: never;
         };
-        /** @description The request body can include filters to customize the results. By default, data from all hostnames are included. */
-        requestBody?: {
+        /** @description The request body can include filters to customize the results. By default, data from all hostnames are included. The request body is required; if you have no filters or groupBy to specify, send an empty JSON object (<code>{}</code>). */
+        requestBody: {
             content: {
                 "application/json": {
                     /** @description Choose whether to limit the results to specific hostnames or content codes. */

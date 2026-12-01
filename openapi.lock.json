@@ -4,14 +4,14 @@
     "repo": "mileweb/docs-content-cdn",
     "path": "en/apispec/openapi.json",
     "ref": "master",
-    "commit": "f8fd9e9c754143b03d9244e168f1a7897f75b9fc",
-    "commitDate": "2026-11-30T06:46:54Z",
-    "commitSubject": "Merge pull request #922 from mileweb/dev",
-    "url": "https://raw.githubusercontent.com/mileweb/docs-content-cdn/f8fd9e9c754143b03d9244e168f1a7897f75b9fc/en/apispec/openapi.json"
+    "commit": "aad8b1ec4978dfdb7561c8484ca9574393c2f539",
+    "commitDate": "2026-12-01T10:42:52Z",
+    "commitSubject": "Merge pull request #924 from mileweb/dev",
+    "url": "https://raw.githubusercontent.com/mileweb/docs-content-cdn/aad8b1ec4978dfdb7561c8484ca9574393c2f539/en/apispec/openapi.json"
   },
   "spec": {
-    "sha256": "67eaf85403e8d66a9be885cf4c40194d60744414e4542c0c61d2eb50727f063d",
-    "bytes": 1926014,
+    "sha256": "c5f40fe7c08032b97618ae296d8cc390fbd56e1efee1442e404648ae6de025f1",
+    "bytes": 1944502,
     "openapi": "3.0.0",
     "paths": 87,
     "operations": 144

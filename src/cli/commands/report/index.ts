@@ -46,13 +46,13 @@ export function registerReportCommands(parent: Command): void {
   registerTimeSeriesReportCommand(report, 'l7-volume',           'L7 volume by time period',               '/cdn/report/volL7', { noScheme: true, filters: 'l7' });
   registerTimeSeriesReportCommand(report, 'l7-bandwidth',        'L7 bandwidth by time period',            '/cdn/report/bandwidthL7', { noScheme: true, filters: 'l7' });
 
-  // edge-hostname-requests: no --scheme, no --report-range, uses edgeHostname filter
+  // edge-hostname-requests: no --scheme, uses edgeHostname filter
   registerTimeSeriesReportCommand(
     report,
     'edge-hostname-requests',
     'Edge hostname request count by time period',
     '/cdn/report/edgeHostnameReq',
-    { noScheme: true, noReportRange: true, filters: 'edgeHostname' },
+    { noScheme: true, filters: 'edgeHostname' },
   );
 
   // ── Summary reports ──────────────────────────────────────────────────

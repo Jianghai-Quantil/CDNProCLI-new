@@ -5,7 +5,7 @@ import { printResult, OutputFormat } from '../../output';
 import { handleError } from '../../errors';
 import { readBodyFile, validateRequestOrThrow } from '../../util';
 import { getExampleBody } from '../../../schema/synthesize';
-import { getParameterEnum } from '../../../schema/loader';
+import { getParameterEnum, getSpec } from '../../../schema/loader';
 import {
   OptionMapping,
   REPORT_RANGE,
@@ -67,6 +67,20 @@ export function reportSchemeOption(path: string): OptionMapping {
 }
 
 /**
+ * True when the report's POST operation declares the Report-Range header. Reports
+ * differ (`logConfigs` and `logDownload` do not), so the flag follows the spec
+ * rather than a hand-kept list.
+ */
+export function declaresReportRange(path: string): boolean {
+  const spec = getSpec() as unknown as {
+    paths: Record<string, Record<string, { parameters?: Array<{ in?: string; name?: string }> }>>;
+  };
+  return (spec.paths[path]?.['post']?.parameters ?? []).some(
+    (p) => p.in === 'header' && p.name === 'Report-Range',
+  );
+}
+
+/**
  * Register a time-series report subcommand.
  *
  * @param parent  The `report` command
@@ -80,7 +94,7 @@ export function registerTimeSeriesReportCommand(
   name: string,
   desc: string,
   path: string,
-  { noScheme = false, noReportRange = false, filters = 'standard' as ReportFilterKind } = {},
+  { noScheme = false, filters = 'standard' as ReportFilterKind } = {},
 ): void {
   const options: OptionMapping[] = [
     { flag: '--from <date>',         target: 'query', param: 'startdate', description: 'Start date (RFC 3339 UTC)', required: true },
@@ -92,9 +106,7 @@ export function registerTimeSeriesReportCommand(
   if (!noScheme) options.push(reportSchemeOption(path));
   options.push(...reportFilterOptions(filters));
 
-  if (!noReportRange) {
-    options.push(REPORT_RANGE);
-  }
+  if (declaresReportRange(path)) options.push(REPORT_RANGE);
 
   const cmd = parent
     .command(name)
