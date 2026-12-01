@@ -90,3 +90,9 @@ test('formatForLog truncates large payloads', () => {
   assert.ok(text.length < 5000);
   assert.ok(text.includes('bytes total'));
 });
+
+test('formatForLog truncation never splits a multi-byte character', () => {
+  const text = formatForLog({ data: '你'.repeat(200) }, 101);
+  assert.ok(!text.includes('�'), 'truncation split a UTF-8 sequence');
+  assert.ok(text.includes('bytes total'));
+});

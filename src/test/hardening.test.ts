@@ -105,13 +105,19 @@ test('checkFileConflicts allows --file alone, empty repeatables, and query flags
 
 // ── delete confirmation ───────────────────────────────────────────────────
 
-test('confirmOrAbort returns immediately with --confirm or when stdout is not a TTY', async () => {
+test('confirmOrAbort proceeds with --confirm and refuses without a terminal', async () => {
   const original = process.stdout.isTTY;
   try {
     process.stdout.isTTY = true;
     await confirmOrAbort('Delete x?', true);
+
     process.stdout.isTTY = false;
-    await confirmOrAbort('Delete x?', undefined);
+    await assert.rejects(
+      confirmOrAbort('Delete x?', undefined),
+      (e: unknown) => e instanceof CliError && /--confirm/.test((e as Error).message),
+    );
+    // --confirm still works when there is nobody to ask.
+    await confirmOrAbort('Delete x?', true);
   } finally {
     process.stdout.isTTY = original;
   }

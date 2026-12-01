@@ -116,15 +116,81 @@ export function fetchLatestVersion(): Promise<string> {
 // Version comparison (semver — no dependency)
 // ---------------------------------------------------------------------------
 
-/** Returns true when `candidate` is strictly greater than `current`. */
+interface ParsedVersion {
+  /** Major, minor and patch as normalised digit strings (no leading zeros). */
+  core: [string, string, string];
+  /** Dot-separated pre-release identifiers; empty for a release. */
+  pre: string[];
+}
+
+/** Strip leading zeros from a digit string, keeping a lone "0". */
+function normalizeDigits(digits: string): string {
+  return digits.replace(/^0+(?=\d)/, '');
+}
+
+/**
+ * Compare two non-negative integers given as digit strings. Longer means
+ * larger once leading zeros are gone; equal lengths compare lexicographically.
+ * Going through Number() would round anything above 2^53 and call distinct
+ * values equal.
+ */
+function compareDigits(a: string, b: string): number {
+  const left = normalizeDigits(a);
+  const right = normalizeDigits(b);
+  if (left.length !== right.length) return left.length > right.length ? 1 : -1;
+  if (left === right) return 0;
+  return left > right ? 1 : -1;
+}
+
+/** Parse `1.2.3`, `v1.2.3` or `1.2.3-beta.1`; build metadata is ignored. */
+function parseVersion(value: string): ParsedVersion {
+  const withoutBuild = value.trim().replace(/^v/i, '').split('+')[0] ?? '';
+  const [core = '', ...rest] = withoutBuild.split('-');
+  // A missing or non-numeric part counts as 0, as parseInt(n, 10) || 0 did.
+  const parts = core.split('.').map((n) => normalizeDigits(/^\d+/.exec(n)?.[0] ?? '0'));
+  return {
+    core: [parts[0] ?? '0', parts[1] ?? '0', parts[2] ?? '0'],
+    pre: rest.length > 0 ? rest.join('-').split('.') : [],
+  };
+}
+
+/**
+ * Returns true when `candidate` is strictly greater than `current`, using
+ * semver precedence: a pre-release sorts before its release (`2.0.0-beta.1`
+ * < `2.0.0`) and numeric identifiers compare numerically (`beta.2` < `beta.10`),
+ * at any magnitude.
+ */
 export function isNewer(current: string, candidate: string): boolean {
-  const parse = (v: string) =>
-    v.replace(/^v/, '').split('.').map((n) => parseInt(n, 10) || 0);
-  const [cMaj, cMin, cPat] = parse(current);
-  const [lMaj, lMin, lPat] = parse(candidate);
-  if (lMaj !== cMaj) return lMaj > cMaj;
-  if (lMin !== cMin) return lMin > cMin;
-  return lPat > cPat;
+  const a = parseVersion(current);
+  const b = parseVersion(candidate);
+
+  for (let i = 0; i < 3; i += 1) {
+    const order = compareDigits(a.core[i], b.core[i]);
+    if (order !== 0) return order < 0;
+  }
+
+  // Same version: a release outranks any pre-release of it.
+  if (a.pre.length === 0 || b.pre.length === 0) {
+    return a.pre.length > 0 && b.pre.length === 0;
+  }
+
+  for (let i = 0; i < Math.max(a.pre.length, b.pre.length); i += 1) {
+    const left = a.pre[i];
+    const right = b.pre[i];
+    if (left === undefined) return true; // current has fewer identifiers: it sorts first
+    if (right === undefined) return false; // candidate has fewer identifiers: it sorts first
+    if (left === right) continue;
+    const leftNumeric = /^\d+$/.test(left);
+    const rightNumeric = /^\d+$/.test(right);
+    if (leftNumeric && rightNumeric) {
+      const order = compareDigits(left, right);
+      if (order === 0) continue; // e.g. "01" and "1"
+      return order < 0;
+    }
+    if (leftNumeric !== rightNumeric) return leftNumeric; // numeric sorts before alphanumeric
+    return right > left; // ASCII order
+  }
+  return false;
 }
 
 // ---------------------------------------------------------------------------

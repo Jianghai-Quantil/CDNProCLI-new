@@ -42,11 +42,20 @@ function readJsonFile(file, label = file) {
   }
 }
 
-/** Write via a temp file so an interrupted run never leaves a half-written file behind. */
+/**
+ * Write via a unique temp file so an interrupted run never leaves a
+ * half-written file behind, and two concurrent runs cannot clobber each
+ * other's temporary copy.
+ */
 function writeAtomic(file, contents) {
-  const tmp = `${file}.tmp`;
-  fs.writeFileSync(tmp, contents);
-  fs.renameSync(tmp, file);
+  const tmp = `${file}.${process.pid}.${Date.now().toString(36)}.tmp`;
+  try {
+    fs.writeFileSync(tmp, contents);
+    fs.renameSync(tmp, file);
+  } catch (err) {
+    try { fs.rmSync(tmp, { force: true }); } catch { /* ignore cleanup failure */ }
+    throw err;
+  }
 }
 
 function sha256Buffer(buffer) {

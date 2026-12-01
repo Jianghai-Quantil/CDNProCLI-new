@@ -68,10 +68,13 @@ export async function resolveCredentials(globalOpts: GlobalOptions): Promise<Ser
     );
   }
 
-  // 2. Environment variables (all three required together). An explicit
-  //    --profile is a more specific request than ambient environment, so it wins.
+  // 2. Environment variables (all three required together). A named profile —
+  //    --profile or CDNPRO_PROFILE — is a more specific request than ambient
+  //    credentials, so it wins over the environment trio.
+  const requestedProfile =
+    globalOpts.profile ?? (process.env['CDNPRO_PROFILE'] || undefined);
   const envCount = ['CDNPRO_HOST', 'CDNPRO_USER', 'CDNPRO_SECRETKEY'].filter((k) => process.env[k]).length;
-  if (globalOpts.profile === undefined) {
+  if (requestedProfile === undefined) {
     if (envCount === 3) {
       return {
         host: process.env['CDNPRO_HOST']!,
@@ -85,13 +88,15 @@ export async function resolveCredentials(globalOpts: GlobalOptions): Promise<Ser
           'ignoring the partial set and falling back to a saved profile.\n',
       );
     }
+  } else if (envCount === 3) {
+    process.stderr.write(
+      `Warning: ignoring CDNPRO_HOST, CDNPRO_USER and CDNPRO_SECRETKEY because profile ` +
+        `"${requestedProfile}" was selected.\n`,
+    );
   }
 
-  // 3. Profile: CLI flag > env var > stored default
-  const profileName =
-    globalOpts.profile ??
-    process.env['CDNPRO_PROFILE'] ??
-    store.get('defaultProfile');
+  // 3. Profile: CLI flag > CDNPRO_PROFILE > stored default
+  const profileName = requestedProfile ?? store.get('defaultProfile');
 
   const profiles = store.get('profiles') ?? {};
   const profile = profiles[profileName];

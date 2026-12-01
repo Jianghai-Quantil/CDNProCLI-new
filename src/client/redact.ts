@@ -165,6 +165,19 @@ export function containsSensitiveData(value: unknown): boolean {
 }
 
 /**
+ * Cut `text` to at most `maxBytes` UTF-8 bytes without splitting a character.
+ * A byte slice that ends inside a multi-byte sequence would render U+FFFD.
+ */
+function truncateToBytes(text: string, maxBytes: number): { head: string; total: number } {
+  const buffer = Buffer.from(text, 'utf8');
+  if (buffer.length <= maxBytes) return { head: text, total: buffer.length };
+  let end = maxBytes;
+  // 0b10xxxxxx is a continuation byte: the cut landed inside a character.
+  while (end > 0 && (buffer[end] & 0xc0) === 0x80) end -= 1;
+  return { head: buffer.subarray(0, end).toString('utf8'), total: buffer.length };
+}
+
+/**
  * Format a value for a verbose log line, redacting it first and truncating
  * large payloads. JSON strings are parsed and pretty-printed so nested
  * fields can be redacted structurally.
@@ -186,9 +199,7 @@ export function formatForLog(value: unknown, maxBytes = 4096): string {
     }
   }
 
-  const total = Buffer.byteLength(text);
-  if (total <= maxBytes) return text;
-
-  const sliced = Buffer.from(text).subarray(0, maxBytes).toString('utf8');
-  return `${sliced}\n… (${total} bytes total)`;
+  const { head, total } = truncateToBytes(text, maxBytes);
+  if (total <= maxBytes) return head;
+  return `${head}\n… (${total} bytes total)`;
 }

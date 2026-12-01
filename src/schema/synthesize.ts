@@ -29,7 +29,11 @@ export function synthesizeFromSchema(
     if (_seen.has(ref)) return `<recursive:${ref}>`;
     _seen.add(ref);
     const resolved = resolveRef(ref);
-    return resolved ? synthesizeFromSchema(resolved, key, _seen) : null;
+    const value = resolved ? synthesizeFromSchema(resolved, key, _seen) : null;
+    // Only a $ref that is still being expanded is recursive. Unwinding here lets
+    // a definition used by sibling properties render normally on each use.
+    _seen.delete(ref);
+    return value;
   }
 
   const type = schema['type'] as string | undefined;

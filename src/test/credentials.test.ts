@@ -63,3 +63,28 @@ test('an explicit --profile wins over environment credentials', async () => {
     for (const k of ['CDNPRO_HOST', 'CDNPRO_USER', 'CDNPRO_SECRETKEY']) delete process.env[k];
   }
 });
+
+test('CDNPRO_PROFILE wins over environment credentials, with a warning', async () => {
+  process.env['CDNPRO_HOST'] = 'env.example';
+  process.env['CDNPRO_USER'] = 'envuser';
+  process.env['CDNPRO_SECRETKEY'] = 'envsecret';
+  process.env['CDNPRO_PROFILE'] = 'staging';
+
+  const warnings: string[] = [];
+  const originalWrite = process.stderr.write;
+  process.stderr.write = ((chunk: unknown) => {
+    warnings.push(String(chunk));
+    return true;
+  }) as typeof process.stderr.write;
+  try {
+    await assert.rejects(
+      resolveCredentials({}),
+      (e: unknown) => e instanceof CliError && e.code === 'CONFIG_ERROR' && /No credentials found/.test(e.message),
+    );
+  } finally {
+    process.stderr.write = originalWrite;
+    for (const k of ['CDNPRO_HOST', 'CDNPRO_USER', 'CDNPRO_SECRETKEY', 'CDNPRO_PROFILE']) delete process.env[k];
+  }
+
+  assert.match(warnings.join(''), /ignoring CDNPRO_HOST/);
+});

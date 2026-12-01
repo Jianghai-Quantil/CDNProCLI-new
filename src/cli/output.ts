@@ -93,21 +93,24 @@ export function writeResultData(fields: Record<string, unknown> = {}): string {
 
 /**
  * Emit a write success in the standard envelope.
- * In TTY mode (no explicit format): `humanMessage` to stderr.
- * In pipe / explicit format mode: `{"data":{"success":true,...}}` to stdout.
+ * No format: `humanMessage` to stderr on a TTY, the JSON envelope to stdout when piped.
+ * `--output table` asks for the human result even when piped, so it gets the
+ * message too; json/jsonl always get the envelope. Falls back to the envelope
+ * when there is no message to show.
  */
 export function printWriteResult(
   fields: Record<string, unknown>,
   format?: string,
   humanMessage?: string,
 ): void {
-  if (!process.stdout.isTTY || format) {
-    process.stdout.write(writeResultData(fields) + '\n');
-  } else if (humanMessage) {
+  const human = format === undefined ? !!process.stdout.isTTY : format === 'table';
+  if (human && humanMessage) {
     // humanMessage often embeds IDs taken from the server's Location header.
     const text = sanitizeForTerminal(humanMessage);
     process.stderr.write(text.endsWith('\n') ? text : text + '\n');
+    return;
   }
+  process.stdout.write(writeResultData(fields) + '\n');
 }
 
 /**

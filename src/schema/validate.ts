@@ -1,4 +1,5 @@
-import Ajv, { ErrorObject } from 'ajv';
+import type Ajv from 'ajv';
+import type { ErrorObject } from 'ajv';
 import { getRequestBodySchema } from './loader';
 import { isRfc3339DateTime } from './date-time';
 
@@ -11,21 +12,28 @@ export interface ValidationResult {
 let _ajv: Ajv | null = null;
 
 function getAjv(): Ajv {
-  if (!_ajv) {
-    // No type coercion: Ajv would silently rewrite the caller's body in place
-    // (e.g. {"version":"3"} -> {"version":3}), hiding type errors in --file
-    // bodies and changing what is sent. Commands that build bodies from flags
-    // convert numeric values themselves (see parseIntegerOption).
-    _ajv = new Ajv({ allErrors: true, strict: false });
-    _ajv.addFormat('date-time', { type: 'string', validate: isRfc3339DateTime });
-    // The spec declares these formats; register them so Ajv does not print an
-    // "unknown format ignored" warning each time a schema is compiled. Both are
-    // deliberately lenient: origin host headers may carry a port, and the server
-    // is the authority on address syntax.
-    _ajv.addFormat('email', { type: 'string', validate: (v: string) => /^[^\s@]+@[^\s@]+$/.test(v) });
-    _ajv.addFormat('hostname', { type: 'string', validate: (v: string) => v.length > 0 && !/\s/.test(v) });
-  }
-  return _ajv;
+  if (_ajv) return _ajv;
+
+  // Loaded on first validation rather than at import time: Ajv is the heaviest
+  // module in the startup graph and read-only commands never need it.
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  const loaded = require('ajv');
+  const AjvClass = loaded.default ?? loaded;
+  // No type coercion: Ajv would silently rewrite the caller's body in place
+  // (e.g. {"version":"3"} -> {"version":3}), hiding type errors in --file
+  // bodies and changing what is sent. Commands that build bodies from flags
+  // convert numeric values themselves (see parseIntegerOption).
+  const ajv: Ajv = new AjvClass({ allErrors: true, strict: false });
+  ajv.addFormat('date-time', { type: 'string', validate: isRfc3339DateTime });
+  // The spec declares these formats; register them so Ajv does not print an
+  // "unknown format ignored" warning each time a schema is compiled. Both are
+  // deliberately lenient: origin host headers may carry a port, and the server
+  // is the authority on address syntax.
+  ajv.addFormat('email', { type: 'string', validate: (v: string) => /^[^\s@]+@[^\s@]+$/.test(v) });
+  ajv.addFormat('hostname', { type: 'string', validate: (v: string) => v.length > 0 && !/\s/.test(v) });
+
+  _ajv = ajv;
+  return ajv;
 }
 
 /**
