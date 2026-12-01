@@ -186,10 +186,11 @@ _cdnpro() {
       case "$cmd" in
         deploy)        COMPREPLY=($(compgen -W "waiting inprogress failed succeeded" -- "$cur"));;
         validation)
-          # "in progress" is a single API value, but compgen -W splits on
-          # whitespace, so it has to be added as one word.
+          # "in progress" is one API value, but compgen -W splits on whitespace
+          # and readline inserts a candidate verbatim, so the space must be
+          # escaped or the shell passes "in" and "progress" as two arguments.
           COMPREPLY=($(compgen -W "waiting failed succeeded" -- "$cur"))
-          [[ "in progress" == "$cur"* ]] && COMPREPLY+=("in progress")
+          [[ "in progress" == "$cur"* ]] && COMPREPLY+=("in\\ progress")
           ;;
         service-quota) COMPREPLY=($(compgen -W "active suspended trial terminated" -- "$cur"));;
         edge-hostname) COMPREPLY=($(compgen -W "creating updating active deleting error" -- "$cur"));;
@@ -216,9 +217,10 @@ _cdnpro() {
   # ── Flag completion (current word starts with -) ──────────────────────────
   if [[ "$cur" == -* ]]; then
     # Path of the current command, e.g. "property/list" or
-    # "admin/apicall/list" (only admin has a third level).
+    # "admin/apicall/list" (only admin has a third level). Options typed so far
+    # ("update --check --y<Tab>") are not command names and must not extend it.
     local flags="" path="$cmd"
-    if [[ -n "$sub" && $COMP_CWORD -gt 2 ]]; then path="$path/$sub"; fi
+    if [[ -n "$sub" && "$sub" != -* && $COMP_CWORD -gt 2 ]]; then path="$path/$sub"; fi
     if [[ "$cmd" == "admin" && -n "$subsub" && "$subsub" != -* && $COMP_CWORD -gt 3 ]]; then
       path="$path/$subsub"
     fi
@@ -753,8 +755,9 @@ Register-ArgumentCompleter -Native -CommandName @('cdnpro') -ScriptBlock {
   if ($wordToComplete -like '-*') {
     $global = @('-p','--profile','--host','--user','--secret-key','-o','--output','--no-color','-v','--verbose','--on-behalf-of')
     $path = @($cmd)
-    if ($count -ge 3 -and $sub -and $sub -ne $wordToComplete) { $path += $sub }
-    if ($cmd -eq 'admin' -and $subsub -and $subsub -ne $wordToComplete) { $path += $subsub }
+    # Options typed so far are not command names and must not extend the path.
+    if ($count -ge 3 -and $sub -and $sub -notlike '-*' -and $sub -ne $wordToComplete) { $path += $sub }
+    if ($cmd -eq 'admin' -and $subsub -and $subsub -notlike '-*' -and $subsub -ne $wordToComplete) { $path += $subsub }
     $path = $path -join '/'
     $flags = switch ($path) {
 ${renderPowerShellFlagCases(root)}
