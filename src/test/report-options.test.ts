@@ -36,10 +36,23 @@ test('avg-edge-rtt offers the filters its spec declares', () => {
   assert.ok(!f.includes('--server-group'), 'avg-edge-rtt must not offer --server-group');
 });
 
-test('L7 summaries expose --report-range; other summaries do not', () => {
-  assert.ok(flags('report', 'l7-volume-summary').includes('--report-range'));
-  assert.ok(flags('report', 'l7-bandwidth-summary').includes('--report-range'));
-  assert.ok(!flags('report', 'edge-bandwidth-summary').includes('--report-range'));
+test('--report-range follows the spec: every report that declares it offers it', () => {
+  const withRange = [
+    'edge-bandwidth', 'edge-volume', 'edge-upload-volume', 'edge-requests', 'edge-status-codes',
+    'origin-volume', 'origin-requests', 'origin-status-codes', 'interm-volume', 'cpu-time',
+    'avg-edge-rtt', 'origin-fast-route-requests', 'origin-fast-route-volume', 'l7-volume',
+    'l7-bandwidth', 'edge-hostname-requests',
+    'edge-bandwidth-summary', 'edge-volume-summary', 'edge-requests-summary', 'edge-status-summary',
+    'origin-status-summary', 'cpu-summary', 'l7-volume-summary', 'l7-bandwidth-summary',
+    'edge-hostname-requests-summary',
+  ];
+  for (const op of withRange) {
+    assert.ok(flags('report', op).includes('--report-range'), `${op} offers --report-range`);
+  }
+});
+
+test('report logs does not offer --report-range (its spec entry does not declare it)', () => {
+  assert.ok(!flags('report', 'logs').includes('--report-range'));
 });
 
 test('--scheme help follows each endpoint\'s enum', () => {

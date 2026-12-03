@@ -560,7 +560,7 @@ cdnpro report edge-hostname-requests --from <date> --to <date> --type <granulari
 
 #### Summary reports
 
-Do not take `--type`. Most accept the same filters as time-series reports, plus `--group-by` (repeatable). The accepted `--group-by` values, the item limit, and whether `--scheme` allows `all` differ per endpoint; `cdnpro report <name> --help` lists them for that endpoint (they come from the API spec). The L7 summaries take `--hostname`, `--property-hostname`, `--content-code`, `--group-by`, and `--report-range`.
+Do not take `--type`. Most accept the same filters as time-series reports, plus `--group-by` (repeatable). The accepted `--group-by` values, the item limit, and whether `--scheme` allows `all` differ per endpoint; `cdnpro report <name> --help` lists them for that endpoint (they come from the API spec). Every summary report also accepts `--report-range` (the flag follows the API spec; `report logs` does not take it). The L7 summaries take `--hostname`, `--property-hostname`, `--content-code`, and `--group-by`.
 
 ```bash
 cdnpro report edge-bandwidth-summary --from <date> --to <date>

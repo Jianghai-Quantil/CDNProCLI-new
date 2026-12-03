@@ -6,7 +6,7 @@ import { handleError } from '../../errors';
 import { readBodyFile, validateRequestOrThrow } from '../../util';
 import { getExampleBody } from '../../../schema/synthesize';
 import { getSpec } from '../../../schema/loader';
-import { reportFilterOptions, reportSchemeOption, ReportFilterKind } from './time-series';
+import { reportFilterOptions, reportSchemeOption, declaresReportRange, ReportFilterKind } from './time-series';
 import {
   OptionMapping,
   REPORT_RANGE,
@@ -38,11 +38,6 @@ function groupBySpec(path: string): { values: string[]; maxItems?: number } | un
   const values = prop?.items?.enum;
   if (!prop || !Array.isArray(values)) return undefined;
   return { values: values.map(String), maxItems: prop.maxItems };
-}
-
-/** True when the operation declares the Report-Range header. */
-function declaresReportRange(path: string): boolean {
-  return (postOperation(path)?.parameters ?? []).some((p) => p.in === 'header' && p.name === 'Report-Range');
 }
 
 /**
