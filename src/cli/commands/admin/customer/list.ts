@@ -55,11 +55,8 @@ export function registerAdminCustomerListCommand(parent: Command): void {
 
       // Builds the query and rejects values outside the spec's enums (--status,
       // --sort-by, --sort-order); limit/offset are re-applied below after paging validation.
-      const { query } = buildRequestFromMapping(opts, ADMIN_CUSTOMER_LIST_OPTIONS, globals);
-
-      const reqOptions = {
-        ...(globals.verbose ? { verbose: globals.verbose } : {}),
-      };
+      // The mapped reqOptions carry --on-behalf-of, which GET /ngadmin/customers declares.
+      const { query, reqOptions } = buildRequestFromMapping(opts, ADMIN_CUSTOMER_LIST_OPTIONS, globals);
 
       const paging = resolveListPaging(opts, {
         resource: 'admin-customer',

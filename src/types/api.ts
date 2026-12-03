@@ -1005,12 +1005,7 @@ export interface paths {
         get: operations["get-ngadmin-customers-ID"];
         put?: never;
         post?: never;
-        /**
-         * Delete a customer
-         * @deprecated
-         * @description In the past, resellers could use this API to delete a child customer. This API has been deprecated. A reseller can instead disable a child customer by <a href="/apidocs/customer-management/patch-ngadmin-customers-id">updating the customer</a>'s configuration to remove its products and modifying its status to "suspended".
-         */
-        delete: operations["delete-ngadmin-customers-id"];
+        delete?: never;
         options?: never;
         head?: never;
         /**
@@ -6008,7 +6003,10 @@ export interface operations {
     "delete-cdn-certificates-certificateID-versions-version": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description If you are a reseller, you can use this header to specify the ID of a child customer. */
+                "On-Behalf-Of"?: string;
+            };
             path: {
                 /** @description Version of the certificate. It can be an integer representing the version like "2". */
                 version: string;
@@ -7678,7 +7676,10 @@ export interface operations {
     createPurge: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description If you are a reseller, you can use this header to specify the ID of a child customer. */
+                "On-Behalf-Of"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -9807,51 +9808,6 @@ export interface operations {
             };
         };
     };
-    "delete-ngadmin-customers-id": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Specify the ID of a child customer. The value can be <i>me</i> if you wish to retrieve or update your own settings. However, you cannot modify your own <i>configs</i> and <i>chinaBizInfo</i> fields. */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description The customer was deleted. */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description The customer could not be found. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        code?: string;
-                        message?: string;
-                    };
-                };
-            };
-            /** @description The customer could not be deleted because it is still configured with a product. <a href="/apidocs/customer-management/patch-ngadmin-customers-id">Update the customer</a> to remove the product before trying again. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        code?: string;
-                        message?: string;
-                    };
-                };
-            };
-        };
-    };
     "patch-ngadmin-customers-id": {
         parameters: {
             query?: never;
@@ -10313,7 +10269,10 @@ export interface operations {
                 /** @description Comma-separated list of regional offices of customers to return. A case insensitive search for the regional offices will be done.  You can specify a value ending with an asterisk character, '*', in which case all customers whose regional offices begin with the preceding characters will be returned. */
                 regionalOffices?: string;
             };
-            header?: never;
+            header?: {
+                /** @description If you are a reseller, you can use this header to specify the ID of a child customer. */
+                "On-Behalf-Of"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -16071,7 +16030,10 @@ export interface operations {
     "get-cdn-prefetches-prefetchTokens": {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description If you are a reseller, you can use this header to specify the ID of a child customer. */
+                "On-Behalf-Of"?: string;
+            };
             path?: never;
             cookie?: never;
         };
