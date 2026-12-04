@@ -4,9 +4,9 @@ A TypeScript-based command-line interface and programmable library for the [CDN 
 
 ## Features
 
-- Full coverage of CDN Pro REST APIs: properties, certificates, deployments, edge hostnames, cache operations, reports, and more
+- Broad coverage of the CDN Pro REST API: properties, certificates, deployments, edge hostnames, cache operations, reports, and more
 - Profile-based credential management (multiple environments/accounts)
-- Auto-detects output format: human-readable tables in interactive terminals for `list` commands, JSON when piped
+- Auto-detects output format for API commands: human-readable tables in interactive terminals for `list` commands, JSON when piped
 - `--wait` flag on async operations (deploys, validations, purges, prefetches) polls until completion
 - OpenAPI schema introspection via `cdnpro schema` — useful for AI agents and tooling
 - Shell completion for bash, zsh, fish, and PowerShell
@@ -58,8 +58,9 @@ cdnpro auth login
 
 cdnpro auth login --profile staging
 # Saves or overwrites the profile named "staging".
-# The first profile you save is marked (default). A later named profile is not;
-# the existing default stays until you switch it.
+# The first profile you save is marked (default). Later profiles are not, except
+# that saving the profile literally named "default" makes it the default.
+# Otherwise the existing default stays until you switch it.
 ```
 
 Running login again for an existing name overwrites that profile's host, username, and secret key. It does not ask for confirmation.
@@ -154,8 +155,8 @@ accepted values or expected format.
 
 | Format | When used | Description |
 |---|---|---|
-| `table` | `list` commands in interactive TTY (default) | Human-readable ASCII table |
-| `json` | Piped/non-TTY (default), and all non-list commands | Single JSON envelope |
+| `table` | API `list` commands in interactive TTY (default) | Human-readable ASCII table |
+| `json` | Piped/non-TTY (default), and API commands that are not lists | Single JSON envelope (lists add `meta`) |
 | `jsonl` | Explicit `--output jsonl` | One JSON object per line (streaming) |
 
 Machine output uses one top-level shape: `{"data": ...}` on success and `{"error": ...}` on
@@ -165,13 +166,23 @@ to stdout for `--output json`/`jsonl` and whenever stdout is not a terminal; wit
 — or a TTY and no explicit `--output` — they print a human message to stderr and leave stdout
 empty.
 
+List responses also include a `meta` object, for example
+`{"data": [...], "meta": {"total": 42, "limit": 10, "offset": 0}}`. `lastModified` is present when
+the API returns that header, and `admin apicall list` reports `hasMore`.
+
+`cdnpro auth`, `cdnpro update`, and `cdnpro completion` are not API commands: they print human
+text or a script and ignore `--output`.
+
 ### Pagination and `--all`
 
-List commands accept `--limit <n>` and `--offset <n>`. `--all` walks every page and emits
-JSONL:
+Paginated list commands accept `--limit <n>` and `--offset <n>`. The reference-data lists
+(`isp`, `client-region`, `shield`, `log-aggregation-point`, `staging-server`, `public-ip`,
+`origin-fast-route-ip`) return one complete result and take neither flag nor `--all`.
+`--all` walks every page and emits JSONL:
 
-- `--limit` sets the page size (default 100 with `--all`, 10 otherwise). It is validated against
-  the API's declared maximum and rejected with exit code 4 if it exceeds it.
+- `--limit` sets the page size (default 100 with `--all`, 10 otherwise; `admin apicall list`
+  defaults to 100 in both modes). It is validated against the API's declared maximum and
+  rejected with exit code 4 if it exceeds it.
 - `--offset` is the starting offset (default 0).
 - `--max-pages <n>` bounds the number of requests (default 10, maximum 50; exit code 4 outside
   that range). It requires `--all`.
@@ -185,6 +196,27 @@ JSONL:
 - `admin apicall list` uses cursor pagination (`before`): it starts from `--before` when supplied
   and continues from the last item's `apiRequestId`. A missing or non-advancing cursor is an
   error (exit code 1).
+
+### Exit Codes
+
+Errors exit with a code identifying the failure class. With `json`/`jsonl` output the error is also
+written to stdout as `{"error": {"code": ..., "message": ...}}`; with table/TTY output it goes to
+stderr.
+
+| Code | Meaning |
+|---|---|
+| 0 | Success |
+| 1 | General error, task failure, or aborted confirmation |
+| 2 | Authentication error (HTTP 401) |
+| 3 | Not found (HTTP 404) |
+| 4 | Validation error (bad flag value or request body) |
+| 5 | Forbidden (HTTP 403) |
+| 6 | Rate limited (HTTP 429) |
+| 7 | Server error (HTTP 5xx) |
+| 8 | Timeout (including the `--wait` deadline) |
+| 9 | Configuration error (missing/partial credentials, unknown profile) |
+| 10 | Precondition failed (HTTP 412, e.g. `--if-unmodified-since`) |
+| 11 | Incomplete (`--all` stopped at `--max-pages`) |
 
 ## Commands
 
@@ -202,13 +234,16 @@ JSONL:
 - **`--file` is exclusive.** `--file` supplies the whole request body. Combining it with flags that
   build body content (for example `purge create --file p.json --url ...`) is an error (exit code 4)
   instead of silently ignoring one of them. Flags that map to query parameters or headers still apply.
+- **`--example` on create/update commands.** Most create/update commands accept `--example` to print
+  a schema-based request body and exit, including secrets, webhooks, log configs, log aggregation
+  points, annotations, API permissions, and admin resources.
 - **Terminal output is sanitized.** In table output, control characters in API-supplied text are shown
   as `\xNN` escapes so they cannot manipulate your terminal. JSON/JSONL output is unaffected.
 
 ### Properties
 
 ```bash
-cdnpro property list [--search <keyword>] [--target <staging|production>]
+cdnpro property list [--search <keyword>] [--target <all|staging|production>]
                      [--has-config <value>] [--sort-by <field>]
                      [--sort-order <asc|desc>] [--limit <n>] [--offset <n>]
                      [--report-range <scope>] [--all]
@@ -253,7 +288,7 @@ cdnpro cert update <id> [--name <name>] [--file <path>] [--example]
                         # Upload mode, self-signed mode, CA-only mode:
                         # same flags as `cert create`
 cdnpro cert delete <id>
-cdnpro cert download-csr <id> [--dcv <provider>] [--out <file>]
+cdnpro cert download-csr <id> [--dcv <provider>] [--out <file>]   # prints to stdout without --out
 ```
 
 `cert create` and `cert update` support three mutually exclusive creation modes plus `--file`:
@@ -525,7 +560,7 @@ cdnpro shield get <id>                              # Origin shield locations
 cdnpro staging-server list            # Staging servers
 cdnpro public-ip list                 # Public IPs
 cdnpro origin-fast-route-ip list      # Origin fast-route IPs
-cdnpro ip-details lookup --file <path>            # IP geolocation details
+cdnpro ip-details lookup --file <path>            # IP geolocation details (--file required)
 ```
 
 `public-ip list` and `origin-fast-route-ip list` merge IPv4 and IPv6 ranges into
@@ -533,7 +568,7 @@ cdnpro ip-details lookup --file <path>            # IP geolocation details
 
 ### Reports
 
-All report commands require `--from` and `--to` (RFC 3339 UTC dates).
+All report commands require `--from` and `--to` (RFC 3339 UTC dates). Every report command also accepts `--file <path>` to pass the full filter body as JSON, and `--example` to print a schema-based example body and exit.
 
 #### Time-series reports
 
@@ -636,6 +671,8 @@ cdnpro admin apicall counts [--from <date>] [--to <date>]
 cdnpro admin apicall get <id>
 ```
 
+`admin apicall counts` defaults `--from` to 24 hours ago and `--to` to now.
+
 ### Schema Introspection
 
 Inspect the OpenAPI schema for any operation — useful when building automation or working with AI tools:
@@ -651,7 +688,7 @@ The output is a JSON object describing the request and response interface for th
 - **Request body schema** — JSON Schema of the request body (for POST/PATCH/PUT)
 - **Query parameters** — each parameter annotated with `cliFlag`, `required`, `default`, etc.
 - **Request headers** — each header annotated with `cliFlag`, `values`, `description`
-- **`bodyCliFlags`** — CLI flags that map to properties in the request body (e.g. `--hostname` → `filters.hostnames` for report commands). Each entry includes the flag name, dot-notation body path, whether it is repeatable, and its description.
+- **`bodyCliFlags`** — CLI flags that map to properties in the request body (e.g. `--hostname` → `filters.hostnames` for report commands). It is keyed by the dot-notation body path; each entry gives the flag name, whether it is repeatable, and its description.
 - **Response schema** — JSON Schema of the successful response body
 
 This gives AI agents and users a complete picture of every CLI flag available for the operation and exactly where each flag maps in the API request (query string, header, or body).
@@ -661,14 +698,17 @@ This gives AI agents and users a complete picture of every CLI flag available fo
 $ cdnpro schema report edge-bandwidth
 ```
 
-Example output for a time-series report showing `cliFlag` on query parameters and `bodyCliFlags` for filter options that map into the request body:
+Abridged example output for a time-series report (the request-body `schema` is omitted). It shows `cliFlag` on query parameters and `bodyCliFlags` for filter options that map into the request body:
 
 ```json
 {
-  "operation": "getBandwidthReport",
+  "operation": "getEdgeBandwidth",
   "method": "POST",
   "path": "/cdn/report/bandwidth",
+  "direction": "both",
   "request": {
+    "required": true,
+    "contentType": "application/json",
     "queryParameters": {
       "startdate": { "type": "string", "cliFlag": "--from", "required": true, "description": "Start date (RFC 3339 UTC)" },
       "enddate":   { "type": "string", "cliFlag": "--to",   "required": true, "description": "End date (RFC 3339 UTC)" },
@@ -722,7 +762,7 @@ Example output for a time-series report showing `cliFlag` on query parameters an
 ```bash
 cdnpro update             # Check for a newer version and install it
 cdnpro update --check     # Check only; exit 1 if an update is available (useful in CI)
-cdnpro update --yes       # Update without a confirmation prompt
+cdnpro update -y, --yes   # Update without a confirmation prompt
 ```
 
 `cdnpro update` detects how the package was installed and runs the right command automatically:
@@ -735,7 +775,7 @@ cdnpro update --yes       # Update without a confirmation prompt
 | `pnpm add cdnpro-cli` (local) | `pnpm add cdnpro-cli@latest` in project root |
 | `npx cdnpro-cli ...` | No update needed — npx always fetches the latest |
 
-When a newer version is available, a one-line notice is printed to stderr after any command completes (interactive terminals only, checked at most once per 24 hours):
+When a newer version is available, a one-line notice is printed to stderr after a command completes. The registry check runs in the background at most once per 24 hours in interactive terminals, so the notice usually appears on the next command:
 
 ```
 Notice: cdnpro-cli 2.1.0 is available (you have 2.0.0). Run `cdnpro update` to upgrade.
@@ -810,13 +850,14 @@ The CDN Pro API contract lives in the [docs-content-cdn](https://github.com/mile
 | **Packaged artifact** | `dist/` loads the spec at runtime with `require('../../openapi.json')` (it is **not** embedded in `dist/`), so the downloaded file must sit at the package root. `package.json` `files` lists it, so it ships in the published package | `npm pack` / `npm publish` |
 | **Baseline pin** | `openapi.lock.json` records the docs commit and sha256; the fetch script installs exactly that revision and verifies its hash | `openapi.lock.json` |
 
-The spec is loaded once and cached in memory the first time any schema function is called; subsequent calls within the same process reuse the cached object.
+The spec is loaded once per process (as a module import) and reused for every schema function call.
 
 ### Getting and refreshing the spec
 
 | Command | What it does |
 |---|---|
-| `npm run build` / `npm run dev` | Installs the locked spec if needed, regenerates types, then builds. No network when `openapi.json` already matches the lock. |
+| `npm run build` | Installs the locked spec if needed, regenerates types, then builds. No network when `openapi.json` already matches the lock. |
+| `npm run dev` | Installs the locked spec if needed, then runs the CLI from source with `tsx` (no type regeneration or build). |
 | `npm run fetch:spec` | Install the locked spec (no network if the hash matches; hash-verified otherwise). |
 | `npm run fetch:spec -- --force` | Re-download the locked spec even when the local copy already matches. |
 | `npm run spec:check` | Offline: verify `openapi.json` matches `openapi.lock.json`. |
