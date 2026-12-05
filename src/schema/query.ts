@@ -72,6 +72,7 @@ export const OPERATION_MAP: Record<string, { method: string; path: string }> = {
   'report.origin-status-codes':           { method: 'post',   path: '/cdn/report/statusCodeDetailsOrigin' },
   'report.interm-volume':                  { method: 'post',   path: '/cdn/report/volInterm' },
   'report.cpu-time':                       { method: 'post',   path: '/cdn/report/cpuTime' },
+  'report.avg-edge-rtt':                   { method: 'post',   path: '/cdn/report/avgEdgeRtt' },
   'report.origin-fast-route-requests':     { method: 'post',   path: '/cdn/report/fastOriginReq' },
   'report.origin-fast-route-volume':       { method: 'post',   path: '/cdn/report/fastOriginVol' },
   'report.l7-volume':                      { method: 'post',   path: '/cdn/report/volL7' },
@@ -149,6 +150,7 @@ export const OPERATION_MAP: Record<string, { method: string; path: string }> = {
   'admin-api-account.update':      { method: 'patch',  path: '/ngadmin/apiAccounts/{id}' },
   'admin-api-account.delete':      { method: 'delete', path: '/ngadmin/apiAccounts/{id}' },
   'admin-apicall.list':            { method: 'get',    path: '/ngadmin/apicalls' },
+  'admin-apicall.counts':          { method: 'get',    path: '/ngadmin/apicalls/counts' },
   'admin-apicall.get':             { method: 'get',    path: '/ngadmin/apicalls/{id}' },
 };
 

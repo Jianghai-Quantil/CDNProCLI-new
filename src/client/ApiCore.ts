@@ -2,6 +2,7 @@ import * as https from 'https';
 import * as http from 'http';
 import * as zlib from 'zlib';
 import * as crypto from 'crypto';
+import { formatForLog } from './redact';
 
 export interface ServerInfo {
   host: string;
@@ -9,6 +10,8 @@ export interface ServerInfo {
   secretKey: string;
   family?: 4 | 6;
   scheme?: 'http' | 'https';
+  /** Override the default port for the scheme (mainly for tests and proxies). */
+  port?: number;
 }
 
 export interface RequestOptions {
@@ -51,11 +54,41 @@ export interface RawResponse<T = unknown> {
 
 interface ApiError extends Error {
   body?: unknown;
+  code?: string;
   ctx?: ResponseContext;
+}
+
+/** A caller-supplied value the client refuses to put in a request (checked before any I/O). */
+export class InvalidArgumentError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'InvalidArgumentError';
+  }
+}
+
+/**
+ * Encode a caller-supplied value for use as ONE path segment. encodeURIComponent
+ * neutralises '/', '?', '#' and '%', but leaves '.' alone, so '..' would still
+ * climb a directory ("/cdn/certificates/../versions/1"). Empty values and the
+ * dot segments are rejected outright.
+ */
+export function pathSegment(value: string | number, name = 'id'): string {
+  if (value === undefined || value === null || value === '') throw new InvalidArgumentError(`${name} is required`);
+  const text = String(value);
+  if (text === '.' || text === '..') throw new InvalidArgumentError(`${name} must not be "." or ".."`);
+  return encodeURIComponent(text);
 }
 
 function isPlainObject(v: unknown): v is Record<string, unknown> {
   return v != null && typeof v === 'object' && !Array.isArray(v);
+}
+
+/**
+ * Verbose diagnostics are written to stderr so they never corrupt piped data
+ * output, and payloads are redacted so credentials do not reach logs.
+ */
+function verboseLog(message: string): void {
+  process.stderr.write(message + '\n');
 }
 
 function encodeQuery(query: Record<string, string | number | boolean | string[]>): string {
@@ -79,6 +112,11 @@ function withQuery(path: string, query?: Record<string, string | number | boolea
   if (path.includes('?')) return `${path}&${qs.slice(1)}`;
   return `${path}${qs}`;
 }
+
+const IDEMPOTENT_METHODS = new Set(['GET', 'HEAD', 'OPTIONS', 'PUT', 'DELETE']);
+
+/** Methods whose requests the server requires to be framed with Content-Length. */
+const FRAMED_METHODS = new Set(['POST', 'PUT', 'PATCH']);
 
 interface AgentPool {
   http: http.Agent;
@@ -173,7 +211,7 @@ export class ApiCore {
         Authorization: `Basic ${authData}`,
         Date: dateStr,
         'Accept-Encoding': 'gzip',
-        'User-Agent': 'CDNProCLI-js/2.0',
+        'User-Agent': 'CDNPro-CLI-js/2.0',
       },
       timeout: 10000,
       abortOnError: true,
@@ -181,6 +219,8 @@ export class ApiCore {
     };
 
     if (serverInfo.family) out.family = serverInfo.family;
+    if (serverInfo.scheme) out.scheme = serverInfo.scheme;
+    if (serverInfo.port) out.port = serverInfo.port;
 
     if (options) {
       if (options.noCache === true) out.headers['Cache-Control'] = 'no-cache';
@@ -215,9 +255,9 @@ export class ApiCore {
 
     if (options.verbose > 1) {
       const portPart = options.port ? `:${options.port}` : '';
-      console.log(options.method, `${schemeStr}://${options.hostname}${portPart}${options.path}`);
-      console.log(options.headers);
-      if (body) console.log(body, '\n');
+      verboseLog(`${options.method} ${schemeStr}://${options.hostname}${portPart}${options.path}`);
+      verboseLog(formatForLog(options.headers));
+      if (body) verboseLog(formatForLog(body) + '\n');
     }
 
     const doRequest = (): Promise<RawResponse> => new Promise((resolve, reject) => {
@@ -231,29 +271,68 @@ export class ApiCore {
             (res.socket as unknown as tls.TLSSocket).getPeerCertificate?.();
         }
 
-        const statusOk = res.statusCode === 200 || res.statusCode === 201 || res.statusCode === 204;
+        // A peer that drops the connection after the headers but before the body
+        // is complete (proxy idle timeout, load-balancer reset) emits
+        // 'aborted'/'close' — not 'error' — and the 30s socket timeout no longer
+        // applies once the socket is gone. Without these handlers the promise
+        // never settles and the CLI hangs forever.
+        let settled = false;
+        const settle = (fn: () => void) => {
+          if (settled) return;
+          settled = true;
+          fn();
+        };
+        const failResponse = (err: ApiError) => settle(() => {
+          err.ctx = ctx as ResponseContext;
+          reject(err);
+        });
+        const abortedError = (): ApiError => {
+          const err: ApiError = new Error(
+            `Connection closed before the response completed (${options.method} ` +
+              `${options.hostname}${options.path ?? ''})`,
+          );
+          // Same code as a reset socket, so the idempotent-method retry above applies.
+          err.code = 'ECONNRESET';
+          return err;
+        };
+
+        res.on('aborted', () => failResponse(abortedError()));
+        res.on('error', (err: Error) => failResponse(err as ApiError));
+        res.on('close', () => {
+          if (!res.complete) failResponse(abortedError());
+        });
+
+        const statusOk =
+          typeof res.statusCode === 'number' &&
+          res.statusCode >= 200 &&
+          res.statusCode < 300;
 
         let uncomp: zlib.Gunzip | zlib.BrotliDecompress | null = null;
         const ce = res.headers['content-encoding'];
         if (ce === 'br') uncomp = zlib.createBrotliDecompress();
         else if (ce === 'gzip') uncomp = zlib.createGunzip();
 
-        let data = '';
+        // Collect raw bytes and decode once at the end: converting each chunk to a
+        // string separately corrupts multi-byte UTF-8 characters split across chunks.
+        const chunks: Buffer[] = [];
         let len = 0;
+        let data = '';
 
         const finalProc = () => {
           const resTime = Date.now();
+          const decoded = Buffer.concat(chunks);
+          data = decoded.toString('utf8');
           ctx.times!.finish = resTime;
-          ctx.bodyBytes = { raw: len, decoded: data.length };
+          ctx.bodyBytes = { raw: len, decoded: decoded.length };
 
           if (options.verbose > 0) {
             const headerSec = (hdrTime - stime) / 1000;
             const totalSec = (resTime - stime) / 1000;
-            console.log(
+            verboseLog(
               `hdrTime ${headerSec}s, total ${totalSec}s, got status ${res.statusCode} w/ ${len} => ${data.length} bytes from ${options.method} ${options.hostname}${options.path}`,
             );
             if (options.verbose > 1 && statusOk === false) {
-              console.log(data);
+              verboseLog(formatForLog(data));
             }
           }
 
@@ -268,20 +347,20 @@ export class ApiCore {
           }
 
           if (statusOk || options.abortOnError !== true) {
-            resolve({ obj, ctx: ctx as ResponseContext });
+            settle(() => resolve({ obj, ctx: ctx as ResponseContext }));
             return;
           }
 
           const err: ApiError = new Error(`Status code is ${res.statusCode}, not 200/201/204`);
           err.body = obj;
           err.ctx = ctx as ResponseContext;
-          reject(err);
+          settle(() => reject(err));
         };
 
         res.on('data', (chunk: Buffer) => {
           len += chunk.length;
           if (uncomp) uncomp.write(chunk);
-          else data += chunk;
+          else chunks.push(chunk);
         });
 
         res.on('end', () => {
@@ -290,8 +369,9 @@ export class ApiCore {
         });
 
         if (uncomp) {
-          uncomp.on('data', (chunk: Buffer) => { data += chunk; });
+          uncomp.on('data', (chunk: Buffer) => { chunks.push(chunk); });
           uncomp.on('end', finalProc);
+          uncomp.on('error', (err: Error) => failResponse(err as ApiError));
         }
       });
 
@@ -317,8 +397,10 @@ export class ApiCore {
 
       request.setTimeout(30000, () => {
         const err: ApiError = new Error('Request timed out after 30 seconds.');
+        err.code = 'ETIMEDOUT';
         err.ctx = ctx as ResponseContext;
         reject(err);
+        request.destroy();
       });
 
       if (body !== undefined && body !== null) request.write(body);
@@ -329,9 +411,12 @@ export class ApiCore {
       return await doRequest();
     } catch (err) {
       const code = (err as NodeJS.ErrnoException).code;
-      if (code === 'ECONNRESET' || code === 'EPIPE') {
+      // Only replay requests that are safe to repeat. A reset after the server
+      // accepted a POST/PATCH may mean it was already processed; retrying could
+      // create a second deployment, purge, or certificate.
+      if ((code === 'ECONNRESET' || code === 'EPIPE') && IDEMPOTENT_METHODS.has(options.method.toUpperCase())) {
         if (options.verbose > 0) {
-          console.log(`Socket error (${code}), retrying with fresh connection…`);
+          verboseLog(`Socket error (${code}), retrying with fresh connection…`);
         }
         this._resetAgents();
         options.agent = (options.scheme === 'http' ? this._agents!.http : this._agents!.https);
@@ -361,6 +446,21 @@ export class ApiCore {
 
     options.method = method;
     options.path = withQuery(path, merged.query);
+
+    // The CDN Pro gateway answers 411 when a POST/PUT/PATCH has no body: it
+    // rejects both a missing body and Content-Length: 0. Body-less writes (e.g.
+    // report endpoints whose filter body is optional) therefore send "{}", and
+    // so do values that would frame an empty request ("", a zero-length Buffer).
+    // `null` counts as missing too: every operation in the pinned spec declares a
+    // requestBody and none allows JSON null, so there is no payload it could mean.
+    const bodyIsEmpty =
+      merged.body === undefined ||
+      merged.body === null ||
+      merged.body === '' ||
+      (Buffer.isBuffer(merged.body) && merged.body.length === 0);
+    if (bodyIsEmpty && FRAMED_METHODS.has(method.toUpperCase())) {
+      merged.body = {};
+    }
 
     if (merged.headers) {
       options.headers = { ...options.headers, ...merged.headers };

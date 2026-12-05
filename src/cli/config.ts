@@ -1,10 +1,11 @@
-import Conf from 'conf';
+import * as fs from 'fs';
 import * as readline from 'readline';
 import { ServerInfo } from '../client/ApiCore';
 import { CliError } from './errors';
+import { JsonStore } from './json-store';
 import { isKeychainAvailable, warnKeychainUnavailable, getSecret, setSecret, deleteSecret } from './keychain';
 
-/** Shape stored in the conf JSON file — never contains the secret key. */
+/** Shape stored in config.json — never contains the secret key. */
 export interface StoredProfile {
   host: string;
   user: string;
@@ -30,45 +31,67 @@ export interface GlobalOptions {
   user?: string;
   secretKey?: string;
   output?: string;
-  noColor?: boolean;
+  /** Commander's name for --no-color: false when the flag was passed. */
+  color?: boolean;
   verbose?: number;
   onBehalfOf?: string;
 }
 
-// conf@9 stores data at ~/.config/cdnpro/config.json (Linux/macOS)
-// or %APPDATA%\cdnpro\config.json (Windows).
-const store = new Conf<CdnProConfig>({
-  projectName: 'cdnpro',
-  defaults: {
-    defaultProfile: 'default',
-    profiles: {},
-  },
+// config.json in the "cdnpro-nodejs" directory (see configDirectory in json-store.ts).
+const store = new JsonStore<CdnProConfig>('config', {
+  defaultProfile: 'default',
+  profiles: {},
 });
 
 export async function resolveCredentials(globalOpts: GlobalOptions): Promise<ServerInfo> {
-  // 1. Explicit CLI flags (all three required together)
-  if (globalOpts.host && globalOpts.user && globalOpts.secretKey) {
+  // 1. Explicit CLI flags (all three required together). A partial set is an
+  //    error: silently falling back to a saved profile would run the command
+  //    against a different account or host than the caller asked for, and
+  //    merging would send the profile's user and signature to an arbitrary host.
+  const flagCount = [globalOpts.host, globalOpts.user, globalOpts.secretKey].filter(Boolean).length;
+  if (flagCount === 3) {
     return {
-      host: globalOpts.host,
-      user: globalOpts.user,
-      secretKey: globalOpts.secretKey,
+      host: globalOpts.host!,
+      user: globalOpts.user!,
+      secretKey: globalOpts.secretKey!,
     };
   }
-
-  // 2. Environment variables (all three required together)
-  if (process.env['CDNPRO_HOST'] && process.env['CDNPRO_USER'] && process.env['CDNPRO_SECRETKEY']) {
-    return {
-      host: process.env['CDNPRO_HOST'],
-      user: process.env['CDNPRO_USER'],
-      secretKey: process.env['CDNPRO_SECRETKEY'],
-    };
+  if (flagCount > 0) {
+    throw new CliError(
+      'CONFIG_ERROR',
+      '--host, --user, and --secret-key must be supplied together; to use a saved profile, omit all three.',
+    );
   }
 
-  // 3. Profile: CLI flag > env var > stored default
-  const profileName =
-    globalOpts.profile ??
-    process.env['CDNPRO_PROFILE'] ??
-    store.get('defaultProfile');
+  // 2. Environment variables (all three required together). A named profile —
+  //    --profile or CDNPRO_PROFILE — is a more specific request than ambient
+  //    credentials, so it wins over the environment trio.
+  const requestedProfile =
+    globalOpts.profile ?? (process.env['CDNPRO_PROFILE'] || undefined);
+  const envCount = ['CDNPRO_HOST', 'CDNPRO_USER', 'CDNPRO_SECRETKEY'].filter((k) => process.env[k]).length;
+  if (requestedProfile === undefined) {
+    if (envCount === 3) {
+      return {
+        host: process.env['CDNPRO_HOST']!,
+        user: process.env['CDNPRO_USER']!,
+        secretKey: process.env['CDNPRO_SECRETKEY']!,
+      };
+    }
+    if (envCount > 0) {
+      process.stderr.write(
+        'Warning: CDNPRO_HOST, CDNPRO_USER and CDNPRO_SECRETKEY must all be set to be used; ' +
+          'ignoring the partial set and falling back to a saved profile.\n',
+      );
+    }
+  } else if (envCount === 3) {
+    process.stderr.write(
+      `Warning: ignoring CDNPRO_HOST, CDNPRO_USER and CDNPRO_SECRETKEY because profile ` +
+        `"${requestedProfile}" was selected.\n`,
+    );
+  }
+
+  // 3. Profile: CLI flag > CDNPRO_PROFILE > stored default
+  const profileName = requestedProfile ?? store.get('defaultProfile');
 
   const profiles = store.get('profiles') ?? {};
   const profile = profiles[profileName];
@@ -111,10 +134,24 @@ export async function saveProfile(name: string, profile: Profile): Promise<void>
     profiles[name] = { host: profile.host, user: profile.user };
   } else {
     warnKeychainUnavailable();
+    // Drop any keychain entry left by an earlier save: resolveCredentials prefers
+    // the keychain, so a stale one would shadow the secret saved here.
+    await deleteSecret(name);
     profiles[name] = { host: profile.host, user: profile.user, secretKey: profile.secretKey };
   }
 
   store.set('profiles', profiles);
+
+  // The file may now hold a plaintext secret; keep it owner-only. The store keeps
+  // the mode of an existing file when it rewrites it, so setting it once is
+  // enough. (Windows ignores POSIX modes.)
+  if (profiles[name].secretKey !== undefined && process.platform !== 'win32') {
+    try {
+      fs.chmodSync(store.path, 0o600);
+    } catch {
+      process.stderr.write(`Warning: could not restrict permissions on ${store.path}; chmod it to 600.\n`);
+    }
+  }
 }
 
 export async function deleteProfile(name: string): Promise<void> {
@@ -137,11 +174,30 @@ export function setDefaultProfile(name: string): void {
 }
 
 /**
+ * readline and raw-mode keypress capture leave stdin referenced. An interactive
+ * terminal — Git Bash included — never sends EOF, so the process stays running
+ * after the answers are in and later keystrokes never reach the shell.
+ * resume() does not undo unref(), so each new prompt must ref() again.
+ */
+function releaseStdin(): void {
+  const stdin = process.stdin as NodeJS.ReadStream;
+  if (typeof stdin.setRawMode === 'function' && stdin.isRaw) {
+    stdin.setRawMode(false);
+  }
+  stdin.pause();
+  stdin.unref();
+}
+
+/**
  * Prompt for input.
  * - silent=true  : mask typed characters with '*' (for secret keys)
  * - defaultValue : shown as [default] in the prompt; returned when the user presses Enter with no input
  */
 export function promptInput(question: string, silent = false, defaultValue?: string): Promise<string> {
+  const stdin = process.stdin as NodeJS.ReadStream;
+  stdin.ref();
+  stdin.resume();
+
   const displayQuestion = defaultValue
     ? `${question} [${defaultValue}]: `
     : `${question}: `;
@@ -150,23 +206,20 @@ export function promptInput(question: string, silent = false, defaultValue?: str
     if (silent) {
       process.stdout.write(displayQuestion);
 
-      const isTTY = (process.stdin as NodeJS.ReadStream).isTTY;
+      const isTTY = stdin.isTTY;
 
       if (isTTY) {
         // TTY mode: intercept keypresses and echo '*' for each character typed.
-        // Resume stdin in case a prior readline.createInterface call paused it.
-        process.stdin.resume();
-        readline.emitKeypressEvents(process.stdin);
-        (process.stdin as NodeJS.ReadStream).setRawMode!(true);
+        readline.emitKeypressEvents(stdin);
+        stdin.setRawMode!(true);
 
         let answer = '';
 
         const onKeypress = (_char: string, key: readline.Key) => {
           if (key.name === 'return' || key.name === 'enter') {
-            (process.stdin as NodeJS.ReadStream).setRawMode!(false);
-            process.stdin.removeListener('keypress', onKeypress);
-            process.stdin.pause();
+            stdin.removeListener('keypress', onKeypress);
             process.stdout.write('\n');
+            releaseStdin();
             resolve(answer);
           } else if (key.name === 'backspace') {
             if (answer.length > 0) {
@@ -174,7 +227,9 @@ export function promptInput(question: string, silent = false, defaultValue?: str
               process.stdout.write('\b \b');
             }
           } else if (key.ctrl && key.name === 'c') {
-            (process.stdin as NodeJS.ReadStream).setRawMode!(false);
+            if (typeof stdin.setRawMode === 'function' && stdin.isRaw) {
+              stdin.setRawMode(false);
+            }
             process.exit(0);
           } else if (key.sequence && !key.ctrl && !key.meta && key.sequence.length === 1) {
             answer += key.sequence;
@@ -182,23 +237,26 @@ export function promptInput(question: string, silent = false, defaultValue?: str
           }
         };
 
-        process.stdin.on('keypress', onKeypress);
+        stdin.on('keypress', onKeypress);
       } else {
-        // Non-TTY (piped input): read silently without echo.
-        const rl = readline.createInterface({ input: process.stdin, terminal: false });
+        // Non-TTY (piped input, or Git Bash when Node does not see a console):
+        // read silently without echo.
+        const rl = readline.createInterface({ input: stdin, terminal: false });
         rl.once('line', (line) => {
           process.stdout.write('\n');
           rl.close();
+          releaseStdin();
           resolve(line);
         });
       }
     } else {
       const rl = readline.createInterface({
-        input: process.stdin,
+        input: stdin,
         output: process.stdout,
       });
       rl.question(displayQuestion, (answer) => {
         rl.close();
+        releaseStdin();
         resolve(answer.trim() ? answer : (defaultValue ?? answer));
       });
     }

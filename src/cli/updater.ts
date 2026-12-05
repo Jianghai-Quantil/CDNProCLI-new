@@ -10,7 +10,7 @@ import * as https from 'https';
 import * as fs from 'fs';
 import * as path from 'path';
 import { execSync, spawn } from 'child_process';
-import Conf from 'conf';
+import { JsonStore } from './json-store';
 
 // ---------------------------------------------------------------------------
 // Types
@@ -63,16 +63,12 @@ export { CURRENT_VERSION };
 // Cache: check at most once per 24 hours per install.
 const CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000;
 
-const notifierStore = new Conf<{
+const notifierStore = new JsonStore<{
   lastCheckTime: number;
   latestKnownVersion: string;
-}>({
-  projectName: 'cdnpro',
-  configName: 'update-notifier',
-  defaults: {
-    lastCheckTime: 0,
-    latestKnownVersion: '',
-  },
+}>('update-notifier', {
+  lastCheckTime: 0,
+  latestKnownVersion: '',
 });
 
 // ---------------------------------------------------------------------------
@@ -116,15 +112,81 @@ export function fetchLatestVersion(): Promise<string> {
 // Version comparison (semver — no dependency)
 // ---------------------------------------------------------------------------
 
-/** Returns true when `candidate` is strictly greater than `current`. */
+interface ParsedVersion {
+  /** Major, minor and patch as normalised digit strings (no leading zeros). */
+  core: [string, string, string];
+  /** Dot-separated pre-release identifiers; empty for a release. */
+  pre: string[];
+}
+
+/** Strip leading zeros from a digit string, keeping a lone "0". */
+function normalizeDigits(digits: string): string {
+  return digits.replace(/^0+(?=\d)/, '');
+}
+
+/**
+ * Compare two non-negative integers given as digit strings. Longer means
+ * larger once leading zeros are gone; equal lengths compare lexicographically.
+ * Going through Number() would round anything above 2^53 and call distinct
+ * values equal.
+ */
+function compareDigits(a: string, b: string): number {
+  const left = normalizeDigits(a);
+  const right = normalizeDigits(b);
+  if (left.length !== right.length) return left.length > right.length ? 1 : -1;
+  if (left === right) return 0;
+  return left > right ? 1 : -1;
+}
+
+/** Parse `1.2.3`, `v1.2.3` or `1.2.3-beta.1`; build metadata is ignored. */
+function parseVersion(value: string): ParsedVersion {
+  const withoutBuild = value.trim().replace(/^v/i, '').split('+')[0] ?? '';
+  const [core = '', ...rest] = withoutBuild.split('-');
+  // A missing or non-numeric part counts as 0, as parseInt(n, 10) || 0 did.
+  const parts = core.split('.').map((n) => normalizeDigits(/^\d+/.exec(n)?.[0] ?? '0'));
+  return {
+    core: [parts[0] ?? '0', parts[1] ?? '0', parts[2] ?? '0'],
+    pre: rest.length > 0 ? rest.join('-').split('.') : [],
+  };
+}
+
+/**
+ * Returns true when `candidate` is strictly greater than `current`, using
+ * semver precedence: a pre-release sorts before its release (`2.0.0-beta.1`
+ * < `2.0.0`) and numeric identifiers compare numerically (`beta.2` < `beta.10`),
+ * at any magnitude.
+ */
 export function isNewer(current: string, candidate: string): boolean {
-  const parse = (v: string) =>
-    v.replace(/^v/, '').split('.').map((n) => parseInt(n, 10) || 0);
-  const [cMaj, cMin, cPat] = parse(current);
-  const [lMaj, lMin, lPat] = parse(candidate);
-  if (lMaj !== cMaj) return lMaj > cMaj;
-  if (lMin !== cMin) return lMin > cMin;
-  return lPat > cPat;
+  const a = parseVersion(current);
+  const b = parseVersion(candidate);
+
+  for (let i = 0; i < 3; i += 1) {
+    const order = compareDigits(a.core[i], b.core[i]);
+    if (order !== 0) return order < 0;
+  }
+
+  // Same version: a release outranks any pre-release of it.
+  if (a.pre.length === 0 || b.pre.length === 0) {
+    return a.pre.length > 0 && b.pre.length === 0;
+  }
+
+  for (let i = 0; i < Math.max(a.pre.length, b.pre.length); i += 1) {
+    const left = a.pre[i];
+    const right = b.pre[i];
+    if (left === undefined) return true; // current has fewer identifiers: it sorts first
+    if (right === undefined) return false; // candidate has fewer identifiers: it sorts first
+    if (left === right) continue;
+    const leftNumeric = /^\d+$/.test(left);
+    const rightNumeric = /^\d+$/.test(right);
+    if (leftNumeric && rightNumeric) {
+      const order = compareDigits(left, right);
+      if (order === 0) continue; // e.g. "01" and "1"
+      return order < 0;
+    }
+    if (leftNumeric !== rightNumeric) return leftNumeric; // numeric sorts before alphanumeric
+    return right > left; // ASCII order
+  }
+  return false;
 }
 
 // ---------------------------------------------------------------------------
@@ -294,11 +356,15 @@ export function runUpdateCommand(cmd: UpdateCommand): Promise<number> {
 
 /**
  * Check the registry at most once per CHECK_INTERVAL_MS.
- * If a newer version is available, stash it so `printUpdateNotice` can
+ * If a newer version is already known, stash it so `printUpdateNotice` can
  * display it after the main command finishes.
  *
- * This function fires-and-forgets; it must not block the main command.
- * The promise is intentionally not awaited by the caller.
+ * The registry request is NOT made in this process. An in-process request
+ * (even fire-and-forget) delays process exit: Node waits for any pending
+ * getaddrinfo() DNS lookup to finish before the process can exit, so a slow
+ * resolver turns every command — even `--version` — into a multi-second wait.
+ * Instead, a detached worker (update-check-worker.js) does the fetch and
+ * writes the result to the cache; it is picked up on the next run.
  */
 let _pendingLatest: string | null = null;
 
@@ -306,29 +372,44 @@ export function scheduleUpdateCheck(): void {
   // Only run in interactive sessions — not in piped / agent mode.
   if (!process.stdout.isTTY) return;
 
-  const now = Date.now();
-  const lastCheck = notifierStore.get('lastCheckTime') ?? 0;
-  if (now - lastCheck < CHECK_INTERVAL_MS) {
-    // Use the cached value from the last successful check
-    const cached = notifierStore.get('latestKnownVersion') ?? '';
-    if (cached && isNewer(CURRENT_VERSION, cached)) {
-      _pendingLatest = cached;
-    }
-    return;
+  // Use whatever the last successful check discovered.
+  const cached = notifierStore.get('latestKnownVersion') ?? '';
+  if (cached && isNewer(CURRENT_VERSION, cached)) {
+    _pendingLatest = cached;
   }
 
-  // Kick off a background fetch — do not await
-  fetchLatestVersion()
-    .then((latest) => {
-      notifierStore.set('lastCheckTime', now);
-      notifierStore.set('latestKnownVersion', latest);
-      if (isNewer(CURRENT_VERSION, latest)) {
-        _pendingLatest = latest;
-      }
-    })
-    .catch(() => {
-      // Network failure — silently ignore; do not disrupt the command.
+  const now = Date.now();
+  const lastCheck = notifierStore.get('lastCheckTime') ?? 0;
+  if (now - lastCheck < CHECK_INTERVAL_MS) return;
+
+  // Stamp *before* the check so an unreachable registry or a missing package
+  // is retried at most once per interval, not on every command.
+  notifierStore.set('lastCheckTime', now);
+
+  // The worker only exists in the compiled build (not under tsx / ts-node).
+  const worker = path.join(__dirname, 'update-check-worker.js');
+  if (!fs.existsSync(worker)) return;
+
+  try {
+    const child = spawn(process.execPath, [worker], {
+      detached: true,
+      stdio: 'ignore',
     });
+    child.on('error', () => { /* best effort */ });
+    child.unref();
+  } catch {
+    // Could not spawn — silently ignore; never disrupt the command.
+  }
+}
+
+/** Entry point for the detached worker: fetch the latest version and cache it. */
+export async function runUpdateCheckWorker(): Promise<void> {
+  try {
+    const latest = await fetchLatestVersion();
+    notifierStore.set('latestKnownVersion', latest);
+  } catch {
+    // Network failure / 404 — ignore; lastCheckTime is already stamped.
+  }
 }
 
 /**

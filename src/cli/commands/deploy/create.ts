@@ -4,14 +4,14 @@ import { CDNProClient } from '../../../client/CDNProClient';
 import { printCreateSuccess, OutputFormat } from '../../output';
 import { handleError } from '../../errors';
 import { CliError } from '../../errors';
-import { readBodyFile, emitValidationError, enrichWithLocationId, checkRequiredOption } from '../../util';
-import { waitForTask } from '../../wait';
+import { readBodyFile, enrichWithLocationId, checkRequiredOption, validateRequestOrThrow } from '../../util';
+import { waitForTask, parseWaitOptions } from '../../wait';
 import { getNamedSpecExample } from '../../../schema/loader';
-import { validateBody } from '../../../schema/validate';
 import {
   OptionMapping,
   FILE_EXAMPLE,
   registerOptionsFromMapping,
+  checkFileConflicts,
   registerMappings,
 } from '../../option-map';
 
@@ -24,11 +24,11 @@ export const DEPLOY_CREATE_OPTIONS: OptionMapping[] = [
   { flag: '--remove-cert <id>',          target: 'body',   param: 'actions',        description: 'Remove a certificate from the target environment; repeatable', repeatable: true },
   // Metadata
   { flag: '--name <name>',               target: 'body',   param: 'name',            description: 'Friendly name for the deployment task' },
-  { flag: '--webhook <id>',              target: 'body',   param: 'webhookId',       description: 'Webhook ID to call on task completion' },
+  { flag: '--webhook <id>',              target: 'body',   param: 'webhook',         description: 'Webhook ID to call on task completion' },
   // Bypass headers
-  { flag: '--skip-certificate-check',            target: 'header', param: 'Check-Certificate',            description: 'Send Check-Certificate: no', boolean: true },
-  { flag: '--skip-client-ca-certificate-check',  target: 'header', param: 'Check-Client-CA-Certificate',  description: 'Send Check-Client-CA-Certificate: no', boolean: true },
-  { flag: '--skip-origin-auth-certificate-check', target: 'header', param: 'Check-Origin-Auth-Certificate', description: 'Send Check-Origin-Auth-Certificate: no', boolean: true },
+  { flag: '--skip-certificate-check',            target: 'header', param: 'Check-Certificate',            description: 'Skip certificate validity and SAN checks', boolean: true },
+  { flag: '--skip-client-ca-certificate-check',  target: 'header', param: 'Check-Client-CA-Certificate',  description: 'Skip client CA certificate expiry check', boolean: true },
+  { flag: '--skip-origin-auth-certificate-check', target: 'header', param: 'Check-Origin-Auth-Certificate', description: 'Skip origin auth certificate expiry check', boolean: true },
   { flag: '--skip-usage-check',                  target: 'header', param: 'Check-Usage',                  description: 'Skip active-hostname safety check', boolean: true },
   // Full-body + polling
   ...FILE_EXAMPLE,
@@ -88,19 +88,16 @@ export function registerDeployCreateCommand(parent: Command): void {
       }
 
       const globals = cmdObj.optsWithGlobals<GlobalOptions>();
-      const serverInfo = await resolveCredentials(globals);
-      const client = new CDNProClient(serverInfo);
       const fmt = globals.output as OutputFormat | undefined;
 
       let body: unknown;
 
-      checkRequiredOption(opts.target, '--target <env>');
-
       if (opts.file) {
+        checkFileConflicts(opts, DEPLOY_CREATE_OPTIONS);
         body = readBodyFile(opts.file);
-        const validation = validateBody('/cdn/deploymentTasks', 'post', body);
-        if (!validation.valid) emitValidationError(validation, 'cdnpro deploy create --example', globals.output);
       } else {
+        checkRequiredOption(opts.target, '--target <env>');
+
         const hasActions =
           (opts.deployProperty?.length ?? 0) > 0 ||
           (opts.removeProperty?.length ?? 0) > 0 ||
@@ -136,9 +133,25 @@ export function registerDeployCreateCommand(parent: Command): void {
           actions,
         };
         if (opts.name) taskBody['name'] = opts.name;
-        if (opts.webhook) taskBody['webhookId'] = opts.webhook;
+        if (opts.webhook) taskBody['webhook'] = opts.webhook;
         body = taskBody;
       }
+
+      validateRequestOrThrow(
+        '/cdn/deploymentTasks',
+        'post',
+        body,
+        'cdnpro deploy create --example',
+        globals.output,
+        DEPLOY_CREATE_OPTIONS,
+      );
+
+      // Validate --timeout/--poll-interval before the request: a bad value must not
+      // surface after the task has already been created.
+      const waitOpts = opts.wait ? parseWaitOptions(opts, { timeout: 600, pollInterval: 30 }) : undefined;
+
+      const serverInfo = await resolveCredentials(globals);
+      const client = new CDNProClient(serverInfo);
 
       const bypassHeaders: Record<string, string> = {};
       if (opts.skipCertificateCheck) bypassHeaders['Check-Certificate'] = 'no';
@@ -160,21 +173,19 @@ export function registerDeployCreateCommand(parent: Command): void {
         const taskId = data['id'] as string | undefined;
         if (!taskId) throw new CliError('ERROR', 'Server did not return a task ID; cannot poll');
 
-        const timeout = parseInt(opts.timeout ?? '600', 10);
-        if (isNaN(timeout) || timeout < 1) {
-          throw new CliError('VALIDATION', `--timeout must be a positive integer, got: ${opts.timeout}`);
-        }
-        const pollInterval = parseInt(opts.pollInterval ?? '30', 10);
-        if (isNaN(pollInterval) || pollInterval < 1) {
-          throw new CliError('VALIDATION', `--poll-interval must be a positive integer, got: ${opts.pollInterval}`);
-        }
+        // Polling must carry the same On-Behalf-Of as the create call, or a reseller
+        // would poll their own account and fail after a successful create.
+        const pollReqOptions = {
+          ...(globals.onBehalfOf ? { onBehalfOf: globals.onBehalfOf } : {}),
+          verbose: globals.verbose ?? 0,
+        };
 
         printCreateSuccess('Deployment', 'deploymentId', String(taskId), fmt);
 
         await waitForTask(
-          (id) => client.deploymentTasks.get(id, { verbose: globals.verbose ?? 0 }) as Promise<unknown>,
+          (id) => client.deploymentTasks.get(id, pollReqOptions) as Promise<unknown>,
           String(taskId),
-          { taskType: 'deployment', timeout, pollInterval, outputFormat: fmt },
+          { taskType: 'deployment', ...waitOpts!, outputFormat: fmt },
         );
         return;
       }

@@ -1,21 +1,23 @@
 import { Command } from 'commander';
 import { OPERATION_MAP } from '../../schema/query';
 import { listProfiles } from '../config';
+import { renderBashFlagCases, renderPowerShellFlagCases } from '../completion-data';
 
 // ─── Static command tree ────────────────────────────────────────────────────
 
 const TOP_CMDS: string[] = [
-  'auth', 'property', 'cert', 'cert-version', 'deploy', 'validation',
+  'auth', 'property', 'property-version', 'cert', 'cert-version', 'deploy', 'validation',
   'edge-hostname', 'purge', 'prefetch', 'report', 'log-config',
-  'log-aggregation-point', 'annotation', 'hostname', 'webhook',
+  'log-aggregation-point', 'annotation', 'hostname', 'hostname-history', 'webhook',
   'secret', 'service-quota', 'api-permission', 'shield', 'isp',
   'client-region', 'staging-server', 'public-ip', 'origin-fast-route-ip',
-  'ip-details', 'system-config', 'admin', 'schema', 'completion',
+  'ip-details', 'system-config', 'admin', 'schema', 'completion', 'update',
 ];
 
 const TOP_CMD_DESCRIPTIONS: Record<string, string> = {
   auth: 'Manage credential profiles',
   property: 'Manage CDN properties',
+  'property-version': 'Manage property versions',
   cert: 'Manage TLS certificates',
   'cert-version': 'Manage certificate versions',
   deploy: 'Manage deployment tasks',
@@ -27,7 +29,8 @@ const TOP_CMD_DESCRIPTIONS: Record<string, string> = {
   'log-config': 'Manage log configurations',
   'log-aggregation-point': 'Manage log aggregation points',
   annotation: 'Manage annotations',
-  hostname: 'Look up hostnames and history',
+  hostname: 'Look up hostnames',
+  'hostname-history': 'Look up hostname history',
   webhook: 'Manage webhooks',
   secret: 'Manage secrets',
   'service-quota': 'Manage service quotas',
@@ -43,11 +46,13 @@ const TOP_CMD_DESCRIPTIONS: Record<string, string> = {
   admin: 'Admin operations (resellers only)',
   schema: 'Inspect OpenAPI schema for any operation',
   completion: 'Print shell completion script',
+  update: 'Update cdnpro-cli to the latest version',
 };
 
 const SUBCMDS: Record<string, string[]> = {
   auth: ['login', 'logout', 'list', 'switch', 'status'],
-  property: ['list', 'get', 'create', 'update', 'delete', 'version'],
+  property: ['list', 'get', 'create', 'update', 'delete'],
+  'property-version': ['list', 'get', 'create', 'update', 'delete'],
   cert: ['list', 'get', 'create', 'update', 'delete', 'download-csr'],
   'cert-version': ['get', 'delete'],
   deploy: ['list', 'get', 'create'],
@@ -59,7 +64,7 @@ const SUBCMDS: Record<string, string[]> = {
     'edge-bandwidth', 'edge-volume', 'edge-upload-volume', 'edge-requests',
     'edge-status-codes', 'origin-volume', 'origin-requests', 'origin-status-codes',
     'interm-volume', 'cpu-time', 'origin-fast-route-requests', 'origin-fast-route-volume',
-    'l7-volume', 'l7-bandwidth', 'edge-hostname-requests', 'logs',
+    'avg-edge-rtt', 'l7-volume', 'l7-bandwidth', 'edge-hostname-requests', 'logs',
     'edge-bandwidth-summary', 'edge-volume-summary', 'edge-requests-summary',
     'edge-status-summary', 'origin-status-summary', 'cpu-summary',
     'l7-volume-summary', 'l7-bandwidth-summary', 'edge-hostname-requests-summary',
@@ -67,7 +72,8 @@ const SUBCMDS: Record<string, string[]> = {
   'log-config': ['list', 'get', 'create', 'update', 'delete'],
   'log-aggregation-point': ['list', 'get', 'create', 'update', 'delete', 'summary'],
   annotation: ['list', 'get', 'create', 'update', 'delete'],
-  hostname: ['list', 'get', 'history'],
+  hostname: ['list', 'get'],
+  'hostname-history': ['list', 'get'],
   webhook: ['list', 'get', 'create', 'update', 'delete'],
   secret: ['list', 'get', 'create', 'update', 'delete'],
   'service-quota': ['list', 'get', 'update'],
@@ -86,13 +92,11 @@ const SUBCMDS: Record<string, string[]> = {
 
 // Level 3: subcommands of subcommands
 const SUB_SUBCMDS: Record<string, Record<string, string[]>> = {
-  property: { version: ['list', 'get', 'create', 'update', 'delete'] },
-  hostname: { history: ['list', 'get'] },
   admin: {
     customer: ['list', 'get', 'create', 'update'],
     contact: ['list', 'get', 'create', 'update', 'delete'],
     'api-account': ['list', 'get', 'create', 'update', 'delete'],
-    apicall: ['list', 'get'],
+    apicall: ['list', 'counts', 'get'],
   },
 };
 
@@ -115,7 +119,7 @@ function schemaOperations(resource: string): string[] {
 
 // ─── Bash completion ─────────────────────────────────────────────────────────
 
-function generateBashCompletion(): string {
+function generateBashCompletion(root: Command): string {
   const topCmds = TOP_CMDS.join(' ');
   const schemaRes = schemaResources().join(' ');
 
@@ -181,8 +185,15 @@ _cdnpro() {
     --status)
       case "$cmd" in
         deploy)        COMPREPLY=($(compgen -W "waiting inprogress failed succeeded" -- "$cur"));;
-        validation)    COMPREPLY=($(compgen -W "waiting in-progress failed succeeded" -- "$cur"));;
+        validation)
+          # "in progress" is one API value, but compgen -W splits on whitespace
+          # and readline inserts a candidate verbatim, so the space must be
+          # escaped or the shell passes "in" and "progress" as two arguments.
+          COMPREPLY=($(compgen -W "waiting failed succeeded" -- "$cur"))
+          [[ "in progress" == "$cur"* ]] && COMPREPLY+=("in\\ progress")
+          ;;
         service-quota) COMPREPLY=($(compgen -W "active suspended trial terminated" -- "$cur"));;
+        edge-hostname) COMPREPLY=($(compgen -W "creating updating active deleting error" -- "$cur"));;
         admin)
           case "$sub" in
             contact)     COMPREPLY=($(compgen -W "active suspended pending" -- "$cur"));;
@@ -195,143 +206,26 @@ _cdnpro() {
 
   # ── Top-level command completion ──────────────────────────────────────────
   if [[ $COMP_CWORD -eq 1 ]]; then
-    COMPREPLY=($(compgen -W "${topCmds}" -- "$cur")); return
+    if [[ "$cur" == -* ]]; then
+      COMPREPLY=($(compgen -W "$GLOBAL" -- "$cur"))
+    else
+      COMPREPLY=($(compgen -W "${topCmds}" -- "$cur"))
+    fi
+    return
   fi
 
   # ── Flag completion (current word starts with -) ──────────────────────────
   if [[ "$cur" == -* ]]; then
-    local flags=""
-    case "$cmd" in
-      property)
-        case "$sub" in
-          list)    flags="--search --target --has-config --sort-by --sort-order --limit --offset --all --report-range";;
-          create)  flags="--file --example";;
-          update)  flags="--file --example --if-unmodified-since";;
-          delete)  flags="--confirm";;
-          version)
-            case "$subsub" in
-              list)   flags="--search --sort-by --sort-order --limit --offset --all";;
-              create) flags="--file --example";;
-              update) flags="--file --example --if-unmodified-since";;
-            esac;;
-        esac;;
-      cert)
-        case "$sub" in
-          list)   flags="--search --target --ca-only --auto-renew --sort-by --sort-order --limit --offset --all --report-range";;
-          create|update) flags="--name --cert --key --ca --self-signed --common-name --san --country --state --city --company --department --email --comments --ca-only --file --example --if-unmodified-since";;
-          download-csr) flags="--dcv --out";;
-        esac;;
-      deploy)
-        case "$sub" in
-          list)   flags="--from --to --target --status --property --cert --search --task-ids --sort-by --sort-order --limit --offset --all --report-range";;
-          create) flags="--target --deploy-property --remove-property --deploy-cert --remove-cert --name --webhook --file --wait --timeout --poll-interval --skip-certificate-check --skip-client-ca-certificate-check --skip-origin-auth-certificate-check --skip-usage-check --example";;
-        esac;;
-      validation)
-        case "$sub" in
-          list)   flags="--from --to --property --property-version --status --search --sort-by --sort-order --limit --offset --all --report-range";;
-          create) flags="--file --wait --timeout --poll-interval";;
-        esac;;
-      edge-hostname)
-        case "$sub" in
-          list)          flags="--search --has-beian --server-groups --sort-by --sort-order --limit --offset --all --report-range";;
-          create)        flags="--file --example";;
-          update|replace) flags="--file --if-unmodified-since";;
-          delete)        flags="--skip-usage-check";;
-        esac;;
-      purge)
-        case "$sub" in
-          create)  flags="--target --url --dir --regex --header --action --name --webhook --file --wait --timeout --poll-interval --example";;
-          list)    flags="--from --to --target --action --search --sort-by --sort-order --max-success-rate --limit --offset --all --report-range";;
-          summary) flags="--from --to --target";;
-          tokens)  flags="--target";;
-        esac;;
-      prefetch)
-        case "$sub" in
-          create) flags="--file --wait --timeout --poll-interval";;
-          list)   flags="--from --to --search --sort-by --sort-order --limit --offset --all --report-range";;
-          tokens) flags="--target";;
-        esac;;
-      report)
-        case "$sub" in
-          logs)      flags="--from --to --hostname --file";;
-          *-summary) flags="--from --to --scheme --hostname --property --property-hostname --server-group --group-by --file";;
-          *)         flags="--from --to --type --scheme --hostname --property --property-hostname --server-group --file --report-range";;
-        esac;;
-      log-config)
-        case "$sub" in
-          list)   flags="--search --limit --offset --all --report-range";;
-          create) flags="--file";;
-          update) flags="--file --if-unmodified-since";;
-        esac;;
-      log-aggregation-point)
-        case "$sub" in
-          list)   flags="--search --limit --offset --all";;
-          create) flags="--file";;
-          update) flags="--file --if-unmodified-since";;
-        esac;;
-      annotation)
-        case "$sub" in
-          list)   flags="--from --to --type --search --limit --offset --all";;
-          create) flags="--file --example";;
-          update) flags="--file --if-unmodified-since";;
-        esac;;
-      hostname)
-        case "$sub" in
-          list)    flags="--search --target --limit --offset --all --report-range";;
-          history) flags="--from --to --search --target --limit --offset --all --report-range";;
-        esac;;
-      webhook)
-        case "$sub" in
-          list)   flags="--limit --offset --all --report-range";;
-          create) flags="--file";;
-          update) flags="--file --if-unmodified-since";;
-        esac;;
-      secret)
-        case "$sub" in
-          list)   flags="--search --limit --offset --all";;
-          create) flags="--file";;
-          update) flags="--file --if-unmodified-since";;
-        esac;;
-      service-quota)
-        case "$sub" in
-          list)   flags="--search --status --allow-production --advanced-features --limit --offset --all --report-range";;
-          update) flags="--file --if-unmodified-since";;
-        esac;;
-      api-permission)
-        case "$sub" in
-          create) flags="--file";;
-          update) flags="--file --if-unmodified-since";;
-        esac;;
-      shield)
-        case "$sub" in
-          list) flags="--search --used-in-properties --sort-by --sort-order";;
-        esac;;
-      isp)           flags="--search --region-code --sort-order";;
-      client-region) flags="--search --isp-code --sort-order";;
-      ip-details)    flags="--file";;
-      admin)
-        case "$sub" in
-          customer)
-            case "$subsub" in
-              list)         flags="--search --ids --status --products --regional-offices --sort-by --sort-order --limit --offset --all";;
-              create|update) flags="--file --example";;
-            esac;;
-          contact)
-            case "$subsub" in
-              list)         flags="--search --ids --status --is-master --sort-by --sort-order --limit --offset --all --report-range";;
-              create|update) flags="--file --example";;
-            esac;;
-          api-account)
-            case "$subsub" in
-              list)         flags="--search --type --sort-by --sort-order --limit --offset --all --report-range";;
-              create|update) flags="--file --example";;
-            esac;;
-          apicall)
-            case "$subsub" in
-              list) flags="--from --to --method --path --safe --caller --for-customer --status --before --limit --all --report-range";;
-            esac;;
-        esac;;
-      schema) flags="--direction";;
+    # Path of the current command, e.g. "property/list" or
+    # "admin/apicall/list" (only admin has a third level). Options typed so far
+    # ("update --check --y<Tab>") are not command names and must not extend it.
+    local flags="" path="$cmd"
+    if [[ -n "$sub" && "$sub" != -* && $COMP_CWORD -gt 2 ]]; then path="$path/$sub"; fi
+    if [[ "$cmd" == "admin" && -n "$subsub" && "$subsub" != -* && $COMP_CWORD -gt 3 ]]; then
+      path="$path/$subsub"
+    fi
+    case "$path" in
+${renderBashFlagCases(root)}
     esac
     COMPREPLY=($(compgen -W "$GLOBAL $flags" -- "$cur")); return
   fi
@@ -340,7 +234,8 @@ _cdnpro() {
   if [[ $COMP_CWORD -eq 2 ]]; then
     case "$cmd" in
       auth)                 COMPREPLY=($(compgen -W "login logout list switch status" -- "$cur"));;
-      property)             COMPREPLY=($(compgen -W "list get create update delete version" -- "$cur"));;
+      property)             COMPREPLY=($(compgen -W "list get create update delete" -- "$cur"));;
+      property-version)     COMPREPLY=($(compgen -W "list get create update delete" -- "$cur"));;
       cert)                 COMPREPLY=($(compgen -W "list get create update delete download-csr" -- "$cur"));;
       cert-version)         COMPREPLY=($(compgen -W "get delete" -- "$cur"));;
       deploy)               COMPREPLY=($(compgen -W "list get create" -- "$cur"));;
@@ -352,7 +247,8 @@ _cdnpro() {
       log-config)           COMPREPLY=($(compgen -W "list get create update delete" -- "$cur"));;
       log-aggregation-point) COMPREPLY=($(compgen -W "list get create update delete summary" -- "$cur"));;
       annotation)           COMPREPLY=($(compgen -W "list get create update delete" -- "$cur"));;
-      hostname)             COMPREPLY=($(compgen -W "list get history" -- "$cur"));;
+      hostname)             COMPREPLY=($(compgen -W "list get" -- "$cur"));;
+      hostname-history)     COMPREPLY=($(compgen -W "list get" -- "$cur"));;
       webhook)              COMPREPLY=($(compgen -W "list get create update delete" -- "$cur"));;
       secret)               COMPREPLY=($(compgen -W "list get create update delete" -- "$cur"));;
       service-quota)        COMPREPLY=($(compgen -W "list get update" -- "$cur"));;
@@ -375,20 +271,12 @@ _cdnpro() {
   # ── Sub-subcommand completion (level 3) ──────────────────────────────────
   if [[ $COMP_CWORD -eq 3 ]]; then
     case "$cmd" in
-      property)
-        case "$sub" in
-          version) COMPREPLY=($(compgen -W "list get create update delete" -- "$cur"));;
-        esac;;
-      hostname)
-        case "$sub" in
-          history) COMPREPLY=($(compgen -W "list get" -- "$cur"));;
-        esac;;
       admin)
         case "$sub" in
           customer)    COMPREPLY=($(compgen -W "list get create update" -- "$cur"));;
           contact)     COMPREPLY=($(compgen -W "list get create update delete" -- "$cur"));;
           api-account) COMPREPLY=($(compgen -W "list get create update delete" -- "$cur"));;
-          apicall)     COMPREPLY=($(compgen -W "list get" -- "$cur"));;
+          apicall)     COMPREPLY=($(compgen -W "list counts get" -- "$cur"));;
         esac;;
       schema)
         local ops=""
@@ -417,16 +305,6 @@ function generateZshCompletion(): string {
       return `    ${r}) local ops=(${ops}); _describe 'operation' ops;;`;
     })
     .join('\n');
-
-  // Build subcommand helper functions
-  const subcmdFunctions = Object.entries(SUBCMDS)
-    .filter(([, subs]) => subs.length > 0)
-    .map(([cmd, subs]) => {
-      const entries = subs.map(s => `'${s}'`).join(' ');
-      const safe = cmd.replace(/-/g, '_');
-      return `_cdnpro_${safe}() {\n  local cmds=(${entries})\n  _describe 'subcommand' cmds\n}`;
-    })
-    .join('\n\n');
 
   return `\
 #compdef cdnpro
@@ -457,6 +335,7 @@ _cdnpro() {
       local commands=(
         'auth:Manage credential profiles'
         'property:Manage CDN properties'
+        'property-version:Manage property versions'
         'cert:Manage TLS certificates'
         'cert-version:Manage certificate versions'
         'deploy:Manage deployment tasks'
@@ -468,7 +347,8 @@ _cdnpro() {
         'log-config:Manage log configurations'
         'log-aggregation-point:Manage log aggregation points'
         'annotation:Manage annotations'
-        'hostname:Look up hostnames and history'
+        'hostname:Look up hostnames'
+        'hostname-history:Look up hostname history'
         'webhook:Manage webhooks'
         'secret:Manage secrets'
         'service-quota:Manage service quotas'
@@ -484,6 +364,7 @@ _cdnpro() {
         'admin:Admin operations (resellers only)'
         'schema:Inspect OpenAPI schema for any operation'
         'completion:Print shell completion script'
+        'update:Update cdnpro-cli to the latest version'
       )
       _describe 'command' commands
       ;;
@@ -492,6 +373,7 @@ _cdnpro() {
       case $cmd in
         auth)                 _cdnpro_auth;;
         property)             _cdnpro_property "$line[2]";;
+        property-version)     _cdnpro_property_version;;
         cert)                 _cdnpro_cert;;
         cert-version)         _cdnpro_cert_version;;
         deploy)               _cdnpro_deploy;;
@@ -504,6 +386,7 @@ _cdnpro() {
         log-aggregation-point) _cdnpro_log_aggregation_point;;
         annotation)           _cdnpro_annotation;;
         hostname)             _cdnpro_hostname;;
+        hostname-history)     _cdnpro_hostname_history;;
         webhook)              _cdnpro_webhook;;
         secret)               _cdnpro_secret;;
         service-quota)        _cdnpro_service_quota;;
@@ -512,6 +395,7 @@ _cdnpro() {
         admin)                _cdnpro_admin "$line[2]";;
         schema)               _cdnpro_schema "$line[2]";;
         completion)           _cdnpro_completion_cmd;;
+        update)               _arguments '--check[Check for an update without installing]' '(-y --yes)'{-y,--yes}'[Skip the confirmation prompt]';;
       esac
       ;;
   esac
@@ -523,14 +407,13 @@ _cdnpro_auth() {
 }
 
 _cdnpro_property() {
-  local sub=$1
-  if [[ -z $sub ]]; then
-    local cmds=('list:List properties' 'get:Get a property' 'create:Create a property' 'update:Update a property' 'delete:Delete a property' 'version:Manage property versions')
-    _describe 'subcommand' cmds
-  elif [[ $sub == version ]]; then
-    local cmds=('list:List versions' 'get:Get a version' 'create:Create a version' 'update:Update a version' 'delete:Delete a version')
-    _describe 'subcommand' cmds
-  fi
+  local cmds=('list:List properties' 'get:Get a property' 'create:Create a property' 'update:Update a property' 'delete:Delete a property')
+  _describe 'subcommand' cmds
+}
+
+_cdnpro_property_version() {
+  local cmds=('list:List versions' 'get:Get a version' 'create:Create a version' 'update:Update a version' 'delete:Delete a version')
+  _describe 'subcommand' cmds
 }
 
 _cdnpro_cert() {
@@ -580,6 +463,7 @@ _cdnpro_report() {
     'origin-status-codes:Origin status codes (time-series)'
     'interm-volume:Intermediate volume (time-series)'
     'cpu-time:CPU time (time-series)'
+    'avg-edge-rtt:Average edge RTT (time-series)'
     'origin-fast-route-requests:Origin fast-route requests (time-series)'
     'origin-fast-route-volume:Origin fast-route volume (time-series)'
     'l7-volume:L7 volume (time-series)'
@@ -615,7 +499,12 @@ _cdnpro_annotation() {
 }
 
 _cdnpro_hostname() {
-  local cmds=('list:List hostnames' 'get:Get hostname details' 'history:List or get hostname history')
+  local cmds=('list:List hostnames' 'get:Get hostname details')
+  _describe 'subcommand' cmds
+}
+
+_cdnpro_hostname_history() {
+  local cmds=('list:List hostname history' 'get:Get hostname history for one hostname')
   _describe 'subcommand' cmds
 }
 
@@ -654,7 +543,7 @@ _cdnpro_admin() {
       customer)    local cmds=('list:List customers' 'get:Get a customer' 'create:Create a customer' 'update:Update a customer'); _describe 'subcommand' cmds;;
       contact)     local cmds=('list:List contacts' 'get:Get a contact' 'create:Create a contact' 'update:Update a contact' 'delete:Delete a contact'); _describe 'subcommand' cmds;;
       api-account) local cmds=('list:List API accounts' 'get:Get an API account' 'create:Create an API account' 'update:Update an API account' 'delete:Delete an API account'); _describe 'subcommand' cmds;;
-      apicall)     local cmds=('list:List API calls' 'get:Get an API call'); _describe 'subcommand' cmds;;
+      apicall)     local cmds=('list:List API calls' 'counts:Count API calls' 'get:Get an API call'); _describe 'subcommand' cmds;;
     esac
   fi
 }
@@ -783,7 +672,7 @@ ${schemaResLine}
 
 // ─── PowerShell completion ────────────────────────────────────────────────────
 
-function generatePowerShellCompletion(): string {
+function generatePowerShellCompletion(root: Command): string {
   const topCmds = TOP_CMDS.map(c => `'${c}'`).join(', ');
 
   const subcmdMap = Object.entries(SUBCMDS)
@@ -854,8 +743,9 @@ Register-ArgumentCompleter -Native -CommandName @('cdnpro') -ScriptBlock {
       '--status' {
         switch ($cmd) {
           'deploy'        { Complete @('waiting','inprogress','failed','succeeded'); return }
-          'validation'    { Complete @('waiting','in-progress','failed','succeeded'); return }
+          'validation'    { Complete @('waiting','in progress','failed','succeeded'); return }
           'service-quota' { Complete @('active','suspended','trial','terminated'); return }
+          'edge-hostname' { Complete @('creating','updating','active','deleting','error'); return }
         }
       }
     }
@@ -864,33 +754,13 @@ Register-ArgumentCompleter -Native -CommandName @('cdnpro') -ScriptBlock {
   # ── Flag name completions ───────────────────────────────────────────────
   if ($wordToComplete -like '-*') {
     $global = @('-p','--profile','--host','--user','--secret-key','-o','--output','--no-color','-v','--verbose','--on-behalf-of')
-    $flags = switch ("$cmd/$sub") {
-      'property/list'           { @('--search','--target','--has-config','--sort-by','--sort-order','--limit','--offset','--all','--report-range') }
-      'property/create'         { @('--file','--example') }
-      'property/update'         { @('--file','--example','--if-unmodified-since') }
-      'property/delete'         { @('--confirm') }
-      'cert/list'               { @('--search','--target','--ca-only','--auto-renew','--sort-by','--sort-order','--limit','--offset','--all','--report-range') }
-      { $_ -in 'cert/create','cert/update' } { @('--name','--cert','--key','--ca','--self-signed','--common-name','--san','--country','--state','--city','--company','--department','--email','--comments','--ca-only','--file','--example','--if-unmodified-since') }
-      'cert/download-csr'       { @('--dcv','--out') }
-      'deploy/list'             { @('--from','--to','--target','--status','--property','--cert','--search','--task-ids','--sort-by','--sort-order','--limit','--offset','--all','--report-range') }
-      'deploy/create'           { @('--target','--deploy-property','--remove-property','--deploy-cert','--remove-cert','--name','--webhook','--file','--wait','--timeout','--poll-interval','--skip-certificate-check','--skip-client-ca-certificate-check','--skip-origin-auth-certificate-check','--skip-usage-check','--example') }
-      'validation/list'         { @('--from','--to','--property','--property-version','--status','--search','--sort-by','--sort-order','--limit','--offset','--all','--report-range') }
-      'validation/create'       { @('--file','--wait','--timeout','--poll-interval') }
-      'edge-hostname/list'      { @('--search','--has-beian','--server-groups','--sort-by','--sort-order','--limit','--offset','--all','--report-range') }
-      { $_ -in 'edge-hostname/create' } { @('--file','--example') }
-      { $_ -in 'edge-hostname/update','edge-hostname/replace' } { @('--file','--if-unmodified-since') }
-      'edge-hostname/delete'    { @('--skip-usage-check') }
-      'purge/create'            { @('--target','--url','--dir','--regex','--header','--action','--name','--webhook','--file','--wait','--timeout','--poll-interval','--example') }
-      'purge/list'              { @('--from','--to','--target','--action','--search','--sort-by','--sort-order','--max-success-rate','--limit','--offset','--all','--report-range') }
-      'purge/summary'           { @('--from','--to','--target') }
-      'purge/tokens'            { @('--target') }
-      'prefetch/create'         { @('--file','--wait','--timeout','--poll-interval') }
-      'prefetch/list'           { @('--from','--to','--search','--sort-by','--sort-order','--limit','--offset','--all','--report-range') }
-      'prefetch/tokens'         { @('--target') }
-      'report/logs'             { @('--from','--to','--hostname','--file') }
-      { $sub -like '*-summary'  } { @('--from','--to','--scheme','--hostname','--property','--property-hostname','--server-group','--group-by','--file') }
-      { $cmd -eq 'report'       } { @('--from','--to','--type','--scheme','--hostname','--property','--property-hostname','--server-group','--file','--report-range') }
-      'schema/'                 { @('--direction') }
+    $path = @($cmd)
+    # Options typed so far are not command names and must not extend the path.
+    if ($count -ge 3 -and $sub -and $sub -notlike '-*' -and $sub -ne $wordToComplete) { $path += $sub }
+    if ($cmd -eq 'admin' -and $subsub -and $subsub -notlike '-*' -and $subsub -ne $wordToComplete) { $path += $subsub }
+    $path = $path -join '/'
+    $flags = switch ($path) {
+${renderPowerShellFlagCases(root)}
       default                   { @() }
     }
     Complete ($global + $flags)
@@ -944,7 +814,7 @@ export function registerCompletionCommand(parent: Command): void {
     .command('bash')
     .description('Print bash completion script')
     .addHelpText('after', '\nInstall:\n  cdnpro completion bash >> ~/.bashrc && source ~/.bashrc')
-    .action(() => { process.stdout.write(generateBashCompletion()); });
+    .action(() => { process.stdout.write(generateBashCompletion(parent)); });
 
   cmd
     .command('zsh')
@@ -962,7 +832,7 @@ export function registerCompletionCommand(parent: Command): void {
     .command('powershell')
     .description('Print PowerShell completion script')
     .addHelpText('after', '\nInstall:\n  Invoke-Expression (& cdnpro completion powershell)')
-    .action(() => { process.stdout.write(generatePowerShellCompletion()); });
+    .action(() => { process.stdout.write(generatePowerShellCompletion(parent)); });
 
   // Hidden subcommand used by the generated scripts for dynamic profile completion.
   // Called as: cdnpro completion _profiles

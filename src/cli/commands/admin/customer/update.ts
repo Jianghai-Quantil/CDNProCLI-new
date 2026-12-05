@@ -1,3 +1,4 @@
+import { printWriteResult } from '../../../output';
 import { Command } from 'commander';
 import { resolveCredentials, GlobalOptions } from '../../../config';
 import { CDNProClient } from '../../../../client/CDNProClient';
@@ -8,14 +9,12 @@ import { validateBody } from '../../../../schema/validate';
 import {
   OptionMapping,
   FILE_EXAMPLE,
-  IF_UNMODIFIED_SINCE,
   registerOptionsFromMapping,
   registerMappings,
 } from '../../../option-map';
 
 export const ADMIN_CUSTOMER_UPDATE_OPTIONS: OptionMapping[] = [
   ...FILE_EXAMPLE,
-  IF_UNMODIFIED_SINCE,
 ];
 
 export function registerAdminCustomerUpdateCommand(parent: Command): void {
@@ -50,11 +49,7 @@ export function registerAdminCustomerUpdateCommand(parent: Command): void {
       };
 
       await client.customers.update(id, body, reqOptions);
-      if (!process.stdout.isTTY || globals.output) {
-        process.stdout.write(JSON.stringify({ success: true }) + '\n');
-      } else {
-        process.stderr.write(`Customer ${id} updated.\n`);
-      }
+      printWriteResult({ customerId: id }, globals.output, `Customer ${id} updated.\n`);
     } catch (err) {
       handleError(err);
     }

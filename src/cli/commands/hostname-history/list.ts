@@ -2,25 +2,26 @@ import { Command } from 'commander';
 import { resolveCredentials, GlobalOptions } from '../../config';
 import { CDNProClient } from '../../../client/CDNProClient';
 import { printJson, printTable, printJsonl, buildMeta, OutputFormat } from '../../output';
-import { handleError, CliError } from '../../errors';
+import { handleError } from '../../errors';
+import { resolveListPaging, paginateOffset } from '../../paginate';
 import {
   OptionMapping,
   PAGINATION_OPTIONS,
-  REPORT_RANGE,
   ALL,
+  MAX_PAGES,
   registerOptionsFromMapping,
   buildRequestFromMapping,
   registerMappings,
 } from '../../option-map';
 
 export const HOSTNAME_HISTORY_LIST_OPTIONS: OptionMapping[] = [
-  { flag: '--from <date>',    target: 'query', param: 'from',   description: 'Start date (RFC 3339 UTC)' },
-  { flag: '--to <date>',      target: 'query', param: 'to',     description: 'End date (RFC 3339 UTC)' },
+  { flag: '--from <date>',    target: 'query', param: 'startdate',   description: 'Start date (RFC 3339 UTC)' },
+  { flag: '--to <date>',      target: 'query', param: 'enddate',     description: 'End date (RFC 3339 UTC)' },
   { flag: '--search <term>',  target: 'query', param: 'search', description: 'Filter by hostname prefix' },
   { flag: '--target <target>', target: 'query', param: 'target', description: 'Filter by deployment target: staging | production | all' },
   ...PAGINATION_OPTIONS,
-  REPORT_RANGE,
   ALL,
+  MAX_PAGES,
 ];
 
 export function registerHostnameHistoryListCommand(parent: Command): void {
@@ -34,34 +35,28 @@ export function registerHostnameHistoryListCommand(parent: Command): void {
   cmd.action(async (opts: Record<string, unknown>, cmdObj: Command) => {
     try {
       const globals = cmdObj.optsWithGlobals<GlobalOptions>();
-      const serverInfo = await resolveCredentials(globals);
-      const client = new CDNProClient(serverInfo);
       const fmt = globals.output as OutputFormat | undefined;
 
-      const { query, reqOptions } = buildRequestFromMapping(opts, HOSTNAME_HISTORY_LIST_OPTIONS);
+      const { query, reqOptions } = buildRequestFromMapping(opts, HOSTNAME_HISTORY_LIST_OPTIONS, globals);
 
-      if (opts.all) {
-        const limit = 100;
-        let offset = 0;
-        while (true) {
-          const data = await client.hostnameHistory.list({ ...query, limit, offset }, reqOptions);
-          const { items } = buildMeta(data);
-          if (items.length === 0) break;
-          printJsonl(items);
-          if (items.length < limit) break;
-          offset += limit;
-        }
+      const paging = resolveListPaging(opts, {
+        resource: 'hostname-history',
+        operation: 'list',
+        output: fmt,
+      });
+
+      const serverInfo = await resolveCredentials(globals);
+      const client = new CDNProClient(serverInfo);
+
+      if (paging.all) {
+        await paginateOffset(
+          (limit, offset) => client.hostnameHistory.list({ ...query, limit, offset }, reqOptions),
+          paging,
+        );
         return;
       }
 
-      const limit = parseInt(String(opts.limit ?? '10'), 10);
-      if (isNaN(limit) || limit < 1) {
-        throw new CliError('VALIDATION', `--limit must be a positive integer, got: ${opts.limit}`);
-      }
-      const offset = parseInt(String(opts.offset ?? '0'), 10);
-      if (isNaN(offset) || offset < 0) {
-        throw new CliError('VALIDATION', `--offset must be a non-negative integer, got: ${opts.offset}`);
-      }
+      const { limit, offset } = paging;
       const data = await client.hostnameHistory.list(
         { ...query, limit, offset },
         reqOptions,

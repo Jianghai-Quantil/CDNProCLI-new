@@ -4,14 +4,14 @@ import { CDNProClient } from '../../../client/CDNProClient';
 import { printCreateSuccess, OutputFormat } from '../../output';
 import { handleError } from '../../errors';
 import { CliError } from '../../errors';
-import { readBodyFile, emitValidationError, enrichWithLocationId } from "../../util";
-import { waitForTask } from '../../wait';
+import { readBodyFile, enrichWithLocationId, validateRequestOrThrow } from "../../util";
+import { waitForTask, parseWaitOptions } from '../../wait';
 import { getExampleBody } from '../../../schema/synthesize';
-import { validateBody } from '../../../schema/validate';
 import {
   OptionMapping,
   FILE_EXAMPLE,
   registerOptionsFromMapping,
+  checkFileConflicts,
   registerMappings,
 } from '../../option-map';
 
@@ -57,16 +57,13 @@ export function registerPrefetchCreateCommand(parent: Command): void {
       }
 
       const globals = cmdObj.optsWithGlobals<GlobalOptions>();
-      const serverInfo = await resolveCredentials(globals);
-      const client = new CDNProClient(serverInfo);
       const fmt = globals.output as OutputFormat | undefined;
 
       let body: unknown;
 
       if (opts.file) {
+        checkFileConflicts(opts, PREFETCH_CREATE_OPTIONS);
         body = readBodyFile(opts.file);
-        const validation = validateBody('/cdn/prefetches', 'post', body);
-        if (!validation.valid) emitValidationError(validation, 'cdnpro prefetch create --example', globals.output);
       } else {
         const urls = opts.url ?? [];
         if (urls.length === 0) {
@@ -74,6 +71,21 @@ export function registerPrefetchCreateCommand(parent: Command): void {
             'VALIDATION',
             'At least one --url is required (or use --file)',
           );
+        }
+
+        for (const url of urls) {
+          if (!/^https?:\/\//i.test(url)) {
+            throw new CliError(
+              'VALIDATION',
+              `--url "${url}" must begin with http:// or https://`,
+            );
+          }
+          if (url.length > 2048) {
+            throw new CliError(
+              'VALIDATION',
+              `--url must be at most 2048 characters, got ${url.length}`,
+            );
+          }
         }
 
         const prefetchBody: Record<string, unknown> = {
@@ -88,6 +100,22 @@ export function registerPrefetchCreateCommand(parent: Command): void {
         body = prefetchBody;
       }
 
+      validateRequestOrThrow(
+        '/cdn/prefetches',
+        'post',
+        body,
+        'cdnpro prefetch create --example',
+        globals.output,
+        PREFETCH_CREATE_OPTIONS,
+      );
+
+      // Validate --timeout/--poll-interval before the request: a bad value must not
+      // surface after the task has already been created.
+      const waitOpts = opts.wait ? parseWaitOptions(opts, { timeout: 600, pollInterval: 30 }) : undefined;
+
+      const serverInfo = await resolveCredentials(globals);
+      const client = new CDNProClient(serverInfo);
+
       const reqOptions = {
         ...(globals.onBehalfOf ? { onBehalfOf: globals.onBehalfOf } : {}),
         ...(globals.verbose ? { verbose: globals.verbose } : {}),
@@ -101,21 +129,19 @@ export function registerPrefetchCreateCommand(parent: Command): void {
         const taskId = data['id'] as string | undefined;
         if (!taskId) throw new CliError('ERROR', 'Server did not return a task ID; cannot poll');
 
-        const timeout = parseInt(opts.timeout ?? '600', 10);
-        if (isNaN(timeout) || timeout < 1) {
-          throw new CliError('VALIDATION', `--timeout must be a positive integer, got: ${opts.timeout}`);
-        }
-        const pollInterval = parseInt(opts.pollInterval ?? '30', 10);
-        if (isNaN(pollInterval) || pollInterval < 1) {
-          throw new CliError('VALIDATION', `--poll-interval must be a positive integer, got: ${opts.pollInterval}`);
-        }
+        // Polling must carry the same On-Behalf-Of as the create call, or a reseller
+        // would poll their own account and fail after a successful create.
+        const pollReqOptions = {
+          ...(globals.onBehalfOf ? { onBehalfOf: globals.onBehalfOf } : {}),
+          verbose: globals.verbose ?? 0,
+        };
 
         printCreateSuccess('Prefetch', 'prefetchId', String(taskId), fmt);
 
         await waitForTask(
-          (id) => client.prefetches.get(id, { verbose: globals.verbose ?? 0 }) as Promise<unknown>,
+          (id) => client.prefetches.get(id, pollReqOptions) as Promise<unknown>,
           String(taskId),
-          { taskType: 'prefetch', timeout, pollInterval, outputFormat: fmt },
+          { taskType: 'prefetch', ...waitOpts!, outputFormat: fmt },
         );
         return;
       }

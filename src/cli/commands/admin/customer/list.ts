@@ -2,13 +2,16 @@ import { Command } from 'commander';
 import { resolveCredentials, GlobalOptions } from '../../../config';
 import { CDNProClient } from '../../../../client/CDNProClient';
 import { printJson, printTable, printJsonl, buildMeta, OutputFormat } from '../../../output';
-import { handleError, CliError } from '../../../errors';
+import { handleError } from '../../../errors';
+import { resolveListPaging, paginateOffset } from '../../../paginate';
 import {
   OptionMapping,
   PAGINATION_OPTIONS,
   SORT_OPTIONS,
   ALL,
+  MAX_PAGES,
   registerOptionsFromMapping,
+  buildRequestFromMapping,
   registerMappings,
 } from '../../../option-map';
 
@@ -17,6 +20,7 @@ interface ListOpts {
   ids?: string;
   status?: string;
   products?: string;
+  checkHistoryProduct?: boolean;
   regionalOffices?: string;
   sortBy?: string;
   sortOrder?: string;
@@ -31,10 +35,12 @@ export function registerAdminCustomerListCommand(parent: Command): void {
     { flag: '--ids <id,...>',                     target: 'query', param: 'ids',              description: 'Comma-separated customer IDs to filter' },
     { flag: '--status <status>',                  target: 'query', param: 'status',           description: 'Filter by status: active | suspended' },
     { flag: '--products <product,...>',           target: 'query', param: 'products',         description: 'Filter by product codes' },
+    { flag: '--check-history-product',            target: 'query', param: 'checkHistoryProduct', description: 'With --products, also match products in the customer\'s historicalProducts list', boolean: true },
     { flag: '--regional-offices <office,...>',    target: 'query', param: 'regionalOffices',  description: 'Filter by regional office codes' },
     ...SORT_OPTIONS,
     ...PAGINATION_OPTIONS,
     ALL,
+    MAX_PAGES,
   ];
   registerMappings('admin-customer', 'list', ADMIN_CUSTOMER_LIST_OPTIONS);
 
@@ -42,48 +48,34 @@ export function registerAdminCustomerListCommand(parent: Command): void {
     .command('list')
     .description('List customers');
   registerOptionsFromMapping(cmd, ADMIN_CUSTOMER_LIST_OPTIONS);
-  cmd.action(async (opts: ListOpts, cmdObj: Command) => {
+  cmd.action(async (opts: ListOpts & Record<string, unknown>, cmdObj: Command) => {
     try {
       const globals = cmdObj.optsWithGlobals<GlobalOptions>();
-      const serverInfo = await resolveCredentials(globals);
-      const client = new CDNProClient(serverInfo);
       const fmt = globals.output as OutputFormat | undefined;
 
-      const query: Record<string, unknown> = {};
-      if (opts.search) query['search'] = opts.search;
-      if (opts.ids) query['ids'] = opts.ids;
-      if (opts.status) query['status'] = opts.status;
-      if (opts.products) query['products'] = opts.products;
-      if (opts.regionalOffices) query['regionalOffices'] = opts.regionalOffices;
-      if (opts.sortBy) query['sortBy'] = opts.sortBy;
-      if (opts.sortOrder) query['sortOrder'] = opts.sortOrder;
+      // Builds the query and rejects values outside the spec's enums (--status,
+      // --sort-by, --sort-order); limit/offset are re-applied below after paging validation.
+      // The mapped reqOptions carry --on-behalf-of, which GET /ngadmin/customers declares.
+      const { query, reqOptions } = buildRequestFromMapping(opts, ADMIN_CUSTOMER_LIST_OPTIONS, globals);
 
-      const reqOptions = {
-        ...(globals.verbose ? { verbose: globals.verbose } : {}),
-      };
+      const paging = resolveListPaging(opts, {
+        resource: 'admin-customer',
+        operation: 'list',
+        output: fmt,
+      });
 
-      if (opts.all) {
-        const limit = 100;
-        let offset = 0;
-        while (true) {
-          const data = await client.customers.list({ ...query, limit, offset }, reqOptions);
-          const { items } = buildMeta(data);
-          if (items.length === 0) break;
-          printJsonl(items);
-          if (items.length < limit) break;
-          offset += limit;
-        }
+      const serverInfo = await resolveCredentials(globals);
+      const client = new CDNProClient(serverInfo);
+
+      if (paging.all) {
+        await paginateOffset(
+          (limit, offset) => client.customers.list({ ...query, limit, offset }, reqOptions),
+          paging,
+        );
         return;
       }
 
-      const limit = parseInt(opts.limit ?? '10', 10);
-      if (isNaN(limit) || limit < 1) {
-        throw new CliError('VALIDATION', `--limit must be a positive integer, got: ${opts.limit}`);
-      }
-      const offset = parseInt(opts.offset ?? '0', 10);
-      if (isNaN(offset) || offset < 0) {
-        throw new CliError('VALIDATION', `--offset must be a non-negative integer, got: ${opts.offset}`);
-      }
+      const { limit, offset } = paging;
       const data = await client.customers.list({ ...query, limit, offset }, reqOptions);
       const { items, meta } = buildMeta(data);
       meta.limit = limit;

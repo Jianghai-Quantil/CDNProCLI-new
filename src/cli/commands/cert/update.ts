@@ -5,14 +5,14 @@ import { resolveCredentials, GlobalOptions } from '../../config';
 import { CDNProClient } from '../../../client/CDNProClient';
 import { handleError } from '../../errors';
 import { CliError } from '../../errors';
-import { readBodyFile, emitValidationError, checkRequiredOption } from '../../util';
-import { getNamedSpecExample } from '../../../schema/loader';
-import { validateBody } from '../../../schema/validate';
+import { printWriteResult } from '../../output';
+import { readBodyFile, checkRequiredOption, validateRequestOrThrow } from '../../util';
+import { getCertExample } from './example';
 import {
   OptionMapping,
   FILE_EXAMPLE,
-  IF_UNMODIFIED_SINCE,
   registerOptionsFromMapping,
+  checkFileConflicts,
   registerMappings,
 } from '../../option-map';
 
@@ -29,15 +29,16 @@ export const CERT_UPDATE_OPTIONS: OptionMapping[] = [
   { flag: '--country <CC>',      target: 'body', param: 'newVersion.identificationInfo.country',             description: '2-letter ISO-3166 country code' },
   { flag: '--state <state>',     target: 'body', param: 'newVersion.identificationInfo.state',               description: 'State or province' },
   { flag: '--city <city>',       target: 'body', param: 'newVersion.identificationInfo.city',                description: 'Locality' },
-  { flag: '--company <org>',     target: 'body', param: 'newVersion.identificationInfo.organization',         description: 'Organization' },
+  { flag: '--company <org>',     target: 'body', param: 'newVersion.identificationInfo.company',        description: 'Organization' },
   { flag: '--department <ou>',   target: 'body', param: 'newVersion.identificationInfo.department',           description: 'Organizational unit' },
   { flag: '--email <email>',     target: 'body', param: 'newVersion.identificationInfo.email',                description: 'Email address' },
   { flag: '--comments <text>',   target: 'body', param: 'newVersion.comments',               description: 'Version comments' },
   // CA-only mode
-  { flag: '--ca-only',           target: 'body', param: 'caOnly',                            description: 'Update CA chain certificate only', boolean: true },
-  // Full-body fallback + concurrency
+  // Selects CA-chain mode only; the PATCH schema has no caOnly property (a certificate's
+  // CA-only nature is fixed at creation), so nothing is sent for it.
+  { flag: '--ca-only',           target: 'cli-only', param: null,                            description: 'Add a new CA chain version (requires --ca)', boolean: true },
+  // Full-body fallback
   ...FILE_EXAMPLE,
-  IF_UNMODIFIED_SINCE,
 ];
 
 function readPemFile(filePath: string, label: string): string {
@@ -85,8 +86,11 @@ interface UpdateOpts {
   comments?: string;
   caOnly?: boolean;
   file?: string;
-  ifUnmodifiedSince?: string;
   example?: boolean;
+}
+
+function emitUpdateSuccess(id: string, globals: GlobalOptions): void {
+  printWriteResult({ certificateId: id }, globals.output, `Certificate ${id} updated.`);
 }
 
 export function registerCertUpdateCommand(parent: Command): void {
@@ -105,54 +109,59 @@ export function registerCertUpdateCommand(parent: Command): void {
       const isFile = !!opts.file;
 
       if (opts.example) {
-        let exampleName: string;
-        if (isSelfSigned && opts.selfSigned?.toUpperCase() === 'ECC256') {
-          exampleName = 'Example of generating a self-signed ECC256 certificate';
-        } else if (isSelfSigned) {
-          exampleName = 'Example of generating a self-signed RSA2048 certificate';
-        } else {
-          exampleName = 'Example of uploading a certificate';
-        }
-        const example = getNamedSpecExample('/cdn/certificates/{certificateID}', 'patch', exampleName);
+        const mode = isSelfSigned
+          ? { kind: 'self-signed' as const, alg: opts.selfSigned! }
+          : isCaOnly
+            ? { kind: 'ca-only' as const }
+            : { kind: 'upload' as const };
+        const example = getCertExample(
+          '/cdn/certificates/{certificateID}',
+          'patch',
+          mode,
+        );
         process.stdout.write(JSON.stringify(example, null, 2) + '\n');
         return;
       }
 
+      checkRequiredOption(id, 'id');
+      const certId = id;
+
       const modeCount = [isUpload, isSelfSigned, isCaOnly, isFile].filter(Boolean).length;
-      if (modeCount === 0) {
-        process.stderr.write(
-          'Error: one of --cert/--key (upload), --self-signed (generated), --ca-only (CA chain), or --file (full body) is required\n',
+      // --name on its own renames the certificate without adding a version.
+      if (modeCount === 0 && !opts.name) {
+        throw new CliError(
+          'VALIDATION',
+          'One of --name (rename), --cert/--key (upload), --self-signed (generated), --ca-only (CA chain), or --file (full body) is required',
         );
-        process.exit(1);
       }
       if (modeCount > 1) {
-        process.stderr.write('Error: --cert/--key, --self-signed, --ca-only, and --file are mutually exclusive\n');
-        process.exit(1);
+        throw new CliError(
+          'VALIDATION',
+          '--cert/--key, --self-signed, --ca-only, and --file are mutually exclusive',
+        );
       }
 
       const globals = cmdObj.optsWithGlobals<GlobalOptions>();
-      const serverInfo = await resolveCredentials(globals);
-      const client = new CDNProClient(serverInfo);
+      if (isFile) checkFileConflicts(opts, CERT_UPDATE_OPTIONS);
 
-      let body: unknown;
+      let body: Record<string, unknown>;
+      let uploadKeyPem: string | undefined;
 
       if (isFile) {
         checkRequiredOption(opts.file, '--file <path>');
-        body = readBodyFile(opts.file!);
-        const validation = validateBody('/cdn/certificates/{certificateID}', 'patch', body);
-        if (!validation.valid) emitValidationError(validation, 'cdnpro cert update --example', globals.output);
+        body = readBodyFile(opts.file) as Record<string, unknown>;
       } else if (isUpload) {
         if (!opts.cert) throw new CliError('VALIDATION', '--cert <file> is required in upload mode');
         if (!opts.key) throw new CliError('VALIDATION', '--key <file> is required in upload mode');
 
-        const dateStr = new Date().toUTCString();
         const certPem = readPemFile(opts.cert, 'certificate');
-        const keyPem = readPemFile(opts.key, 'private key');
-        const encryptedKey = encryptPrivateKey(keyPem, serverInfo.secretKey, dateStr);
+        uploadKeyPem = readPemFile(opts.key, 'private key');
 
         const newVersion: Record<string, unknown> = {
           certificate: certPem,
-          privateKey: encryptedKey,
+          // Placeholder: validation only needs a string. The real key is
+          // encrypted after credentials are resolved.
+          privateKey: uploadKeyPem,
         };
         if (opts.ca) newVersion['chainCert'] = readPemFile(opts.ca, 'CA chain');
         if (opts.comments) newVersion['comments'] = opts.comments;
@@ -161,17 +170,6 @@ export function registerCertUpdateCommand(parent: Command): void {
           ...(opts.name ? { name: opts.name } : {}),
           newVersion,
         };
-
-        const reqOptions = {
-          ...(globals.onBehalfOf ? { onBehalfOf: globals.onBehalfOf } : {}),
-          ...(opts.ifUnmodifiedSince ? { headers: { 'If-Unmodified-Since': opts.ifUnmodifiedSince } } : {}),
-          ...(globals.verbose ? { verbose: globals.verbose } : {}),
-          dateOverride: dateStr,
-        };
-
-        await client.certificates.update(id ?? '', body, { ...reqOptions, raw: true, dateOverride: dateStr });
-        process.stderr.write(`Certificate version added for ${id}.\n`);
-        return;
       } else if (isSelfSigned) {
         const alg = opts.selfSigned!.toUpperCase();
         if (alg !== 'RSA2048' && alg !== 'ECC256') {
@@ -186,7 +184,7 @@ export function registerCertUpdateCommand(parent: Command): void {
         if (opts.country) identificationInfo['country'] = opts.country;
         if (opts.state) identificationInfo['state'] = opts.state;
         if (opts.city) identificationInfo['city'] = opts.city;
-        if (opts.company) identificationInfo['organization'] = opts.company;
+        if (opts.company) identificationInfo['company'] = opts.company;
         if (opts.department) identificationInfo['department'] = opts.department;
         if (opts.email) identificationInfo['email'] = opts.email;
 
@@ -201,25 +199,58 @@ export function registerCertUpdateCommand(parent: Command): void {
           ...(opts.name ? { name: opts.name } : {}),
           newVersion,
         };
+      } else if (!isCaOnly) {
+        // Rename only
+        body = { name: opts.name };
       } else {
-        // CA-only mode
+        // CA chain mode: a CA certificate's new version carries only chainCert.
         if (!opts.ca) throw new CliError('VALIDATION', '--ca <file> is required with --ca-only');
         const caPem = readPemFile(opts.ca, 'CA chain');
         body = {
-          caOnly: true,
           ...(opts.name ? { name: opts.name } : {}),
           newVersion: { chainCert: caPem },
         };
       }
 
+      validateRequestOrThrow(
+        '/cdn/certificates/{certificateID}',
+        'patch',
+        body,
+        'cdnpro cert update --example',
+        globals.output,
+        CERT_UPDATE_OPTIONS,
+      );
+
+      const serverInfo = await resolveCredentials(globals);
+      const client = new CDNProClient(serverInfo);
+
+      if (isUpload) {
+        const dateStr = new Date().toUTCString();
+        const newVersion = body['newVersion'] as Record<string, unknown>;
+        newVersion['privateKey'] = encryptPrivateKey(
+          uploadKeyPem as string,
+          serverInfo.secretKey,
+          dateStr,
+        );
+
+        const reqOptions = {
+          ...(globals.onBehalfOf ? { onBehalfOf: globals.onBehalfOf } : {}),
+          ...(globals.verbose ? { verbose: globals.verbose } : {}),
+          dateOverride: dateStr,
+        };
+
+        await client.certificates.update(certId, body, { ...reqOptions, raw: true, dateOverride: dateStr });
+        emitUpdateSuccess(certId, globals);
+        return;
+      }
+
       const reqOptions = {
         ...(globals.onBehalfOf ? { onBehalfOf: globals.onBehalfOf } : {}),
-        ...(opts.ifUnmodifiedSince ? { headers: { 'If-Unmodified-Since': opts.ifUnmodifiedSince } } : {}),
         ...(globals.verbose ? { verbose: globals.verbose } : {}),
       };
 
-      await client.certificates.update(id ?? '', body, { ...reqOptions, raw: true });
-      process.stderr.write(`Certificate version added for ${id}.\n`);
+      await client.certificates.update(certId, body, { ...reqOptions, raw: true });
+      emitUpdateSuccess(certId, globals);
     } catch (err) {
       handleError(err);
     }

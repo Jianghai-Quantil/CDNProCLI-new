@@ -4,9 +4,9 @@ A TypeScript-based command-line interface and programmable library for the [CDN 
 
 ## Features
 
-- Full coverage of CDN Pro REST APIs: properties, certificates, deployments, edge hostnames, cache operations, reports, and more
+- Broad coverage of the CDN Pro REST API: properties, certificates, deployments, edge hostnames, cache operations, reports, and more
 - Profile-based credential management (multiple environments/accounts)
-- Auto-detects output format: human-readable tables in interactive terminals for `list` commands, JSON when piped
+- Auto-detects output format for API commands: human-readable tables in interactive terminals for `list` commands, JSON when piped
 - `--wait` flag on async operations (deploys, validations, purges, prefetches) polls until completion
 - OpenAPI schema introspection via `cdnpro schema` — useful for AI agents and tooling
 - Shell completion for bash, zsh, fish, and PowerShell
@@ -30,10 +30,10 @@ cdnpro --version
 ### Install from source
 
 ```bash
-git clone https://github.com/mileweb/CDNProCLI-new.git
-cd CDNProCLI-new
+git clone https://github.com/mileweb/CDNPro-CLI.git
+cd CDNPro-CLI
 npm install
-npm run build
+npm run build   # downloads openapi.json on first run, so network access is required
 npm install -g .
 ```
 
@@ -41,36 +41,95 @@ npm install -g .
 
 CDNPro CLI resolves credentials in this order:
 
-1. CLI flags: `--host`, `--user`, `--secret-key`
-2. Environment variables: `CDNPRO_HOST`, `CDNPRO_USER`, `CDNPRO_SECRETKEY`
-3. Named profile (via `--profile <name>` or `CDNPRO_PROFILE` env var)
-4. Default saved profile
+1. CLI flags: `--host`, `--user`, `--secret-key` (all three together; supplying only some is an error)
+2. Named profile: `--profile <name>`, or `CDNPRO_PROFILE` when it is set
+3. Environment variables: `CDNPRO_HOST`, `CDNPRO_USER`, `CDNPRO_SECRETKEY` (all three together)
+4. The saved profile marked `(default)` in `cdnpro auth list`
+
+A named profile is a more specific request than ambient credentials, so selecting one while all
+three `CDNPRO_*` credential variables are set prints a warning and uses the profile.
 
 ### Saving a profile
 
 ```bash
 cdnpro auth login
-# Prompts for host, username, and secret key. Saves as the default profile.
+# Prompts for host, username, and secret key.
+# Saves a profile named "default" and marks it as the default profile.
 
 cdnpro auth login --profile staging
-# Saves a named profile called "staging"
+# Saves or overwrites the profile named "staging".
+# The first profile you save is marked (default). Later profiles are not, except
+# that saving the profile literally named "default" makes it the default.
+# Otherwise the existing default stays until you switch it.
 ```
+
+Running login again for an existing name overwrites that profile's host, username, and secret key. It does not ask for confirmation.
 
 ### Managing profiles
 
+`cdnpro auth list` prints every saved profile. `(default)` marks the default profile. Switching the default keeps the other profiles saved:
+
 ```bash
-cdnpro auth list                   # Show all saved profiles
-cdnpro auth switch staging         # Switch default profile
-cdnpro auth status                 # Show active profile and server info
-cdnpro auth logout                 # Remove the default profile
+cdnpro auth list                   # Show saved profiles; "(default)" marks the default profile
+cdnpro auth switch staging         # Mark "staging" as the default; other profiles stay
+cdnpro auth status                 # Test the default profile
+cdnpro auth status --profile qa1   # Test qa1 without changing the default
+cdnpro auth logout                 # Remove the profile marked (default)
 cdnpro auth logout --profile staging
 ```
 
+`cdnpro auth logout` with no `--profile` removes the profile marked `(default)`, not a profile whose name is `default`. If other profiles remain, one of them is marked `(default)`. `cdnpro auth logout --profile staging` removes only `staging`. The default marker changes only when `staging` was the default profile.
+
+### When `--profile` is omitted
+
+`--profile <name>` selects a saved profile for that one command. It does not change which profile is marked `(default)`.
+
+When `--profile` is omitted, the command chooses a profile in this order:
+
+1. `CDNPRO_PROFILE`, when that environment variable names a saved profile
+2. The profile marked `(default)` in `cdnpro auth list`
+
+`CDNPRO_PROFILE` overrides the `(default)` marker for that command. It does not change the marker.
+
+`CDNPRO_HOST`, `CDNPRO_USER` and `CDNPRO_SECRETKEY` are used only when no profile was selected with
+`--profile` or `CDNPRO_PROFILE`. When all three are set and a profile is selected, the profile wins
+and a warning is printed.
+
+- Passing only some of `--host`, `--user`, `--secret-key` exits with code 9 rather than silently using a saved profile (which would send that profile's user to the host you named).
+- If no profile is selected and only some of the `CDNPRO_*` credential variables are set, they are ignored with a warning and the saved profile is used.
+- An explicit `--profile <name>` takes precedence over complete `CDNPRO_*` credentials, since it is the more specific request.
+
 Credentials are stored securely:
 - **Secret key** — stored in the OS keychain (macOS Keychain, Windows Credential Manager, Linux Secret Service). If the keychain is unavailable (headless server, CI), a one-time warning is shown and the secret falls back to the config file.
-- **Host and username** — stored in the config file:
-  - Linux/macOS: `~/.config/cdnpro/config.json`
-  - Windows: `%APPDATA%\cdnpro\config.json`
+- **Host and username** — stored in the config file (when the secret falls back to this file on Linux/macOS, the file is restricted to mode 0600):
+  - Linux: `~/.config/cdnpro-nodejs/config.json`
+  - macOS: `~/Library/Preferences/cdnpro-nodejs/config.json`
+  - Windows: `%APPDATA%\cdnpro-nodejs\Config\config.json`
+
+### Handling secrets in request bodies
+
+Create/update bodies for certificates, certificate versions, secrets, webhooks, contacts, and admin
+accounts can contain sensitive values (private keys, secret text, API keys, PII). The CLI limits
+incidental exposure, but it cannot hide a payload from a caller running under the same OS account.
+
+- Prefer `--file -` to read the body from stdin, e.g. `cdnpro secret create --file - < secret.json`,
+  so the plaintext need not be written to disk.
+- If you use a file, restrict it: `chmod 600 secret.json`. The CLI does not check file
+  permissions; securing the file is the caller's responsibility. (Windows ACLs work the same way
+  but are not inspected either.)
+- Keep secrets out of command-line arguments: argv is visible to other processes (`ps`) and often to
+  shell history. That includes the global `--secret-key` flag, so for your *API credentials* prefer a
+  saved profile (the secret goes to the OS keychain) and, for CI, the `CDNPRO_SECRETKEY` environment
+  variable populated from your CI's secret store. Environment variables are less exposed than argv,
+  but a same-user process can still read `/proc/<pid>/environ`. Secrets inside request bodies belong
+  in `--file -` / a restricted file, as above.
+- `-v`/`-vv` diagnostics go to **stderr**, so they never corrupt piped JSON. `-vv` redacts the
+  `Authorization` header and sensitive body fields (`privateKey`, `secret`, `secretKey`, `apiKey`,
+  passwords, tokens, PEM private keys). Redaction is best-effort — still treat logs as sensitive.
+- Success response bodies are never written to the diagnostic log.
+- For AI agents and other automation, run the CLI under a separate OS account, or through a
+  wrapper/credential broker, that can read the secret while the agent cannot. A same-user agent can
+  read any file the CLI can read; the CLI cannot enforce that boundary.
 
 ## Global Options
 
@@ -82,31 +141,115 @@ These options are available on every command:
 | `--host <host>` | Override API host |
 | `--user <user>` | Override API username |
 | `--secret-key <key>` | Override API secret key |
-| `-o, --output <format>` | Output format: `table`, `json`, or `jsonl` |
+| `-o, --output <format>` | Output format: `table`, `json`, or `jsonl` (anything else exits 4) |
 | `--no-color` | Disable colored output |
-| `-v, --verbose` | Increase verbosity (`-vv` for more) |
+| `-v, --verbose` | Increase verbosity (`-vv` prints redacted HTTP diagnostics to stderr) |
 | `--on-behalf-of <id>` | Reseller: act on behalf of a customer |
+
+Enumerated option values (e.g. `--target`, `--status`, `--action`) and date-time options (e.g.
+`--from`, `--to`, `--start-time`) are validated against the OpenAPI spec before the request is
+sent. Date-times must be RFC 3339 with a timezone. An invalid value exits with code 4 and lists the
+accepted values or expected format.
 
 ## Output Formats
 
 | Format | When used | Description |
 |---|---|---|
-| `table` | `list` commands in interactive TTY (default) | Human-readable ASCII table |
-| `json` | Piped/non-TTY (default), and all non-list commands | Single JSON envelope |
+| `table` | API `list` commands in interactive TTY (default) | Human-readable ASCII table |
+| `json` | Piped/non-TTY (default), and API commands that are not lists | Single JSON envelope (lists add `meta`) |
 | `jsonl` | Explicit `--output jsonl` | One JSON object per line (streaming) |
 
+Machine output uses one top-level shape: `{"data": ...}` on success and `{"error": ...}` on
+failure. List/create/update/delete results all live under `data`; for writes it is
+`{"data": {"success": true, ...identifiers}}`, e.g. `.data.propertyId`. Writes print that envelope
+to stdout for `--output json`/`jsonl` and whenever stdout is not a terminal; with `--output table`
+— or a TTY and no explicit `--output` — they print a human message to stderr and leave stdout
+empty.
+
+List responses also include a `meta` object, for example
+`{"data": [...], "meta": {"total": 42, "limit": 10, "offset": 0}}`. `lastModified` is present when
+the API returns that header, and `admin apicall list` reports `hasMore`.
+
+`cdnpro auth`, `cdnpro update`, and `cdnpro completion` are not API commands: they print human
+text or a script and ignore `--output`.
+
+### Pagination and `--all`
+
+Paginated list commands accept `--limit <n>` and `--offset <n>`. The reference-data lists
+(`isp`, `client-region`, `shield`, `log-aggregation-point`, `staging-server`, `public-ip`,
+`origin-fast-route-ip`) return one complete result and take neither flag nor `--all`.
+`--all` walks every page and emits JSONL:
+
+- `--limit` sets the page size (default 100 with `--all`, 10 otherwise; `admin apicall list`
+  defaults to 100 in both modes). It is validated against the API's declared maximum and
+  rejected with exit code 4 if it exceeds it.
+- `--offset` is the starting offset (default 0).
+- `--max-pages <n>` bounds the number of requests (default 10, maximum 50; exit code 4 outside
+  that range). It requires `--all`.
+- Pages advance by the number of items actually returned. A short page does not end pagination;
+  an empty page does.
+- `--all` always emits JSONL; combining it with `--output table` or `--output json` is an error
+  (exit code 4).
+- If `--max-pages` is reached while more data may exist, a warning is written to stderr and the
+  process exits with code **11 (INCOMPLETE)** after streaming the pages it fetched. Increase
+  `--max-pages` or narrow the filters to get a complete result.
+- `admin apicall list` uses cursor pagination (`before`): it starts from `--before` when supplied
+  and continues from the last item's `apiRequestId`. A missing or non-advancing cursor is an
+  error (exit code 1).
+
+### Exit Codes
+
+Errors exit with a code identifying the failure class. With `json`/`jsonl` output the error is also
+written to stdout as `{"error": {"code": ..., "message": ...}}`; with table/TTY output it goes to
+stderr.
+
+| Code | Meaning |
+|---|---|
+| 0 | Success |
+| 1 | General error, task failure, or aborted confirmation |
+| 2 | Authentication error (HTTP 401) |
+| 3 | Not found (HTTP 404) |
+| 4 | Validation error (bad flag value or request body) |
+| 5 | Forbidden (HTTP 403) |
+| 6 | Rate limited (HTTP 429) |
+| 7 | Server error (HTTP 5xx) |
+| 8 | Timeout (including the `--wait` deadline) |
+| 9 | Configuration error (missing/partial credentials, unknown profile) |
+| 10 | Precondition failed (HTTP 412, e.g. `--if-unmodified-since`) |
+| 11 | Incomplete (`--all` stopped at `--max-pages`) |
+
 ## Commands
+
+**Behaviour shared by many commands**
+
+- **`--confirm` on `delete`.** Every `delete` command asks `[y/N]` in an interactive terminal; `--confirm`
+  skips the prompt. When stdout is not a terminal (scripts, agents, piped output) there is nobody to ask,
+  so the command refuses with exit code 1 unless `--confirm` is passed. Answering no, or closing stdin
+  before answering, exits with code 1 and deletes nothing.
+- **`--if-unmodified-since <date>` on updates.** `update` (and `edge-hostname replace`) for properties,
+  property versions, edge hostnames, secrets, webhooks, log configs, log aggregation points, service
+  quotas, and API permissions sends `If-Unmodified-Since`, so the change fails with exit code 10
+  (precondition failed) if the resource changed since you read it. Accepts an HTTP-date (the API's
+  `Last-Modified`) or an RFC 3339 date-time.
+- **`--file` is exclusive.** `--file` supplies the whole request body. Combining it with flags that
+  build body content (for example `purge create --file p.json --url ...`) is an error (exit code 4)
+  instead of silently ignoring one of them. Flags that map to query parameters or headers still apply.
+- **`--example` on create/update commands.** Most create/update commands accept `--example` to print
+  a schema-based request body and exit, including secrets, webhooks, log configs, log aggregation
+  points, annotations, API permissions, and admin resources.
+- **Terminal output is sanitized.** In table output, control characters in API-supplied text are shown
+  as `\xNN` escapes so they cannot manipulate your terminal. JSON/JSONL output is unaffected.
 
 ### Properties
 
 ```bash
-cdnpro property list [--search <keyword>] [--target <staging|production>]
+cdnpro property list [--search <keyword>] [--target <all|staging|production>]
                      [--has-config <value>] [--sort-by <field>]
                      [--sort-order <asc|desc>] [--limit <n>] [--offset <n>]
                      [--report-range <scope>] [--all]
 cdnpro property get <id>
-cdnpro property create [--file <path>]   # --example prints an example body
-cdnpro property update <id> [--file <path>]
+cdnpro property create --file <path>   # --example prints an example body
+cdnpro property update <id> --file <path>
 cdnpro property delete <id>
 ```
 
@@ -117,8 +260,8 @@ cdnpro property-version list <propertyId> [--search <term>] [--sort-by <field>]
                                   [--sort-order <asc|desc>] [--limit <n>]
                                   [--offset <n>] [--all]
 cdnpro property-version get <propertyId> <version>
-cdnpro property-version create <propertyId> [--file <path>]
-cdnpro property-version update <propertyId> <version> [--file <path>]
+cdnpro property-version create <propertyId> --file <path>
+cdnpro property-version update <propertyId> <version> --file <path>
 cdnpro property-version delete <propertyId> <version>
 ```
 
@@ -130,7 +273,7 @@ cdnpro cert list [--search <keyword>] [--target <all|staging|production>]
                  [--sort-order <asc|desc>] [--limit <n>] [--offset <n>]
                  [--report-range <scope>] [--all]
 cdnpro cert get <id>
-cdnpro cert create [--name <name>] [--file <path>] [--example]
+cdnpro cert create --name <name> [--file <path>] [--example]
                    # Upload mode:
                    --cert <file> --key <file> [--ca <file>] [--comments <text>]
                    # Self-signed mode:
@@ -141,14 +284,17 @@ cdnpro cert create [--name <name>] [--file <path>] [--example]
                    # CA-only mode:
                    --ca-only --ca <file> [--comments <text>]
 cdnpro cert update <id> [--name <name>] [--file <path>] [--example]
-                        [--if-unmodified-since <date>]
+                        # --name alone renames the certificate (no new version)
                         # Upload mode, self-signed mode, CA-only mode:
                         # same flags as `cert create`
 cdnpro cert delete <id>
-cdnpro cert download-csr <id> [--dcv <provider>] [--out <file>]
+cdnpro cert download-csr <id> [--dcv <provider>] [--out <file>]   # prints to stdout without --out
 ```
 
 `cert create` and `cert update` support three mutually exclusive creation modes plus `--file`:
+
+`cert create` requires `--name` for every flag-built mode (upload, self-signed, CA-only). When
+`--file` supplies the full body, the name comes from the file and the flag is not required.
 
 | Mode | Trigger flags | Description |
 |---|---|---|
@@ -181,9 +327,7 @@ cdnpro cert download-csr <id> [--dcv <provider>] [--out <file>]
 | `--email <email>` | Email address |
 | `--comments <text>` | Version comments |
 
-Both commands also accept `--name <name>` to set a friendly name for the certificate record.
-
-`cert update` additionally supports `--if-unmodified-since <date>` (RFC 3339) for optimistic concurrency control — the update is rejected if the certificate has been modified since the given date.
+Both commands also accept `--name <name>` (required for `cert create` unless `--file` is used, optional for `cert update`) to set the certificate record's name.
 
 #### Certificate versions
 
@@ -202,17 +346,18 @@ cdnpro deploy list [--from <date>] [--to <date>] [--target <staging|production>]
                    [--sort-order <asc|desc>] [--limit <n>] [--offset <n>]
                    [--report-range <scope>] [--all]
 cdnpro deploy get <id>
-cdnpro deploy create --target <staging|production>
-                      (--deploy-property <id@version> | --remove-property <id> |
-                       --deploy-cert <id@version> | --remove-cert <id>)...
+cdnpro deploy create (--target <staging|production>
+                       (--deploy-property <id@version> | --remove-property <id> |
+                        --deploy-cert <id@version> | --remove-cert <id>)...
+                       | --file <path>)
                       [--name <name>] [--webhook <id>]
                       [--skip-certificate-check] [--skip-client-ca-certificate-check]
                       [--skip-origin-auth-certificate-check] [--skip-usage-check]
-                      [--file <path>] [--example]
+                      [--example]
                       [--wait] [--timeout <seconds>] [--poll-interval <seconds>]
 ```
 
-`deploy create` requires `--target` plus at least one action flag (`--deploy-property`, `--remove-property`, `--deploy-cert`, or `--remove-cert`), or `--file` to pass the full JSON body.
+`deploy create` requires either `--target` plus at least one action flag (`--deploy-property`, `--remove-property`, `--deploy-cert`, or `--remove-cert`), or `--file` to pass the full JSON body. With `--file`, the body must contain `target` and `actions`.
 
 #### Deploy create flags
 
@@ -236,9 +381,9 @@ cdnpro deploy create --target <staging|production>
 
 | Flag | Description |
 |---|---|
-| `--skip-certificate-check` | Skip certificate validity check |
-| `--skip-client-ca-certificate-check` | Skip client CA certificate check |
-| `--skip-origin-auth-certificate-check` | Skip origin auth certificate check |
+| `--skip-certificate-check` | Skip certificate validity and SAN checks |
+| `--skip-client-ca-certificate-check` | Skip client CA certificate expiry check |
+| `--skip-origin-auth-certificate-check` | Skip origin auth certificate expiry check |
 | `--skip-usage-check` | Skip active-hostname safety check |
 
 **File / example flags** (alternative to individual flags):
@@ -256,14 +401,14 @@ cdnpro deploy create --target <staging|production>
 | `--timeout <seconds>` | Max wait time (default: 600) |
 | `--poll-interval <seconds>` | Poll frequency in seconds (default: 30) |
 
-The `--wait` flag shows a spinner in a TTY and NDJSON progress lines when piped.
+The `--wait` flag shows a spinner in a TTY and NDJSON progress lines when piped. `--timeout` and `--poll-interval` must be positive integers and are validated before the request is sent. Polling carries `--on-behalf-of`, makes a final poll at the deadline, and tolerates a few transient errors (429, 5xx, dropped connections) while the task keeps running. If the server returns no resource ID for a created resource, the command exits 1 instead of printing an empty ID.
 
 ### Validation
 
 ```bash
 cdnpro validation list [--from <date>] [--to <date>] [--property <id>]
                       [--property-version <version>]
-                      [--status <waiting|in-progress|failed|succeeded>]
+                      [--status <waiting|"in progress"|failed|succeeded>]
                       [--search <keyword>] [--sort-by <field>]
                       [--sort-order <asc|desc>] [--limit <n>] [--offset <n>]
                       [--report-range <scope>] [--all]
@@ -287,10 +432,12 @@ cdnpro purge list [--from <date>] [--to <date>] [--target <staging|production>]
                   [--sort-order <asc|desc>] [--limit <n>] [--offset <n>]
                   [--report-range <scope>] [--all]
 cdnpro purge get <id>
-cdnpro purge summary
+cdnpro purge summary --from <date> --to <date> [--target <staging|production>]
 cdnpro purge tokens
-cdnpro purge create --target <staging|production> [--url <url>] [--dir <dir>] [--regex <pattern>] [--wait] [--timeout <seconds>] [--poll-interval <seconds>]
+cdnpro purge create --target <staging|production> [--url <url>] [--dir <dir>] [--regex <pattern>] [--header <name:value>] [--action <invalidate|delete>] [--name <text>] [--webhook <id>] [--file <path>] [--example] [--wait] [--timeout <seconds>] [--poll-interval <seconds>]
 ```
+
+`purge create` requires at least one of `--url`, `--dir`, `--regex`, or `--file`; `--target` is required unless `--file` is used (the body file must contain it). `--header` (repeatable, `name:value`) selects which cached variant of the `--url` files to purge and requires at least one `--url`. `--action` defaults to `invalidate`; `--dir` accepts at most 20 entries and `--regex` at most 2.
 
 #### Prefetch
 
@@ -301,44 +448,131 @@ cdnpro prefetch list [--from <date>] [--to <date>] [--search <keyword>]
                      [--all]
 cdnpro prefetch get <id>
 cdnpro prefetch tokens
-cdnpro prefetch create --url <url> [--name <name>] [--region <region>] [--start-time <datetime>] [--webhook <id>] [--wait] [--timeout <seconds>] [--poll-interval <seconds>]
+cdnpro prefetch create [--url <url>] [--name <name>] [--region <region>] [--start-time <datetime>] [--webhook <id>] [--file <path>] [--example] [--wait] [--timeout <seconds>] [--poll-interval <seconds>]
 ```
+
+`prefetch create` requires at least one `--url` or `--file`.
 
 ### Edge Hostnames
 
 ```bash
 cdnpro edge-hostname list [--search <keyword>] [--has-beian]
-                          [--server-groups <groups>] [--sort-by <field>]
-                          [--sort-order <asc|desc>] [--limit <n>]
-                          [--offset <n>] [--report-range <scope>] [--all]
+                          [--server-groups <groups>]
+                          [--status <creating|updating|active|deleting|error,...>]
+                          [--sort-by <field>] [--sort-order <asc|desc>]
+                          [--limit <n>] [--offset <n>] [--report-range <scope>] [--all]
 cdnpro edge-hostname get <id>
-cdnpro edge-hostname create [--file <path>]
-cdnpro edge-hostname update <id> [--file <path>]
-cdnpro edge-hostname replace <id> [--file <path>]
-cdnpro edge-hostname delete <id>
+cdnpro edge-hostname create --file <path>
+cdnpro edge-hostname update <id> --file <path>
+cdnpro edge-hostname replace <id> --file <path>
+cdnpro edge-hostname delete <id> [--skip-usage-check] [--confirm]   # --skip-usage-check sends Check-Usage: no
 ```
 
 ### Hostnames
 
 ```bash
-cdnpro hostname list [--search <keyword>] [--target <all|staging|production>]
+cdnpro hostname list [--target <all|staging|production>]
                      [--limit <n>] [--offset <n>] [--report-range <scope>]
                      [--all]
 cdnpro hostname get <hostname>
 ```
 
 ```bash
-cdnpro hostname-history list [--search <keyword>] [--from <date>] [--to <date>] [--target <staging|production|all>] [--limit <n>] [--offset <n>] [--report-range <scope>] [--all]
+cdnpro hostname-history list [--search <keyword>] [--from <date>] [--to <date>] [--target <staging|production|all>] [--limit <n>] [--offset <n>] [--all]
 cdnpro hostname-history get <hostname> [--from <date>] [--to <date>] [--target <staging|production|all>]
 ```
 
+### Configuration & Management
+
+#### Secrets
+
+```bash
+cdnpro secret list [--search <keyword>] [--limit <n>] [--offset <n>] [--report-range <scope>] [--all]
+cdnpro secret get|create|update|delete
+```
+
+#### Webhooks
+
+```bash
+cdnpro webhook list [--limit <n>] [--offset <n>] [--report-range <scope>] [--all]
+cdnpro webhook get|create|update|delete
+```
+
+#### Log Configs
+
+```bash
+cdnpro log-config list [--search <keyword>] [--limit <n>] [--offset <n>]
+                       [--report-range <scope>] [--all]
+cdnpro log-config get|create|update|delete
+```
+
+#### Log Aggregation Points
+
+```bash
+cdnpro log-aggregation-point list [--search <keyword>]
+cdnpro log-aggregation-point get|create|update|delete
+cdnpro log-aggregation-point summary --from <date> --to <date>
+```
+
+#### Annotations
+
+```bash
+cdnpro annotation list --from <date> --to <date> [--type <client|configuration|operation>]
+                       [--search <keyword>] [--limit <n>] [--offset <n>]
+                       [--report-range <scope>] [--all]
+cdnpro annotation get|create|update|delete
+```
+
+#### Service Quotas
+
+```bash
+cdnpro service-quota list [--search <keyword>] [--status <active|suspended|trial|terminated>]
+                          [--allow-production <true|false>]
+                          [--advanced-features <features>] [--usage-limit]
+                          [--allowed-cache-directives <directive>]
+                          [--account-manager-email <email>] [--limit <n>]
+                          [--offset <n>] [--report-range <scope>] [--all]
+cdnpro service-quota get|update
+```
+
+#### API Permissions
+
+```bash
+cdnpro api-permission get|create|update|delete
+```
+
+#### System Config
+
+```bash
+cdnpro system-config get
+```
+
+### Infrastructure & Reference Data
+
+```bash
+cdnpro isp list [--search <keyword>] [--region-code <code>]
+                [--sort-order <asc|desc>]       # ISP information
+cdnpro client-region list [--search <keyword>] [--isp-code <code>]
+                          [--sort-order <asc|desc>]  # Client regions
+cdnpro shield list [--search <keyword>] [--used-in-properties]
+                   [--sort-by <field>] [--sort-order <asc|desc>]
+cdnpro shield get <id>                              # Origin shield locations
+cdnpro staging-server list            # Staging servers
+cdnpro public-ip list                 # Public IPs
+cdnpro origin-fast-route-ip list      # Origin fast-route IPs
+cdnpro ip-details lookup --file <path>            # IP geolocation details (--file required)
+```
+
+`public-ip list` and `origin-fast-route-ip list` merge IPv4 and IPv6 ranges into
+`{ "ip": ..., "version": 4 | 6 }` items; `meta` carries `lastUpdated` and `effectiveDate`.
+
 ### Reports
 
-All report commands require `--from` and `--to` (RFC 3339 UTC dates).
+All report commands require `--from` and `--to` (RFC 3339 UTC dates). Every report command also accepts `--file <path>` to pass the full filter body as JSON, and `--example` to print a schema-based example body and exit.
 
 #### Time-series reports
 
-Require `--type <granularity>` (`fiveminutes` | `hourly` | `daily` | `monthly`). Most accept `--hostname`, `--property`, `--property-hostname`, `--server-group` (all repeatable), `--scheme` (`http` | `https` | `all`), and `--report-range`.
+Require `--type <granularity>` (`fiveminutes` | `hourly` | `daily` | `monthly`). Most accept `--hostname`, `--property`, `--property-hostname`, `--server-group` (all repeatable), `--scheme` (`http` | `https` | `all`), and `--report-range`. The L7 reports (`l7-volume`, `l7-bandwidth`) accept only `--hostname`, `--property-hostname`, and `--content-code` (repeatable) plus `--report-range`; `edge-hostname-requests` filters on `--edge-hostname`; `avg-edge-rtt` accepts `--hostname`, `--property`, and `--property-hostname` but not `--server-group`.
 
 ```bash
 cdnpro report edge-bandwidth --from <date> --to <date> --type <granularity>
@@ -351,6 +585,7 @@ cdnpro report origin-requests --from <date> --to <date> --type <granularity>
 cdnpro report origin-status-codes --from <date> --to <date> --type <granularity>
 cdnpro report interm-volume --from <date> --to <date> --type <granularity>
 cdnpro report cpu-time --from <date> --to <date> --type <granularity>
+cdnpro report avg-edge-rtt --from <date> --to <date> --type <granularity> [--hostname <h>] [--property <id>] [--property-hostname <h>]
 cdnpro report origin-fast-route-requests --from <date> --to <date> --type <granularity>
 cdnpro report origin-fast-route-volume --from <date> --to <date> --type <granularity>
 cdnpro report l7-volume --from <date> --to <date> --type <granularity>
@@ -360,7 +595,7 @@ cdnpro report edge-hostname-requests --from <date> --to <date> --type <granulari
 
 #### Summary reports
 
-Do not take `--type`. Most accept the same filters as time-series reports, plus `--group-by` (repeatable, up to 2: `hostnames` | `serverGroups` | `customerIds` | `propertyHostnames` | `legacyTypes`).
+Do not take `--type`. Most accept the same filters as time-series reports, plus `--group-by` (repeatable). The accepted `--group-by` values, the item limit, and whether `--scheme` allows `all` differ per endpoint; `cdnpro report <name> --help` lists them for that endpoint (they come from the API spec). Every summary report also accepts `--report-range` (the flag follows the API spec; `report logs` does not take it). The L7 summaries take `--hostname`, `--property-hostname`, `--content-code`, and `--group-by`.
 
 ```bash
 cdnpro report edge-bandwidth-summary --from <date> --to <date>
@@ -383,69 +618,47 @@ cdnpro report logs --from <date> --to <date> [--hostname <h>]
 # --hostname is repeatable; use --file <path> to pass a full filter body as JSON
 ```
 
-### Infrastructure & Reference Data
-
-```bash
-cdnpro isp list [--search <keyword>] [--region-code <code>]
-                [--sort-order <asc|desc>]       # ISP information
-cdnpro client-region list [--search <keyword>] [--isp-code <code>]
-                          [--sort-order <asc|desc>]  # Client regions
-cdnpro shield list [--search <keyword>] [--used-in-properties]
-                   [--sort-by <field>] [--sort-order <asc|desc>]
-cdnpro shield get <id>                              # Origin shield locations
-cdnpro staging-server list            # Staging servers
-cdnpro public-ip list                 # Public IPs
-cdnpro origin-fast-route-ip list      # Origin fast-route IPs
-cdnpro ip-details lookup --file <path>            # IP geolocation details
-```
-
-### Configuration & Management
-
-```bash
-cdnpro log-config list [--search <keyword>] [--limit <n>] [--offset <n>]
-                       [--report-range <scope>] [--all]
-cdnpro log-config get|create|update|delete
-cdnpro log-aggregation-point list [--search <keyword>]
-cdnpro log-aggregation-point get|create|update|delete|summary
-cdnpro annotation list [--from <date>] [--to <date>] [--type <client|configuration|operation>]
-                       [--search <keyword>] [--limit <n>] [--offset <n>] [--all]
-cdnpro annotation get|create|update|delete
-cdnpro webhook list [--limit <n>] [--offset <n>] [--report-range <scope>] [--all]
-cdnpro webhook get|create|update|delete
-cdnpro secret list [--search <keyword>] [--limit <n>] [--offset <n>] [--all]
-cdnpro secret get|create|update|delete
-cdnpro service-quota list [--search <keyword>] [--status <active|suspended|trial|terminated>]
-                          [--allow-production <true|false>]
-                          [--advanced-features <features>] [--limit <n>]
-                          [--offset <n>] [--report-range <scope>] [--all]
-cdnpro service-quota get|update
-cdnpro api-permission get|create|update|delete
-cdnpro system-config get
-```
-
 ### Reseller Admin
 
 These commands require a reseller account.
+
+#### Customers
 
 ```bash
 cdnpro admin customer list [--search <keyword>] [--ids <id,...>]
                            [--status <active|suspended>]
                            [--products <product,...>]
+                           [--check-history-product]
                            [--regional-offices <office,...>]
                            [--sort-by <field>] [--sort-order <asc|desc>]
                            [--limit <n>] [--offset <n>] [--all]
 cdnpro admin customer get|create|update
+```
+
+#### Contacts
+
+```bash
 cdnpro admin contact list [--search <keyword>] [--ids <id,...>]
                           [--status <active|suspended|pending>] [--is-master]
                           [--sort-by <field>] [--sort-order <asc|desc>]
                           [--limit <n>] [--offset <n>]
                           [--report-range <scope>] [--all]
 cdnpro admin contact get|create|update|delete
+```
+
+#### API Accounts
+
+```bash
 cdnpro admin api-account list [--search <keyword>] [--type <operator|read-only>]
                               [--sort-by <field>] [--sort-order <asc|desc>]
                               [--limit <n>] [--offset <n>]
                               [--report-range <scope>] [--all]
 cdnpro admin api-account get|create|update|delete
+```
+
+#### API Call Audit
+
+```bash
 cdnpro admin apicall list [--from <date>] [--to <date>]
                           [--method <GET|POST|PATCH|PUT|DELETE>]
                           [--path <uri>] [--safe <true|false>]
@@ -453,8 +666,12 @@ cdnpro admin apicall list [--from <date>] [--to <date>]
                           [--for-customer <id|none|any>]
                           [--status <code,...>] [--before <apiRequestId>]
                           [--limit <n>] [--report-range <scope>] [--all]
-cdnpro admin apicall get
+cdnpro admin apicall counts [--from <date>] [--to <date>]
+                            [--path <prefix>]
+cdnpro admin apicall get <id>
 ```
+
+`admin apicall counts` defaults `--from` to 24 hours ago and `--to` to now.
 
 ### Schema Introspection
 
@@ -471,7 +688,7 @@ The output is a JSON object describing the request and response interface for th
 - **Request body schema** — JSON Schema of the request body (for POST/PATCH/PUT)
 - **Query parameters** — each parameter annotated with `cliFlag`, `required`, `default`, etc.
 - **Request headers** — each header annotated with `cliFlag`, `values`, `description`
-- **`bodyCliFlags`** — CLI flags that map to properties in the request body (e.g. `--hostname` → `filters.hostnames` for report commands). Each entry includes the flag name, dot-notation body path, whether it is repeatable, and its description.
+- **`bodyCliFlags`** — CLI flags that map to properties in the request body (e.g. `--hostname` → `filters.hostnames` for report commands). It is keyed by the dot-notation body path; each entry gives the flag name, whether it is repeatable, and its description.
 - **Response schema** — JSON Schema of the successful response body
 
 This gives AI agents and users a complete picture of every CLI flag available for the operation and exactly where each flag maps in the API request (query string, header, or body).
@@ -481,14 +698,17 @@ This gives AI agents and users a complete picture of every CLI flag available fo
 $ cdnpro schema report edge-bandwidth
 ```
 
-Example output for a time-series report showing `cliFlag` on query parameters and `bodyCliFlags` for filter options that map into the request body:
+Abridged example output for a time-series report (the request-body `schema` is omitted). It shows `cliFlag` on query parameters and `bodyCliFlags` for filter options that map into the request body:
 
 ```json
 {
-  "operation": "getBandwidthReport",
+  "operation": "getEdgeBandwidth",
   "method": "POST",
   "path": "/cdn/report/bandwidth",
+  "direction": "both",
   "request": {
+    "required": true,
+    "contentType": "application/json",
     "queryParameters": {
       "startdate": { "type": "string", "cliFlag": "--from", "required": true, "description": "Start date (RFC 3339 UTC)" },
       "enddate":   { "type": "string", "cliFlag": "--to",   "required": true, "description": "End date (RFC 3339 UTC)" },
@@ -542,7 +762,7 @@ Example output for a time-series report showing `cliFlag` on query parameters an
 ```bash
 cdnpro update             # Check for a newer version and install it
 cdnpro update --check     # Check only; exit 1 if an update is available (useful in CI)
-cdnpro update --yes       # Update without a confirmation prompt
+cdnpro update -y, --yes   # Update without a confirmation prompt
 ```
 
 `cdnpro update` detects how the package was installed and runs the right command automatically:
@@ -555,7 +775,7 @@ cdnpro update --yes       # Update without a confirmation prompt
 | `pnpm add cdnpro-cli` (local) | `pnpm add cdnpro-cli@latest` in project root |
 | `npx cdnpro-cli ...` | No update needed — npx always fetches the latest |
 
-When a newer version is available, a one-line notice is printed to stderr after any command completes (interactive terminals only, checked at most once per 24 hours):
+When a newer version is available, a one-line notice is printed to stderr after a command completes. The registry check runs in the background at most once per 24 hours in interactive terminals, so the notice usually appears on the next command:
 
 ```
 Notice: cdnpro-cli 2.1.0 is available (you have 2.0.0). Run `cdnpro update` to upgrade.
@@ -576,14 +796,14 @@ cdnpro completion powershell
 Install as a library in your Node.js/TypeScript project:
 
 ```bash
-npm install /path/to/CDNProCLI-new
+npm install /path/to/CDNPro-CLI
 ```
 
 ```typescript
 import { CDNProClient } from 'cdnpro-cli';
 
 const client = new CDNProClient({
-  host: 'api.cdnetworks.com',
+  host: 'ngapi.cdnetworks.com',
   user: 'your-username',
   secretKey: 'your-secret-key',
 });
@@ -591,25 +811,34 @@ const client = new CDNProClient({
 // List properties
 const properties = await client.properties.list();
 
-// Create a deployment
-const task = await client.deployments.create({
-  target: 'production',
-  actions: [
-    { action: 'deploy_property', propertyId: 'abc123', version: '2' },
-  ],
-});
+// Create a deployment. The new task's ID is returned in the Location header, so ask
+// for the raw response ({ obj, ctx }) to read it.
+const rsp = (await client.deployments.create(
+  {
+    target: 'production',
+    actions: [{ action: 'deploy_property', propertyId: 'abc123', version: '2' }],
+  },
+  { raw: true },
+)) as {
+  obj: { id?: string } | null;
+  ctx: { _res: { headers: Record<string, string | string[] | undefined> } };
+};
+const location = rsp.ctx._res.headers['location'];
+const taskId = rsp.obj?.id ?? String(location).split('/').pop()!;
 
 // Poll for completion
-let result = await client.deployments.get(task.id);
+let result = (await client.deployments.get(taskId)) as { status: string };
 while (result.status !== 'succeeded' && result.status !== 'failed') {
   await new Promise(r => setTimeout(r, 30_000));
-  result = await client.deployments.get(task.id);
+  result = (await client.deployments.get(taskId)) as { status: string };
 }
 ```
 
+Path IDs you pass to the client are URL-encoded, and empty values and `.`/`..` are rejected.
+
 ## OpenAPI Spec (`openapi.json`)
 
-`openapi.json` (root of the repo) is the **single source of truth** for the CDN Pro API contract. It drives several layers of the CLI:
+The CDN Pro API contract lives in the [docs-content-cdn](https://github.com/mileweb/docs-content-cdn/blob/master/en/apispec/openapi.json) repo (`en/apispec/openapi.json`). It is **not committed to this repo**. Instead, `openapi.lock.json` pins the exact docs commit, its sha256, and the spec's shape. `scripts/fetch-openapi.js` installs exactly that revision into `openapi.json` (git-ignored), so every build uses the same spec the code was verified against until someone deliberately advances the pin. The spec drives several layers of the CLI:
 
 | Consumer | How | Where |
 |---|---|---|
@@ -618,21 +847,45 @@ while (result.status !== 'succeeded' && result.status !== 'failed') {
 | **Example body synthesis** | `src/schema/synthesize.ts` walks the spec to produce a filled-in request body for `--example` flags | All create/update commands |
 | **Schema introspection** | `src/cli/commands/schema.ts` reads the spec directly to show request/response details for `cdnpro schema <resource> <operation>` | `cdnpro schema` command |
 | **CLI flag → API parameter mapping** | Each command file exports an `OptionMapping[]` array that maps CLI flags to their API targets (query params, headers, body properties). `registerMappings()` stores this for schema introspection; `registerOptionsFromMapping()` registers Commander options from the same source. | `src/cli/option-map.ts` + every command file |
-| **Bundled artifact** | The spec is imported by `loader.ts`, so `tsc` embeds it inside `dist/` — no separate file copy needed | `npm run build` |
+| **Packaged artifact** | `dist/` loads the spec at runtime with `require('../../openapi.json')` (it is **not** embedded in `dist/`), so the downloaded file must sit at the package root. `package.json` `files` lists it, so it ships in the published package | `npm pack` / `npm publish` |
+| **Baseline pin** | `openapi.lock.json` records the docs commit and sha256; the fetch script installs exactly that revision and verifies its hash | `openapi.lock.json` |
 
-The spec is loaded once and cached in memory the first time any schema function is called; subsequent calls within the same process reuse the cached object.
+The spec is loaded once per process (as a module import) and reused for every schema function call.
 
-### After updating `openapi.json`
+### Getting and refreshing the spec
 
-**End users:** run `cdnpro update`. The published package already includes regenerated types and a prebuilt `dist/`; no manual steps are needed.
+| Command | What it does |
+|---|---|
+| `npm run build` | Installs the locked spec if needed, regenerates types, then builds. No network when `openapi.json` already matches the lock. |
+| `npm run dev` | Installs the locked spec if needed, then runs the CLI from source with `tsx` (no type regeneration or build). |
+| `npm run fetch:spec` | Install the locked spec (no network if the hash matches; hash-verified otherwise). |
+| `npm run fetch:spec -- --force` | Re-download the locked spec even when the local copy already matches. |
+| `npm run spec:check` | Offline: verify `openapi.json` matches `openapi.lock.json`. |
+| `npm run spec:check -- --release` | Compare the lock with live `master` and warn if the lock was not produced from `master`. Also runs on `npm publish` (`prepublishOnly`). |
+| `npm run spec:diff -- --from dev` | Enumerate spec changes with oasdiff against the pinned baseline. See [docs/spec-drift.md](docs/spec-drift.md). |
+| `npm run spec:update -- --from <ref>` | Advance the pin: download, verify, write `openapi.json` and `openapi.lock.json`, then regenerate `src/types/api.ts`. Add `--dry-run` to print the lock without writing. |
+
+- Downloads try `raw.githubusercontent.com` first, then the GitHub contents API (`api.github.com`). The URL is an immutable docs commit, so the lock's sha256 is the integrity check; a mismatch is refused rather than written.
+- When `openapi.json` already matches the lock, no network request is made. If it is missing or mismatched and cannot be downloaded, the build fails instead of using an unverified file.
+- Set `GITHUB_TOKEN` (or `GH_TOKEN`) to raise the `api.github.com` rate limit; it is also used when resolving branch names to commit SHAs.
+- `OPENAPI_SPEC_URL` is still available as a warned, unpinned escape hatch. It bypasses the lock and cannot be combined with `--check`/`--release`.
+- `npm pack` / `npm publish` run `prepack` (full build) and `prepublishOnly` (release check). The release check is warn-only so a GitHub outage does not block a publish; `npm run spec:check -- --release --strict` makes it a hard failure.
+- `src/types/api.ts` is committed and regenerated by `spec:update` (and by every build). Never edit it by hand.
+
+### After the spec changes
+
+**End users:** run `cdnpro update`. The published package already includes the spec, regenerated types and a prebuilt `dist/`; no manual steps are needed.
 
 **Contributors** working on the source must do the following before publishing a new release:
 
-1. **Regenerate types** — run `npm run generate:types` to overwrite `src/types/api.ts`. Never edit that file by hand; it will be overwritten.
-2. **Rebuild** — run `npm run build` so the updated spec is compiled into `dist/`.
-3. **Update `OPERATION_MAP`** if you added or removed endpoints — open `src/schema/query.ts` and add/remove entries so the new operations are reachable via `cdnpro schema` and `--example`.
-4. **Add `OptionMapping[]`** for any new command — each command file exports its CLI flags as an `OptionMapping[]` array and calls `registerMappings()` so `cdnpro schema` can annotate parameters with `cliFlag` and `bodyCliFlags`. Use shared presets (`PAGINATION_OPTIONS`, `SORT_OPTIONS`, `FILE_EXAMPLE`, `CONFIRM`, etc.) from `src/cli/option-map.ts`.
-5. **Run tests** — run `npm test` to catch any type errors or broken validations introduced by the spec change.
+1. **Enumerate and triage** — run `npm run spec:diff -- --from dev` and follow [docs/spec-drift.md](docs/spec-drift.md). oasdiff v1.41.0 is an external prerequisite (the guide lists install options). Fill in the ledger before editing code.
+2. **Implement code and tests** for each `flag-added` / `behavior-change` row.
+3. **Advance the pin and regenerate types** — run `npm run spec:update -- --from dev` (or `--from master` for production). Review `openapi.lock.json` and `src/types/api.ts`; never edit the types by hand.
+4. **Rebuild** — run `npm run build` so `dist/` is compiled against the pinned spec.
+5. **Update `OPERATION_MAP`** if you added or removed endpoints — open `src/schema/query.ts` and add/remove entries so the new operations are reachable via `cdnpro schema` and `--example`.
+6. **Add `OptionMapping[]`** for any new command — each command file exports its CLI flags as an `OptionMapping[]` array and calls `registerMappings()` so `cdnpro schema` can annotate parameters with `cliFlag` and `bodyCliFlags`. Use shared presets (`PAGINATION_OPTIONS`, `SORT_OPTIONS`, `FILE_EXAMPLE`, `CONFIRM`, etc.) from `src/cli/option-map.ts`.
+7. **Run tests** — run `npm test`. It compiles first (`tsc`, so type errors fail the run) and then executes the compiled tests, which also audit every flag mapping against the spec.
+8. **Release from a `master`-derived lock** — `npm publish` runs `spec:check --release` and warns if the lock's sha256 differs from live `master`. Do not publish a `dev`-pinned build before the API change is in production.
 
 ## Development
 
@@ -644,13 +897,15 @@ npm install
 npm run dev -- auth status
 npm run dev -- property list
 
-# Generate TypeScript types from openapi.json
-npm run generate:types
+# Verify the pinned spec, enumerate drift, or advance the pin
+npm run spec:check
+npm run spec:diff -- --from dev
+npm run spec:update -- --from dev
 
 # Build
 npm run build
 
-# Run tests
+# Run tests (compiles first, then runs the compiled tests)
 npm test
 ```
 
@@ -659,5 +914,5 @@ npm test
 - [CDN Pro product page](https://www.cdnetworks.com/cdnpro)
 - [CDN Pro documentation](https://docs.cdnetworks.com)
 - [CDN Pro portal](https://console.cdnetworks.com)
-- [Legacy bash CLI](cdn/bash/)
-- [Legacy JavaScript library](cdn/js/)
+- [Legacy bash CLI](https://github.com/mileweb/CDNProSDK/tree/master/cdn/bash) (now in the CDNProSDK repo)
+- [Legacy JavaScript library](https://github.com/mileweb/CDNProSDK/tree/master/cdn/js) (now in the CDNProSDK repo)

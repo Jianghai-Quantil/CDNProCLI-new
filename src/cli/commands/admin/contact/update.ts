@@ -1,3 +1,4 @@
+import { printWriteResult } from '../../../output';
 import { Command } from 'commander';
 import { resolveCredentials, GlobalOptions } from '../../../config';
 import { CDNProClient } from '../../../../client/CDNProClient';
@@ -8,14 +9,12 @@ import { validateBody } from '../../../../schema/validate';
 import {
   OptionMapping,
   FILE_EXAMPLE,
-  IF_UNMODIFIED_SINCE,
   registerOptionsFromMapping,
   registerMappings,
 } from '../../../option-map';
 
 export const ADMIN_CONTACT_UPDATE_OPTIONS: OptionMapping[] = [
   ...FILE_EXAMPLE,
-  IF_UNMODIFIED_SINCE,
 ];
 
 export function registerAdminContactUpdateCommand(parent: Command): void {
@@ -46,15 +45,12 @@ export function registerAdminContactUpdateCommand(parent: Command): void {
       if (!validation.valid) emitValidationError(validation, 'cdnpro admin contact update --example', globals.output);
 
       const reqOptions = {
+        ...(globals.onBehalfOf ? { onBehalfOf: globals.onBehalfOf } : {}),
         ...(globals.verbose ? { verbose: globals.verbose } : {}),
       };
 
       await client.contacts.update(id, body, reqOptions);
-      if (!process.stdout.isTTY || globals.output) {
-        process.stdout.write(JSON.stringify({ success: true }) + '\n');
-      } else {
-        process.stderr.write(`Contact ${id} updated.\n`);
-      }
+      printWriteResult({ contactId: id }, globals.output, `Contact ${id} updated.\n`);
     } catch (err) {
       handleError(err);
     }
